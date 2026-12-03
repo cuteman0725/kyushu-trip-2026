@@ -730,11 +730,12 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
   </main>
 
   <footer class="foot">
-    <p>行程依 Notion「日本鹿兒島旅遊（2026/12/26–2027/01/02）」頁面（2026/10/17 版本，含 10/17 家族會議整理；1/1 的四個方案依 12/3 更新）；標「Trello」的是弟媳 Trello 看板匯入 Notion 的卡片（2026/6），主頁沒有寫。景點介紹、路況和票價參考下列官方與旅遊網站（2026/10/17 查詢；動物園 12/3 查詢），出發前請再確認。地圖為示意，位置與路線是概略畫法，不代表實際道路；車程標「粗估」的是依地圖距離估的。景點動畫是依介紹畫的示意插畫，不是實景；這個頁面放不進外部的照片和影片，所以每一站附上「照片」「影片」按鈕，會在新分頁打開 Google 圖片和 YouTube 的搜尋結果。</p>
+    <p>行程依 Notion「日本鹿兒島旅遊（2026/12/26–2027/01/02）」頁面（2026/10/17 版本，含 10/17 家族會議整理；D3 列車依 11/28 訂票確認、1/1 的四個方案依 12/3 更新）；標「Trello」的是弟媳 Trello 看板匯入 Notion 的卡片（2026/6），主頁沒有寫。景點介紹、路況和票價參考下列官方與旅遊網站（2026/10/17 查詢；動物園 12/3 查詢），出發前請再確認。地圖為示意，位置與路線是概略畫法，不代表實際道路；車程標「粗估」的是依地圖距離估的。景點動畫是依介紹畫的示意插畫，不是實景；這個頁面放不進外部的照片和影片，所以每一站附上「照片」「影片」按鈕，會在新分頁打開 Google 圖片和 YouTube 的搜尋結果。</p>
     <ul class="src">
       <li><a href="https://kirishimakankou.com/2026/07/02/news-29177/" target="_blank" rel="noopener">霧島市觀光協會：縣道 1 號通行</a></li>
       <li><a href="https://www.kanko-miyazaki.jp/spot/1015" target="_blank" rel="noopener">宮崎縣觀光協會：えびの高原</a></li>
       <li><a href="https://www.city.kagoshima.lg.jp/sakurajima-ferry/unchin/cute.html" target="_blank" rel="noopener">鹿兒島市：CUTE 一日券</a></li>
+      <li><a href="https://www.jrkyushu.co.jp/chinese/train_reservation/receive/" target="_blank" rel="noopener">JR 九州：網路訂票取票說明</a></li>
       <li><a href="https://www.gltjp.com/zh-hant/directory/item/19163/" target="_blank" rel="noopener">高千穗牧場</a></li>
       <li><a href="https://rurubu.jp/andmore/spot/80041979" target="_blank" rel="noopener">丸尾滝</a></li>
       <li><a href="https://rurubu.jp/andmore/spot/80081899" target="_blank" rel="noopener">霧島神水峡</a></li>
@@ -1087,7 +1088,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
     s += '<path class="f-black" d="M324 146L348 155V192L324 191Z"/><path class="f-white" d="M336 150.5L348 155V192L336 191.5Z"/><path class="f-glass" d="M327 156L345 162V172L327 168Z"/><circle class="f-sun" cx="330" cy="182" r="2.2"/><circle class="f-sun" cx="343" cy="184" r="2.2"/>';
     s += [40, 110, 210, 290].map((x) => `<rect class="f-ink" x="${x}" y="191" width="34" height="5" rx="2"/><circle class="f-ink" cx="${x + 8}" cy="196" r="3.5"/><circle class="f-ink" cx="${x + 26}" cy="196" r="3.5"/>`).join('');
     s += Array.from({ length: 6 }, (_, i) => `<circle class="f-steam mist" cx="${150 + (i % 3) * 3}" cy="${166 + i * 4}" r="${5 + (i % 2) * 2}"${tm(-(i * 0.45).toFixed(2), 2.7, `--dx:${-16 - i * 4}px`)}/>`).join('');
-    s += `<g class="ann"${tm(2.8)}><path class="dl" pathLength="1" d="M128 46H272"/><circle class="dot" cx="128" cy="46" r="3.4"/><circle class="dot" cx="272" cy="46" r="3.4"/>${lab(120, 46, '鹿兒島中央', 'end')}${lab(280, 46, '指宿', 'start')}${lab(200, 34, '約 50 分')}</g><circle class="f-day tox" cx="128" cy="46" r="2.4"${tm(-1, 4, '--x:144px')}/>`;
+    s += `<g class="ann"${tm(2.8)}><path class="dl" pathLength="1" d="M128 46H272"/><circle class="dot" cx="128" cy="46" r="3.4"/><circle class="dot" cx="272" cy="46" r="3.4"/>${lab(120, 46, '鹿兒島中央 09:56', 'end')}${lab(280, 46, '指宿 10:47', 'start')}${lab(200, 34, '約 50 分')}</g><circle class="f-day tox" cx="128" cy="46" r="2.4"${tm(-1, 4, '--x:144px')}/>`;
     return s + pin(340, 166, 370, 120, '海側黑・山側白', 1.0, 'end') + pin(150, 170, 104, 120, '開門會冒白煙', 1.9, 'end');
   };
 
@@ -1758,16 +1759,18 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
         { stay: 'stay_kago' },
       ] },
     { n: 3, date: '12/28', dow: '一', title: '指宿一日遊', sub: '全家一起', ovLabel: '指宿', ovAt: [31.34, 130.50], start: 'stay_kago',
-      modes: [['train', '指宿のたまて箱'], ['car', '指宿當地租車'], ['train', '回程一般 JR']],
-      alerts: ['11 月要訂指宿玉手箱列車：開賣日、班次、7 人座位和購票人都還要確認，目前還沒買票。'],
-      tips: ['從今天起全家一起行動。在指宿站附近領當地租的小車；砂蒸溫泉、西大山、長崎鼻都是候選，順序再排。'],
+      modes: [['train', '09:56 玉手箱（已訂）'], ['car', '指宿當地租車'], ['train', '回程一般 JR（班次待定）']],
+      alerts: ['上車前要先取紙票：訂票人本人帶訂票用的信用卡、預訂編號和 4 位數認證碼（JR 九州確認信裡有）；建議 12/27 順路去鹿兒島中央站取。'],
+      tips: ['從今天起全家一起行動。去程玉手箱 7 人都訂好了，到指宿站附近領當地租的小車；砂蒸溫泉、西大山、長崎鼻都是候選，順序再排；回程搭一般 JR，班次還沒定。'],
       items: [
         { leg: 'walk', text: '飯店就在鹿兒島中央站旁' },
-        { stop: 'chuo', icon: 'train', name: '觀光列車「指宿のたまて箱」', jp: '指宿のたまて箱（いぶたま）', short: '搭いぶたま',
-          hl: ['浦島太郎「玉手箱」主題列車：車身一半黑一半白，典故是打開玉手箱後頭髮變白', '上下車時車門會冒出一陣白煙', '靠海那側的座位面向錦江灣'],
-          warn: '全車指定席；11 月訂票時確認開賣日、班次和 7 人座位' },
-        { leg: 'train', via: [[31.531, 130.517], [31.470, 130.520], [31.383, 130.546], [31.330, 130.570], [31.290, 130.600]], text: '約 50 分' },
-        { stop: 'ibusuki', icon: 'station', name: '指宿站', jp: '指宿駅', short: '指宿站', trello: true,
+        { stop: 'chuo', time: '09:56', icon: 'train', name: '觀光列車「指宿のたまて箱」', jp: '指宿のたまて箱（いぶたま）', short: '搭いぶたま',
+          hl: ['已訂好：09:56 鹿兒島中央 → 10:47 指宿，7 人都在 3 號車指定席（7A–7D、8B–8D，兩排相鄰）', '浦島太郎「玉手箱」主題列車：車身一半黑一半白，典故是打開玉手箱後頭髮變白', '上下車時車門會冒出一陣白煙；靠海那側的座位面向錦江灣'],
+          tip: '票價（特急券＋乘車券）：成人 ¥3,150、兒童 ¥1,570，7 人合計 ¥18,890；弟媳先刷卡，之後再一起結帳',
+          kid: '2 號車有兒童椅區，是自由區，不用訂位',
+          warn: '確認信沒寫是不是面對面的座位；記得先取紙票（見上方提醒）' },
+        { leg: 'train', via: [[31.531, 130.517], [31.470, 130.520], [31.383, 130.546], [31.330, 130.570], [31.290, 130.600]], text: '09:56 → 10:47，約 50 分' },
+        { stop: 'ibusuki', time: '10:47', icon: 'station', name: '指宿站', jp: '指宿駅', short: '指宿站', trello: true,
           hl: ['站前有免費足湯（Trello）', '在站附近領當地租的小車（10/17 會議）'],
           warn: '小車的公司、門市和座位還要核對；會中說的「五六人」不能當成 7 人坐得下' },
         { leg: 'car', text: '自駕（當地租車）' },
@@ -1782,7 +1785,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
           hl: ['薩摩半島最南端，傳說浦島太郎從這裡出發去龍宮', '龍宮神社可以在貝殼上寫願望奉納', '白色燈塔，海對面看得到開聞岳'] },
         { leg: 'car', via: [[31.190, 130.618], [31.215, 130.640]], text: '回指宿站還車' },
         { pass: 'ibusuki' },
-        { leg: 'train', faded: true, via: [[31.290, 130.594], [31.330, 130.564], [31.383, 130.540], [31.470, 130.514], [31.531, 130.511]], text: '搭一般 JR 回鹿兒島中央站' },
+        { leg: 'train', faded: true, via: [[31.290, 130.594], [31.330, 130.564], [31.383, 130.540], [31.470, 130.514], [31.531, 130.511]], text: '搭一般 JR 回鹿兒島中央站（班次待確認）' },
         { pass: 'chuo' },
         { leg: 'walk', text: '回飯店' },
         { stay: 'stay_kago' },
@@ -1882,7 +1885,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
     ['D1–D3', '鹿兒島中央站旁飯店：分三間房，訂房紀錄和各房名單待核對'],
     ['D1', '親子組童話館（かごしまメルヘン館）：兩組會合點待對齊，兒童票價出發前再查'],
     ['D2', '水族館／仙巖園分組：名單、入館時間和會合安排待補；交通券兩組分開比較'],
-    ['D3', '11 月訂指宿玉手箱列車：開賣日、班次、7 人座位、購票人'],
+    ['D3', '玉手箱去程已訂好（12/28 09:56，7 人）：上車前要取紙票，訂票人本人帶信用卡、預訂編號和認證碼，建議 12/27 順路取；回程一般 JR 的班次待確認'],
     ['D3', '指宿當地小車：公司、門市和座位待核對'],
     ['D4', '租車：10/04 說 Toyota 9 人座、10/17 說 Alphard 7 人座，以訂單和門市為準；全體行李箱數要重算'],
     ['D4', '12/29 黑豬之館年末營業時間待確認（10:30 暫定抵達候位）'],
@@ -2687,7 +2690,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
     sakura: { feat: '就在市區對面、現在還常噴發的活火山', facts: [{ v: 1117, u: 'm', l: '北岳海拔' }, { pre: '約', v: 100, u: 'm', l: '熔岩海濱足湯' }, { s: '08:30–11:00', l: '神社、遊客中心、足湯' }], q: '桜島 溶岩なぎさ公園' },
     aquarium: { feat: '九州最大級的水族館，有鯨鯊，還有連著錦江灣的海豚水路', facts: [{ v: 500, u: '種以上', l: '展示生物' }, { s: '鯨鯊', l: '黑潮大水槽' }, { v: 4, u: '場', l: '週末海豚表演' }], q: 'いおワールドかごしま水族館' },
     sengan: { feat: '把櫻島當假山、錦江灣當水池的借景庭園，旁邊就是尚古集成館', facts: [{ s: '1658', u: '年', l: '島津家別邸' }, { s: '13:30–16:00', l: '仙巖園組參觀' }, { s: '世界遺產', l: '反射爐遺跡' }], q: '仙巌園 桜島' },
-    ibutama: { feat: '車身一半黑一半白，上下車時車門會冒出白煙', facts: [{ pre: '約', v: 50, u: '分', l: '鹿兒島中央到指宿' }, { s: '11 月', l: '訂票（全車指定席）' }], q: '指宿のたまて箱' },
+    ibutama: { feat: '車身一半黑一半白，上下車時車門會冒出白煙', facts: [{ s: '09:56', l: '鹿兒島中央出發（已訂）' }, { pre: '約', v: 50, u: '分', l: '10:47 到指宿' }, { s: '3 號車', l: '7 人指定席，兩排相鄰' }], q: '指宿のたまて箱' },
     ibusuki: { feat: '一出站就有免費足湯，在這裡領當地租的小車', facts: [{ s: '免費', l: '站前足湯（Trello）' }, { s: '租車', l: '站附近領當地小車' }], q: '指宿駅 足湯' },
     saraku: { feat: '穿浴衣躺在海邊，讓熱沙埋起來的天然砂蒸溫泉', facts: [{ s: '10–15', u: '分', l: '被熱沙埋的時間' }, { s: '浴衣', l: '穿著躺進沙裡' }], q: '砂むし会館 砂楽' },
     nishioyama: { feat: 'JR 日本最南端的車站，背後就是開聞岳', facts: [{ s: '最南端', l: 'JR 車站' }, { v: 924, u: 'm', l: '開聞岳' }, { s: '黃色', l: '幸福郵筒' }], q: '西大山駅 開聞岳' },
