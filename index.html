@@ -680,7 +680,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
   <header class="hero">
     <p class="eyebrow">2026.12.26 → 2027.01.02 · 8 天 7 夜 · 5 大 2 小</p>
     <h1>南九州 8 日遊</h1>
-    <p class="sub">鹿兒島、霧島、宮崎跨年家族旅行。前兩天下午分兩組行動，12/28 起全家一起；1/1 親子組優先去動物園，全家怎麼走有四個方案還沒定，可以在 D7 切換比較。點上面的日期看每天去哪裡；「路線地圖」播放 8 天的路線，「景點動畫」用會動的示意圖介紹每一站最大的特色。</p>
+    <p class="sub">鹿兒島、霧島、宮崎跨年家族旅行。前兩天下午分兩組行動，12/28 起全家一起；12/30 下午有兩個方案、1/1 有四個方案還沒定（親子組元旦優先去動物園），可以在 D5、D7 切換比較。點上面的日期看每天去哪裡；「路線地圖」播放 8 天的路線，「景點動畫」用會動的示意圖介紹每一站最大的特色。</p>
   </header>
 
   <nav class="rail" aria-label="選擇日期"><div class="rail-track" id="rail" role="tablist"></div></nav>
@@ -732,7 +732,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
   </main>
 
   <footer class="foot">
-    <p>行程依 Notion「日本鹿兒島旅遊（2026/12/26–2027/01/02）」頁面（2026/10/17 版本，含 10/17 家族會議整理；D3 列車依 11/28 訂票確認、1/1 的四個方案依 12/3 更新，D4、D5、D7 依 12/5 更新）；標「Trello」的是弟媳 Trello 看板匯入 Notion 的卡片（2026/6），主頁沒有寫。景點介紹、路況和票價參考下列官方與旅遊網站（2026/10/17 查詢；動物園 12/3、12/5 查詢），出發前請再確認。地圖為示意，位置與路線是概略畫法，不代表實際道路；車程標「粗估」的是依地圖距離估的。景點動畫是依介紹畫的示意插畫，不是實景；這個頁面放不進外部的照片和影片，所以每一站附上「照片」「影片」按鈕，會在新分頁打開 Google 圖片和 YouTube 的搜尋結果。</p>
+    <p>行程依 Notion「日本鹿兒島旅遊（2026/12/26–2027/01/02）」頁面（2026/10/17 版本，含 10/17 家族會議整理；D3 列車依 11/28 訂票確認、1/1 的四個方案依 12/3 更新，D4、D5、D7 依 12/5 更新，12/30 兩個方案依 12/5 整理）；標「Trello」的是弟媳 Trello 看板匯入 Notion 的卡片（2026/6），主頁沒有寫。景點介紹、路況和票價參考下列官方與旅遊網站（2026/10/17 查詢；動物園 12/3、12/5 查詢），出發前請再確認。地圖為示意，位置與路線是概略畫法，不代表實際道路；車程標「粗估」的是依地圖距離估的。景點動畫是依介紹畫的示意插畫，不是實景；這個頁面放不進外部的照片和影片，所以每一站附上「照片」「影片」按鈕，會在新分頁打開 Google 圖片和 YouTube 的搜尋結果。</p>
     <ul class="src">
       <li><a href="https://kirishimakankou.com/2026/07/02/news-29177/" target="_blank" rel="noopener">霧島市觀光協會：縣道 1 號通行</a></li>
       <li><a href="https://www.kanko-miyazaki.jp/spot/1015" target="_blank" rel="noopener">宮崎縣觀光協會：えびの高原</a></li>
@@ -755,6 +755,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
       <li><a href="https://www.miyazaki-city-zoo.jp/" target="_blank" rel="noopener">宮崎市フェニックス自然動物園</a></li>
       <li><a href="https://www.miyazaki-city-zoo.jp/news_t/2027syoueve/" target="_blank" rel="noopener">動物園 2027 正月活動</a></li>
       <li><a href="https://www.miyazaki-city-zoo.jp/news_t/winter2026/" target="_blank" rel="noopener">動物園冬季營業公告</a></li>
+      <li><a href="https://www.miyazaki-city-zoo.jp/user-guide" target="_blank" rel="noopener">動物園入園須知（票價）</a></li>
       <li><a href="https://www.miyazaki-city-zoo.jp/news_t/20261201_3/" target="_blank" rel="noopener">動物園 12 月刷毛體驗</a></li>
       <li><a href="https://www.amu-miyazaki.com/facility/okujo/index.html" target="_blank" rel="noopener">AMU PLAZA みやざき 庭園</a></li>
       <li><a href="https://rurubu.jp/andmore/spot/80041344" target="_blank" rel="noopener">高千穂牧場（るるぶ）</a></li>
@@ -1547,6 +1548,50 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
     return s + pin(340, 170, 330, 114, '下車搭計程車約 20 分到飯店', 1.6);
   };
 
+  /* D5 plan B: the same zoo on an ordinary afternoon (12/30) — no New Year events */
+  const flamingoStand = (x, y, s = 1, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -s : s} ${s})"><path class="flaml" d="M0 0V-14M0 -9L4.5 -12.5"/><ellipse class="f-flam" cx="2.4" cy="-17" rx="6.4" ry="3.6"/><path class="flamn" d="M-2.6 -18.4Q-7 -24 -2.6 -28.4Q1.6 -32.6 -1.2 -35"/><circle class="f-flam" cx="-1.8" cy="-35.6" r="2"/><path class="f-ink" d="M-3.6 -36L-6.6 -33.8L-3.4 -34.6Z"/></g>`;
+  SC.zoo30 = () => {
+    let s = sky() + sun(330, 60, 10) + cloud(64, 34, 0.8, -3, 18) + cloud(236, 24, 0.6, -9, 22)
+      + ridge([[-10, 128], [50, 120], [110, 125], [170, 117], [240, 123], [300, 115], [360, 121], [410, 117]], 'f-near')
+      + palm(176, 140, 0.78, -5, 0.4) + palm(262, 136, 0.7, 7, 1.3)
+      + [[48, -2], [58, -9]].map(([y, d]) => flamingo(y, d)).join('')
+      + '<rect class="f-grass" x="-10" y="140" width="420" height="120"/><path class="f-sand" d="M-10 140H146Q160 160 144 186H-10Z"/>'
+      + giraffe(64, 184) + zebra(118, 186, 0.95)
+      + '<path class="fence" d="M-10 173H150M-10 181H150"/>' + [2, 34, 66, 98, 130].map((x) => `<rect class="f-wood2" x="${x}" y="168" width="3" height="18"/>`).join('');
+    // Asian elephant swinging its trunk
+    s += '<rect class="f-ele2" x="160" y="176" width="13" height="30" rx="3"/><rect class="f-ele2" x="214" y="176" width="13" height="30" rx="3"/><path class="tailr" d="M152 160Q145 170 148 182"/>'
+      + '<path class="f-ele" d="M150 186Q146 140 196 138Q234 137 238 164L238 186Z"/><rect class="f-ele" x="168" y="178" width="14" height="28" rx="3"/><rect class="f-ele" x="222" y="178" width="14" height="28" rx="3"/>'
+      + '<circle class="f-ele" cx="242" cy="160" r="21"/><path class="f-ele2" d="M231 145Q212 146 213 164Q214 182 231 178Z"/><circle class="f-ink" cx="251" cy="153" r="1.7"/><path class="f-white" d="M254 172Q262 177 267 172Q260 170 256 167Z"/>'
+      + `<g class="sway-t"${tm(-0.6, 4.5)}><path class="trunk" d="M256 166Q267 170 266 184Q265 194 271 197"/></g>`;
+    s += carousel(358, 198)
+      + `<ellipse class="f-water" cx="302" cy="202" rx="30" ry="6"/><ellipse class="rip ripple" cx="296" cy="202" rx="8" ry="2"${tm(-1.2, 3.4)}/><ellipse class="rip ripple" cx="312" cy="203" rx="7" ry="1.8"${tm(-2.6, 3.4)}/>`
+      + flamingoStand(290, 202, 1) + flamingoStand(306, 204, 0.95, true) + flamingoStand(320, 201, 0.9)
+      + '<path class="f-sand" d="M-10 206Q110 199 220 205T410 203V260H-10Z"/>'
+      + goat(36, 210, 1, 0) + goat(66, 212, 0.9, 0.9) + pony(100, 212, 1).replace(/<path class="f-verm"[^>]*\/><circle class="f-verm"[^>]*\/>/, '')
+      + [[178, 0.95, 'f-c2'], [192, 0.66, 'f-c3'], [205, 0.62, 'f-c5'], [219, 0.95, 'f-c1']].map(([x, k, c], i) => `<g class="walk"${tm(-i * 0.7, 7, '--x:6px')}>${person(x, 238, k, c)}</g>`).join('');
+    return s + pin(102, 72, 122, 72, '長頸鹿、斑馬混合展示', 1.0, 'start')
+      + pin(300, 168, 282, 124, '紅鶴', 1.6)
+      + pin(358, 128, 350, 98, '兒童遊樂園', 2.2)
+      + pin(52, 186, 14, 152, '小動物互動', 2.8, 'start');
+  };
+
+  /* D5 plans A/B: shopping around JR 宮崎站 */
+  SC.amu = () => {
+    const win = (x0, y0, cols, rows) => { let w = ''; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) w += `<rect class="f-glass" x="${x0 + c * 18}" y="${y0 + r * 18}" width="12" height="10" rx="1"/><rect class="f-lit nite" x="${x0 + c * 18}" y="${y0 + r * 18}" width="12" height="10" rx="1"/>`; return w; };
+    const shopper = (x, k, c, bag, i) => `<g class="walk"${tm(-i * 0.9, 8, '--x:8px')}>${person(x, 238, k, c)}<rect class="${bag}" x="${r1(x + 4 * k)}" y="${r1(238 - 11 * k)}" width="${r1(6 * k)}" height="${r1(7 * k)}" rx="1"/><path class="hand" d="M${r1(x + 5 * k)} ${r1(238 - 11 * k)}q${r1(2 * k)} ${r1(-3 * k)} ${r1(4 * k)} 0"/></g>`;
+    let s = sky() + sun(334, 42, 10) + cloud(92, 34, 0.7, -5, 18) + cloud(250, 26, 0.55, -11, 22)
+      + '<rect class="f-road" x="-10" y="204" width="420" height="60"/><path class="lane" d="M-10 230H410"/>'
+      + '<rect class="f-wall" x="282" y="118" width="96" height="86"/>' + win(290, 126, 5, 4)
+      + '<rect class="f-wall" x="66" y="98" width="216" height="106"/>' + win(76, 108, 11, 4)
+      + '<rect class="f-grass" x="66" y="90" width="216" height="8"/>'
+      + tree(88, 90, 0.42, 0.3) + bush(120, 90, 0.7) + tree(152, 90, 0.38, 1.1) + bush(190, 90, 0.6) + tree(226, 90, 0.42, 1.8) + bush(262, 90, 0.7)
+      + '<rect class="f-white" x="140" y="178" width="68" height="16" rx="2"/><text class="stn-n" x="174" y="190" text-anchor="middle">宮崎駅</text><rect class="f-shade" x="146" y="194" width="56" height="10"/>'
+      + palm(44, 210, 1.0, -5, 0.3) + palm(308, 212, 0.9, 6, 1.1) + palm(390, 214, 0.8, -4, 2)
+      + shopper(110, 0.95, 'f-c2', 'f-c3', 0) + shopper(124, 0.66, 'f-c5', 'f-c1', 1) + shopper(228, 0.95, 'f-c1', 'f-white', 2) + shopper(244, 0.95, 'f-c4', 'f-c3', 3) + shopper(262, 0.95, 'f-c5', 'f-c2', 4);
+    return s + pin(174, 90, 196, 62, '6 樓有庭園', 1.0)
+      + pin(112, 149, 26, 70, 'うみ館 2 樓有 MUJI', 1.6, 'start');
+  };
+
   /* ---------------- places (lat, lon) ---------------- */
   const LL = {
     koj: [31.8034, 130.7194], chuo: [31.5838, 130.5417], castle: [31.5975, 130.5555], terukuni: [31.5946, 130.5520],
@@ -1558,7 +1603,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
     miyachiku: [31.9140, 131.4235], udo: [31.6497, 131.4655], sunmesse: [31.6860, 131.4620], aoshima: [31.8048, 131.4757],
     miyajingu: [31.9339, 131.4266], heiwadai: [31.9466, 131.4150], obi: [31.6297, 131.3505], castlehotel: [31.8975, 130.8480],
     kareigawa: [31.8170, 130.7480], marchen: [31.5963, 130.5525], matsubara: [31.5868, 130.5578], saigozo: [31.5962, 130.5566],
-    aquarium: [31.5978, 130.5652], kurobuta: [31.8091, 130.8121], zoo: [31.9827, 131.4775], miyazakista: [31.9158, 131.4320], kjsta: [31.8186, 130.8367],
+    aquarium: [31.5978, 130.5652], kurobuta: [31.8091, 130.8121], amu: [31.9163, 131.4308], zoo: [31.9827, 131.4775], miyazakista: [31.9158, 131.4320], kjsta: [31.8186, 130.8367],
   };
   const P = {};
   for (const k in LL) P[k] = toW(LL[k]);
@@ -1629,7 +1674,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
       title: '動物園／宮崎神宮 → 回霧島', ovLabel: '動物園・分組', ovAt: [31.80, 131.20],
       modes: [['car', '只有一輛七人座'], ['kid', '上午分兩組'], ['food', '約 13:00 會合']],
       tips: ['方案 C：只有一輛七人座，先把親子組送到動物園，家人組再開原車去宮崎神宮、平和台公園，約 13:00 回來接人會合。誰開車、在哪裡接送、幾點會合都還沒定。'],
-      focus: ['yurakuan', 'zoo', 'miyajingu', 'heiwadai'], focusOut: true,
+      focus: ['yurakuan', 'zoo', 'miyajingu', 'heiwadai'], focusOut: true, padR: 84,
       extras: [{ at: 'obi', icon: 'castle', kicker: '下午選項（還沒決定）', label: '選項：飫肥城', text: '下午要不要去還沒決定：從動物園南下約 1 小時，再回霧島約 2 小時（粗估）' }],
       items: [
         { leg: 'car', to: 'zoo', zoomIn: true, via: TO_ZOO, text: '全家先開車到動物園，約 20 分（粗估）' },
@@ -1654,7 +1699,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
       modes: [['car', '家人組開原車'], ['train', '親子組搭特急'], ['bed', '晚上飯店會合']],
       alerts: ['特急班次（目標 14:20 宮崎站 → 15:36 霧島神宮站）已用現行時刻表再查一次，但 1/1 當天的運行和座位還沒確認，也還沒訂票；16:20 那班當備用，晚到要先跟飯店確認晚餐。'],
       tips: ['方案 D：兩組全天分開，不用中午回來接人。親子組只帶當天的隨身物品，下午搭 JR 特急到霧島神宮站，再搭計程車或巴士到飯店；家人組開原車、載大件行李，照原行程走宮崎神宮、平和台公園和飫肥城。晚上七人在霧島城堡飯店會合。'],
-      focus: ['yurakuan', 'zoo', 'miyajingu', 'heiwadai', 'miyazakista'], focusOut: true,
+      focus: ['yurakuan', 'zoo', 'miyajingu', 'heiwadai', 'miyazakista'], focusOut: true, padR: 84,
       stayExtra: [['food', '晚上七人在飯店會合吃晚餐；先前查的自助晚餐兩場 17:45–19:15、19:30–21:00，訂單和元旦適不適用待核', false]],
       items: [
         { leg: 'car', to: 'zoo', zoomIn: true, via: TO_ZOO, text: '早上原車順路送親子組到動物園（不然要另外搭計程車）' },
@@ -1686,9 +1731,73 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
         { stay: 'castlehotel' },
       ] },
   ];
-  const PLAN_N = '零一二三四五六'[PLAN7.length];
-  const PLAN_NOTE = '12/5 更新：元旦親子組優先去動物園；七人一起去（B）或分組（C、D）還沒定，原本的 A 保留比較。12/30 動物園也有開，留當備案，原則上不去兩次。';
-  const PLAN_DAYS = PLAN7.map((p) => Object.assign({ n: 7, date: '1/1', dow: '五', sub: '元旦', start: 'yurakuan' }, p, { plan: p }));
+  /* ---------------- D5 (12/30): two undecided plans for the afternoon in Miyazaki (12/5) ---------------- */
+  const D5_MORNING = [
+    { leg: 'car', via: [[31.862, 130.862], [31.853, 130.873]], text: '約 20 分（粗估）' },
+    { stop: 'farm', icon: 'icecream', name: '高千穗牧場', jp: '高千穂牧場', short: '高千穗牧場',
+      hl: ['霧島連山山腳、看得到高千穗峰的觀光牧場，約 42 公頃，免費入場', '可以騎馬、擠牛奶、做奶油；招牌是牧場牛奶霜淇淋'],
+      kid: '一進門就是放養綿羊的「動物ふれあいランド」，可以摸也可以餵',
+      warn: '不定休，年底有沒有開，出發前再確認' },
+    { leg: 'car', via: [[31.856, 130.874], [31.874, 130.866]], text: '約 20 分（粗估）' },
+    { stop: 'maruo', icon: 'waterfall', name: '丸尾瀑布', jp: '丸尾滝', short: '丸尾瀑布',
+      hl: ['高 23 公尺、寬 16 公尺，上游溫泉水匯成的「溫泉瀑布」，天冷時冒白煙', '晚上會點燈；就在公路旁，停車位不多'] },
+    { leg: 'car', via: [[31.905, 130.850], [31.925, 130.846]], text: '約 20 分（粗估）' },
+    { stop: 'ebino', icon: 'plateau', name: '蝦野高原', jp: 'えびの高原', short: '蝦野高原',
+      hl: ['海拔約 1,200 公尺的火山高原，旁邊是霧島最高峰韓國岳（1,700 m）', '火口湖：鈷藍色的不動池、六觀音御池、白紫池（Trello：健行約 2 小時）', '有免費足湯「足湯の駅」可以休息'],
+      warn: '硫黃山周邊有火山氣體管制，池巡步道可能只能走一段；冬天山路可能積雪結冰' },
+  ];
+  const d5Morning = () => D5_MORNING.map((it) => Object.assign({}, it)); // each plan gets its own item objects
+  const TO_MIYAZAKI = [[31.975, 130.833], [32.015, 130.820], [32.043, 130.838], [32.020, 130.915], [31.997, 130.966], [31.931, 131.012], [31.840, 131.040], [31.775, 131.065], [31.795, 131.170], [31.835, 131.290], [31.865, 131.385], [31.889, 131.412]];
+  const D5_TIP = '蝦野高原健行約 1–2 小時（會中估計）；如果分流，要先講好哪位大人陪孩子在遊客中心等、怎麼會合。';
+  const AMU = { icon: 'shop', name: 'JR 宮崎站周邊逛街', jp: 'アミュプラザみやざき（AMU PLAZA）', short: '宮崎站逛街' };
+  const PLAN5 = [
+    { key: 'A', tab: '一起逛街', name: '大家一起逛街', sum: '下午到宮崎市，七人一起在 JR 宮崎站周邊逛街（AMU PLAZA），再去湯楽庵',
+      modes: [['car', '自駕'], ['shop', '下午一起逛街']],
+      tips: [D5_TIP],
+      items: d5Morning().concat([
+        { leg: 'car', via: TO_MIYAZAKI, text: '往北經えびの IC 走宮崎道，約 1.5–2 小時（粗估）' },
+        Object.assign({ stop: 'amu',
+          hl: ['七人一起逛 JR 宮崎站周邊；AMU PLAZA うみ館 2 樓有 MUJI（如果講的是 UNIQLO，分店待確認）', '比較晚到也可以逛車站旁 AMU PLAZA 6 樓的庭園'],
+          warn: '幾點到宮崎、車停哪裡、在哪裡集合還沒定' }, AMU),
+        { leg: 'car', via: [[31.908, 131.437]], text: '到湯楽庵約 10 分（粗估）' },
+        { stay: 'yurakuan' },
+      ]) },
+    { key: 'B', tab: '分頭走', name: '分頭：逛街＋動物園', sum: '家人組照樣在宮崎站周邊逛街；親子組去鳳凰自然動物園（16:30 前要入園），晚上在湯楽庵會合',
+      modes: [['car', '自駕'], ['kid', '下午分兩組'], ['bed', '晚上湯楽庵會合']],
+      tips: [D5_TIP, '方案 B：只有一輛車，親子組怎麼去動物園（計程車或原車接送）、幾點在湯楽庵會合還沒定；動物園 16:30 前要入園，到宮崎的時間要夠早。'],
+      focus: ['amu', 'zoo', 'yurakuan'], focusOut: true,
+      items: d5Morning().concat([
+        { leg: 'car', to: 'amu', via: TO_MIYAZAKI, text: '往北經えびの IC 走宮崎道，約 1.5–2 小時（粗估）' },
+        { branch: 'kid', label: '親子組', who: '2 大 2 小', mark: '親', note: '去鳳凰自然動物園；怎麼過去（計程車或原車接送）還沒定' },
+        { leg: 'car', br: 'kid', from: 'amu', zoomIn: true, via: [[31.930, 131.444], [31.952, 131.462], [31.970, 131.474]], text: '宮崎站到動物園約 20–25 分（計程車或原車接送，待確認）' },
+        { stop: 'zoo', br: 'kid', icon: 'zoo', name: '宮崎市鳳凰自然動物園', jp: '宮崎市フェニックス自然動物園', short: '動物園',
+          hl: ['12/30 照常開 9:00–17:00，16:30 前要入園；到宮崎的時間要夠早才來得及', '長頸鹿、斑馬混合展示，還有亞洲象和紅鶴；園內有小型雲霄飛車、旋轉木馬等遊樂設施'],
+          kid: '11:00–11:30 的天竺鼠刷毛體驗（每次 ¥200）下午才到會錯過',
+          tip: '平日票價：大人 ¥840、小學生 ¥310，一家四口 ¥2,300；停車 ¥400',
+          warn: '元旦已排親子組優先去動物園，12/30 去了 1/1 原則上就不再去。12/30 是週三（平常週三公休），冬季公告寫 12/26–1/3 照常營業、只有 12/31 休園，出發前再確認' },
+        { leg: 'car', br: 'kid', to: 'yurakuan', via: [[31.958, 131.468], [31.930, 131.455], [31.910, 131.445]], text: '動物園到湯楽庵約 20 分（計程車或原車接送，待確認）' },
+        { branch: 'fam', label: '家人組', who: '3 大', mark: '家', note: '照原計畫在 JR 宮崎站周邊逛街' },
+        Object.assign({ stop: 'amu', br: 'fam', hl: ['AMU PLAZA うみ館 2 樓有 MUJI（如果講的是 UNIQLO，分店待確認）', '車站旁 AMU PLAZA 6 樓有庭園可以休息'] }, AMU),
+        { leg: 'car', br: 'fam', to: 'yurakuan', via: [[31.908, 131.437]], text: '逛完到湯楽庵約 10 分（粗估）' },
+        { merge: true, icon: 'bed', text: '晚上在湯楽庵會合（Check-in 15:00–18:00，超過 18:00 要先聯絡）；用車和集合時間還沒定' },
+        { stay: 'yurakuan', zoomOut: true },
+      ]) },
+  ];
+  const NUM_ZH = '零一兩三四五六';
+  const PLANS = {
+    5: { list: PLAN5, label: '12/30 方案', updated: '12/5 整理',
+      note: '家人組想下午早點到宮崎市逛街（12/5 家族更新）；親子組下午去哪還沒定。動物園元旦已排親子組優先，12/30 去的話 1/1 原則上就不再去。',
+      base: { n: 5, date: '12/30', dow: '三', title: '高千穗牧場・蝦野高原 → 宮崎', ovLabel: '牧場・高原', ovAt: [32.0, 130.92], start: 'kai',
+        alerts: ['12/30 是週三：えびの高原往小林方向的縣道 1 號（硫黃山附近）只有週六、日 9:00–17:00 暫時開放，平日不通，下雪也會停開。去宮崎請從えびの高原往北走縣道 30 號，在えびの IC 上宮崎道；出發前再查霧島市觀光協會的最新公告。'],
+        closures: [{ a: [31.952, 130.860], b: [31.968, 130.896], label: '縣道 1 號 平日不通' }],
+        extras: [{ at: 'miyachiku', icon: 'food', label: '晚餐候選：宮崎牛', text: 'Trello 卡片：ミヤチク，可先預約' }],
+        stayExtra: [['food', '晚餐還沒定；Trello 有「宮崎牛 ミヤチク」可先預約，Trello 和試算表也列了 APAS，時段和訂位都還沒定', true]] } },
+    7: { list: PLAN7, label: '1/1 方案', updated: 'Notion 12/5 更新',
+      note: '12/5 更新：元旦親子組優先去動物園；七人一起去（B）或分組（C、D）還沒定，原本的 A 保留比較。12/30 動物園也有開，留當備案，原則上不去兩次。',
+      base: { n: 7, date: '1/1', dow: '五', sub: '元旦', start: 'yurakuan' } },
+  };
+  const PLAN_DAYS = {};
+  for (const [n, P] of Object.entries(PLANS)) PLAN_DAYS[n] = P.list.map((p) => Object.assign({}, P.base, p, { plan: p, plans: P }));
 
   /* ---------------- the 8 days ---------------- */
   const DAYS = [null,
@@ -1824,32 +1933,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
         { leg: 'car', via: [[31.882, 130.849]], text: '約 15:00 到旅館' },
         { stay: 'kai' },
       ] },
-    { n: 5, date: '12/30', dow: '三', title: '高千穗牧場・蝦野高原 → 宮崎', ovLabel: '牧場・高原', ovAt: [32.0, 130.92], start: 'kai',
-      modes: [['car', '自駕']],
-      tips: ['蝦野高原健行約 1–2 小時（會中估計）；如果分流，要先講好哪位大人陪孩子在遊客中心等、怎麼會合。', '12/5 家族更新（還沒定）：家人組想下午早點到宮崎市，在 JR 宮崎站周邊逛街；親子組下午去哪還沒定，分組、用車、集合時間和地點都待確認。'],
-      alerts: ['12/30 是週三：えびの高原往小林方向的縣道 1 號（硫黃山附近）只有週六、日 9:00–17:00 暫時開放，平日不通，下雪也會停開。去宮崎請從えびの高原往北走縣道 30 號，在えびの IC 上宮崎道；出發前再查霧島市觀光協會的最新公告。'],
-      closures: [{ a: [31.952, 130.860], b: [31.968, 130.896], label: '縣道 1 號 平日不通' }],
-      extras: [{ at: 'miyachiku', icon: 'food', label: '晚餐候選：宮崎牛', text: 'Trello 卡片：ミヤチク，可先預約' },
-        { at: 'zoo', icon: 'zoo', kicker: '親子組備案（還沒定）', label: '備案：動物園', text: '12/30 開到 17:00、16:30 前入園；11:00 的天竺鼠刷毛下午才到會錯過。元旦已排優先，原則上不去兩次' },
-        { at: 'miyazakista', icon: 'shop', kicker: '家人組想去（還沒定）', label: '宮崎站逛街', text: 'AMU PLAZA：うみ館 2 樓有 MUJI，6 樓有庭園' }],
-      stayExtra: [['food', '晚餐還沒定；Trello 有「宮崎牛 ミヤチク」可先預約，Trello 和試算表也列了 APAS，時段和訂位都還沒定', true]],
-      items: [
-        { leg: 'car', via: [[31.862, 130.862], [31.853, 130.873]], text: '約 20 分（粗估）' },
-        { stop: 'farm', icon: 'icecream', name: '高千穗牧場', jp: '高千穂牧場', short: '高千穗牧場',
-          hl: ['霧島連山山腳、看得到高千穗峰的觀光牧場，約 42 公頃，免費入場', '可以騎馬、擠牛奶、做奶油；招牌是牧場牛奶霜淇淋'],
-          kid: '一進門就是放養綿羊的「動物ふれあいランド」，可以摸也可以餵',
-          warn: '不定休，年底有沒有開，出發前再確認' },
-        { leg: 'car', via: [[31.856, 130.874], [31.874, 130.866]], text: '約 20 分（粗估）' },
-        { stop: 'maruo', icon: 'waterfall', name: '丸尾瀑布', jp: '丸尾滝', short: '丸尾瀑布',
-          hl: ['高 23 公尺、寬 16 公尺，上游溫泉水匯成的「溫泉瀑布」，天冷時冒白煙', '晚上會點燈；就在公路旁，停車位不多'] },
-        { leg: 'car', via: [[31.905, 130.850], [31.925, 130.846]], text: '約 20 分（粗估）' },
-        { stop: 'ebino', icon: 'plateau', name: '蝦野高原', jp: 'えびの高原', short: '蝦野高原',
-          hl: ['海拔約 1,200 公尺的火山高原，旁邊是霧島最高峰韓國岳（1,700 m）', '火口湖：鈷藍色的不動池、六觀音御池、白紫池（Trello：健行約 2 小時）', '有免費足湯「足湯の駅」可以休息'],
-          warn: '硫黃山周邊有火山氣體管制，池巡步道可能只能走一段；冬天山路可能積雪結冰' },
-        { leg: 'car', via: [[31.975, 130.833], [32.015, 130.820], [32.043, 130.838], [32.020, 130.915], [31.997, 130.966], [31.931, 131.012], [31.840, 131.040], [31.775, 131.065], [31.795, 131.170], [31.835, 131.290], [31.865, 131.385], [31.889, 131.412]], text: '往北經えびの IC 走宮崎道，約 1.5–2 小時（粗估）' },
-        { choose: '到宮崎市之後（12/5 家族更新，還沒定）', opts: [['shop', '家人組想早點到，在 JR 宮崎站周邊逛街；AMU PLAZA うみ館 2 樓有 MUJI（如果講的是 UNIQLO，分店待確認）'], ['zoo', '親子組備案：夠早到可以去鳳凰自然動物園（12/30 開到 17:00，16:30 前入園）；元旦已排優先，原則上不去兩次'], ['garden', '比較晚到：逛車站旁 AMU PLAZA 6 樓的庭園，不用分車']] },
-        { stay: 'yurakuan' },
-      ] },
+    PLAN_DAYS[5][0],
     { n: 6, date: '12/31', dow: '四', title: '日南・青島', sub: '跨年夜', ovLabel: '日南・青島', ovAt: [31.74, 131.53], start: 'yurakuan',
       modes: [['car', '自駕']],
       stayExtra: [['food', '跨年夜，晚餐還沒定', false]],
@@ -1869,7 +1953,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
         { leg: 'car', via: [[31.835, 131.458], [31.870, 131.450]], text: '約 20 分' },
         { stay: 'yurakuan' },
       ] },
-    PLAN_DAYS[0],
+    PLAN_DAYS[7][0],
     { n: 8, date: '1/2', dow: '六', title: '回台', ovLabel: '回台', ovAt: [31.86, 130.76], start: 'castlehotel',
       modes: [['car', '還車'], ['plane', '華航直飛']],
       tips: ['10:00 還車、12:25 起飛，嘉例川車站要排在還車前。'],
@@ -1903,7 +1987,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
     ['D4', '界 霧島：入住前 5 天填訪客名單和餐食資訊'],
     ['D4', '界 霧島晚餐 12/29 17:30、早餐 12/30 07:45 已申請時段（不是訂位確認）；兩間房想同桌，入住時問櫃檯'],
     ['D5', 'えびの高原往宮崎：12/30 是週三，縣道 1 號（往小林）不通，改走えびの IC'],
-    ['D5', '12/30 下午可能分流：家人組想逛宮崎站，親子組去處（動物園備案）和集合時間地點還沒定'],
+    ['D5', '12/30 下午：方案 A 一起逛街、方案 B 分頭（家人組逛街、親子組去動物園）還沒定；選 B 要排好用車、會合時間和 16:30 前入園'],
     ['D5–D6', '12/30、12/31 晚餐：湯楽庵不含晚餐，要跟弟媳確認（APAS 是候選，時段和訂位都還沒定）'],
     ['D7', '1/1 親子組優先去動物園（12/5）；七人一起去或分組（C、D）、飫肥城要不要保留還沒定，要算車程和霧島城堡飯店的晚餐時間'],
     ['D7', '如果分組（方案 C、D）：誰開車、在哪裡接送或會合；元旦的計程車和公車待查'],
@@ -2021,14 +2105,14 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
   const svg = $('map'), world = $('world');
   const L = { geo: $('lyr-geo'), routes: $('lyr-routes'), extra: $('lyr-extra'), mk: $('lyr-mk'), veh: $('lyr-veh'), ui: $('lyr-ui') };
   const S = { w: 360, h: 480, cam: { k: 3, x: 0, y: 0 }, mode: 0, token: 0, playing: false, ready: false,
-    routes: [], markers: [], dots: [], closures: [], geo: [], layout: [], targetCam: null, plan7: 0 };
+    routes: [], markers: [], dots: [], closures: [], geo: [], layout: [], targetCam: null, plan: {} };
 
   function pads() {
     const small = S.w < 560;
     const p = { t: small ? 66 : 78, b: small ? 64 : 70, l: small ? 20 : 36, r: small ? 20 : 36 };
     const d = DAYS[S.mode], bn = $('banner');
     if (d && d.plan && bn && bn.offsetHeight) p.t = Math.max(p.t, bn.offsetTop + bn.offsetHeight + 12);
-    if (d && d.focusOut && small) p.r = Math.max(p.r, 84); // leave the sea side free for labels around the Miyazaki cluster
+    if (d && d.padR && small) p.r = Math.max(p.r, d.padR); // leave the sea side free for labels around the Miyazaki cluster
     return p;
   }
   function fitCam(b) {
@@ -2607,7 +2691,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
     let h = `<div class="dhead"><p class="dh-k"><span class="dh-no">DAY ${n}</span><span class="dh-date">${d.date}（${d.dow}）${d.sub ? ' · ' + esc(d.sub) : ''}</span></p>
       <h2>${esc(d.title)}</h2>
       <ul class="chips">${d.modes.map(([m, t]) => `<li>${icon(MODE_ICON[m] || m)}${esc(t)}</li>`).join('')}</ul></div>`;
-    if (d.plan) h += plansHTML();
+    if (d.plans) h += plansHTML(d);
     (d.alerts || []).forEach((a) => { h += `<p class="alert">${icon('warn')}<span>${esc(a)}</span></p>`; });
     (d.tips || []).forEach((a) => { h += `<p class="note">${icon('info')}<span>${esc(a)}</span></p>`; });
     h += '<ol class="line">';
@@ -2637,11 +2721,11 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
   function overviewHTML() {
     let h = `<div class="dhead"><p class="dh-k"><span class="dh-no">8 天</span><span class="dh-date">12/26（六）→ 1/2（六）</span></p>
       <h2>整趟怎麼走</h2>
-      <p class="lead">前三天住鹿兒島中央站旁，搭巴士、渡輪和觀光列車；前兩天下午分兩組（A 親子組、B 家人組），12/28 起全家一起行動。12/29 取車後自駕霧島、宮崎和日南海岸；1/1 親子組優先去動物園，全家怎麼走還有四個方案沒定（A 原行程、B 全家去動物園、C 上午分組、D 全天分組），在 D7 可以切換比較。1/2 從鹿兒島機場回台。</p></div>`;
+      <p class="lead">前三天住鹿兒島中央站旁，搭巴士、渡輪和觀光列車；前兩天下午分兩組（A 親子組、B 家人組），12/28 起全家一起行動。12/29 取車後自駕霧島、宮崎和日南海岸；12/30 下午一起逛街或分頭（逛街＋動物園）還沒定，在 D5 可以切換；1/1 親子組優先去動物園，全家怎麼走還有四個方案沒定（A 原行程、B 全家去動物園、C 上午分組、D 全天分組），在 D7 可以切換比較。1/2 從鹿兒島機場回台。</p></div>`;
     h += '<ol class="drows">' + range(1, 8).map((n) => {
       const d = DAYS[n], st = d.items.find((it) => it.stay);
       const modes = []; d.items.forEach((it) => { if (it.leg && it.leg !== 'walk' && !modes.includes(it.leg)) modes.push(it.leg); });
-      return `<li><button type="button" class="drow dc${n}" data-go="${n}"><span class="dr-no">D${n}</span><span class="dr-main"><span class="dr-t">${esc(d.title)}${d.plan ? `<span class="tag">方案 ${d.plan.key}・${PLAN7.length} 案未定</span>` : ''}</span><span class="dr-m">${d.date}（${d.dow}）${d.sub ? ' ' + esc(d.sub) : ''} · ${st ? '住 ' + esc(STAYS[st.stay].label) : '回台'}</span></span><span class="dr-ic">${modes.map((m) => icon(MODE_ICON[m])).join('')}</span></button></li>`;
+      return `<li><button type="button" class="drow dc${n}" data-go="${n}"><span class="dr-no">D${n}</span><span class="dr-main"><span class="dr-t">${esc(d.title)}${d.plans ? `<span class="tag">方案 ${d.plan.key}・${d.plans.list.length} 案未定</span>` : ''}</span><span class="dr-m">${d.date}（${d.dow}）${d.sub ? ' ' + esc(d.sub) : ''} · ${st ? '住 ' + esc(STAYS[st.stay].label) : '回台'}</span></span><span class="dr-ic">${modes.map((m) => icon(MODE_ICON[m])).join('')}</span></button></li>`;
     }).join('') + '</ol>';
     h += `<section class="blk"><h3>景點動畫一覽</h3><p class="small">共 ${ORDER.length} 站，點一下就切到那一站的動畫。</p><ul class="gallery">${ORDER.map((o) => `<li><button type="button" class="tl dc${o.n}" data-spot="${o.key}" aria-label="D${o.n} ${esc(o.it.name)}：看景點動畫"><span class="tl-v">${sceneSVG(o.key, 'still')}</span><span class="tl-t"><span class="tl-k">D${o.n}</span><span class="tl-n">${esc(o.it.short || o.it.name)}</span></span></button></li>`).join('')}</ul></section>`;
     h += `<section class="blk"><h3>住宿 7 晚</h3><div class="nbar" aria-hidden="true">${NIGHTS.map((x) => `<span class="dc${x.day}" style="flex:${x.n}"></span>`).join('')}</div>
@@ -2652,37 +2736,40 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
     h += legendHTML();
     return h;
   }
-  /* D7 plans: comparison cards in the panel, A/B/C switch above the stage */
-  function plansHTML() {
-    return `<section class="plans" aria-label="1/1 的${PLAN_N}個方案"><p class="pl-h"><b>這天有${PLAN_N}個方案，還沒定案</b><span>Notion 12/5 更新</span></p><p class="pl-n">${icon('info')}<span>${esc(PLAN_NOTE)}</span></p><div class="pl-list">${PLAN7.map((p, i) => `<button type="button" class="pl" data-plan="${i}" aria-pressed="${i === S.plan7 ? 'true' : 'false'}"><span class="pl-k">${p.key}</span><span class="pl-b"><b>${esc(p.name)}${i === S.plan7 ? '<span class="tag">地圖顯示中</span>' : ''}</b><span>${esc(p.sum)}</span></span></button>`).join('')}</div></section>`;
+  /* day plans (D5, D7): comparison cards in the panel, a switch above the stage */
+  function plansHTML(d) {
+    const P = d.plans, cur = S.plan[d.n] || 0, nz = NUM_ZH[P.list.length];
+    return `<section class="plans" aria-label="${d.date} 的${nz}個方案"><p class="pl-h"><b>這天有${nz}個方案，還沒定案</b><span>${esc(P.updated)}</span></p>${P.note ? `<p class="pl-n">${icon('info')}<span>${esc(P.note)}</span></p>` : ''}<div class="pl-list">${P.list.map((p, i) => `<button type="button" class="pl" data-pday="${d.n}" data-plan="${i}" aria-pressed="${i === cur ? 'true' : 'false'}"><span class="pl-k">${p.key}</span><span class="pl-b"><b>${esc(p.name)}${i === cur ? '<span class="tag">地圖顯示中</span>' : ''}</b><span>${esc(p.sum)}</span></span></button>`).join('')}</div></section>`;
   }
   function chooseHTML(it) {
     return `<li class="choose"><span class="lic">${icon('info')}</span><div><p class="ch-t">${esc(it.choose)}</p><ul class="ch-l">${it.opts.map(([ic, t]) => `<li>${icon(ic)}<span>${esc(t)}</span></li>`).join('')}</ul></div></li>`;
   }
-  function buildPlanBar() {
-    const bar = $('pbar');
-    bar.innerHTML = `<span class="pb-l">1/1 方案</span><div class="seg pseg" role="tablist" aria-label="1/1 的方案">${PLAN7.map((p, i) => `<button type="button" role="tab" data-plan="${i}" aria-selected="false" aria-controls="stage" aria-label="方案 ${p.key}：${esc(p.name)}"><b>${p.key}</b><span>${esc(p.tab)}</span></button>`).join('')}</div>`;
-    bar.querySelectorAll('[data-plan]').forEach((b) => b.addEventListener('click', () => setPlan(+b.dataset.plan, true)));
-  }
   function updatePlanBar() {
-    const on = S.mode === 7;
-    $('pbar').hidden = !on;
-    $('vb-hint').hidden = on;
-    $('pbar').querySelectorAll('[data-plan]').forEach((b) => b.setAttribute('aria-selected', +b.dataset.plan === S.plan7 ? 'true' : 'false'));
+    const d = DAYS[S.mode], bar = $('pbar'), on = !!(d && d.plans);
+    bar.hidden = !on; $('vb-hint').hidden = on;
+    if (!on) return;
+    const P = d.plans, cur = S.plan[d.n] || 0;
+    if (bar.dataset.day !== String(d.n)) {
+      bar.dataset.day = String(d.n);
+      bar.className = `pbar dc${d.n}`;
+      bar.innerHTML = `<span class="pb-l">${esc(P.label)}</span><div class="seg pseg" role="tablist" aria-label="${esc(P.label)}">${P.list.map((p, i) => `<button type="button" role="tab" data-plan="${i}" aria-selected="false" aria-controls="stage" aria-label="方案 ${p.key}：${esc(p.name)}"><b>${p.key}</b><span>${esc(p.tab)}</span></button>`).join('')}</div>`;
+      bar.querySelectorAll('[data-plan]').forEach((b) => b.addEventListener('click', () => setPlan(+bar.dataset.day, +b.dataset.plan, true)));
+    }
+    bar.querySelectorAll('[data-plan]').forEach((b) => b.setAttribute('aria-selected', +b.dataset.plan === cur ? 'true' : 'false'));
   }
-  function usePlan(k) { S.plan7 = k; DAYS[7] = PLAN_DAYS[k]; buildOrder(); }
-  function setPlan(k, fromUser) {
-    if (k === S.plan7 || !PLAN_DAYS[k]) return;
-    usePlan(k);
+  function usePlan(n, k) { S.plan[n] = k; DAYS[n] = PLAN_DAYS[n][k]; buildOrder(); }
+  function setPlan(n, k, fromUser) {
+    if (!PLAN_DAYS[n] || !PLAN_DAYS[n][k] || k === (S.plan[n] || 0)) return;
+    usePlan(n, k);
     stopPlay();
-    if (S.mode === 7) go(7, fromUser); else updatePlanBar();
+    if (S.mode === n) go(n, fromUser); else updatePlanBar();
   }
   function renderPanel(n) {
     const panel = $('panel');
     panel.className = 'panel dc' + n;
     panel.innerHTML = n === 0 ? overviewHTML() : dayHTML(DAYS[n]);
     panel.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { stopPlay(); go(+b.dataset.go, true); }));
-    panel.querySelectorAll('[data-plan]').forEach((b) => b.addEventListener('click', () => setPlan(+b.dataset.plan, true)));
+    panel.querySelectorAll('[data-plan]').forEach((b) => b.addEventListener('click', () => setPlan(+b.dataset.pday, +b.dataset.plan, true)));
     panel.querySelectorAll('[data-focus]').forEach((b) => b.addEventListener('click', () => {
       if (V.view === 'spot') setView('map', { n: S.mode, focus: +b.dataset.focus }); else focusStop(+b.dataset.focus);
     }));
@@ -2724,6 +2811,8 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
     obi: { feat: '伊東家治理約 280 年的城下町，人稱「九州小京都」', facts: [{ pre: '約', v: 280, u: '年', l: '伊東家治理' }, { s: '1978', u: '年', l: '大手門重建' }, { s: '飫肥天', l: '邊走邊吃' }], q: '飫肥城 大手門' },
     zoo: { feat: '元旦有山羊、小馬迎賓和大象新春揮毫，園內還有兒童遊樂園', facts: [{ s: '10:00', l: '1/1 開園（平常 9:00）' }, { s: '10:45', l: '大象新春揮毫' }, { pre: '¥', v: 1000, l: '大人（元旦期間）；小學生 ¥400' }], q: '宮崎市フェニックス自然動物園' },
     miyazakista: { feat: '親子組下午搭 JR 特急きりしま，直達霧島神宮站，不用等車來接', facts: [{ s: '14:20', l: '宮崎站出發（目標班次，待確認）' }, { pre: '約', v: 80, u: '分', l: '到霧島神宮站' }, { pre: '¥', v: 8790, l: '四人自由席（概算）' }], q: '特急きりしま' },
+    zoo30: { feat: '長頸鹿、斑馬混合展示和亞洲象、紅鶴，園內還有兒童遊樂園', facts: [{ s: '16:30', l: '最晚入園（12/30 開到 17:00）' }, { pre: '¥', v: 2300, l: '一家四口門票（平日價）' }], q: '宮崎市フェニックス自然動物園' },
+    amu: { feat: 'JR 宮崎站旁的購物中心，2 樓有 MUJI、6 樓有庭園', facts: [{ s: '2 樓', l: 'うみ館 MUJI' }, { s: '6 樓', l: '庭園可以休息' }], q: 'アミュプラザみやざき' },
     kareigawa: { feat: '1903 年啟用、現在還在使用的木造老車站', facts: [{ s: '1903', u: '年', l: '啟用' }, { pre: '超過', v: 120, u: '年', l: '木造站房' }, { s: '無人站', l: 'JR 肥薩線' }], q: '嘉例川駅' },
     koj8: { feat: '回台前，到國內線航廈外泡免費溫泉足湯「おやっとさぁ」', facts: [{ s: '10:00', l: '還車' }, { s: '12:25', l: '起飛回台' }, { s: '免費', l: '溫泉足湯' }], q: '鹿児島空港 足湯 おやっとさぁ' },
   };
@@ -2731,6 +2820,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
     if (!it.stop || it.minor) return null;
     if (it.stop === 'koj') return 'koj' + n;
     if (it.stop === 'chuo') return n === 3 ? 'ibutama' : 'rent';
+    if (it.stop === 'zoo' && n === 5) return 'zoo30'; // 12/30 has none of the New Year events
     return SPOTS[it.stop] ? it.stop : null;
   }
   const ORDER = [];
@@ -2915,13 +3005,14 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
     $('land').setAttribute('d', MAP.land);
     $('shore').setAttribute('d', MAP.land);
     for (let n = 1; n <= 8; n++) buildDay(DAYS[n]);
-    PLAN_DAYS.forEach((d) => { if (!d._segs) buildDay(d); });
+    const planDays = Object.values(PLAN_DAYS).flat();
+    planDays.forEach((d) => { if (!d._segs) buildDay(d); });
     const all = [];
-    for (const d of DAYS.slice(1).concat(PLAN_DAYS)) { const b = d._box; all.push([b.x0, b.y0], [b.x1, b.y1]); }
+    for (const d of DAYS.slice(1).concat(planDays)) { const b = d._box; all.push([b.x0, b.y0], [b.x1, b.y1]); }
     S.ovBox = boxOf(all);
     const m = /^#d([1-8])([a-z])?$/i.exec(location.hash || '');
-    if (m && m[1] === '7' && m[2]) { const k = PLAN7.findIndex((pl) => pl.key === m[2].toUpperCase()); if (k >= 0) usePlan(k); }
-    buildRail(); buildGeo(); buildMovers(); buildPlanBar(); initStory();
+    if (m && m[2] && PLANS[m[1]]) { const k = PLANS[m[1]].list.findIndex((pl) => pl.key === m[2].toUpperCase()); if (k >= 0) usePlan(+m[1], k); }
+    buildRail(); buildGeo(); buildMovers(); initStory();
     resize();
     go(m ? +m[1] : 0, false);
     S.ready = true;
