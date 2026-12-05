@@ -301,6 +301,9 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
 .rope{fill:none; stroke:var(--sand); stroke-width:2.6; stroke-linecap:round}
 .sign{font:700 9px var(--f-jp); fill:var(--ink-s)}
 .stars,.nite{opacity:var(--night)}
+.fw-rim{fill:none; stroke:var(--verm); stroke-width:2.6} .fw-rim2{fill:none; stroke:var(--verm2); stroke-width:1} .fw-sp{fill:none; stroke:var(--metal); stroke-width:.9}
+.fw-leg{fill:none; stroke:var(--metal); stroke-width:3.6; stroke-linecap:round} .fw-lt{fill:none; stroke:var(--lit); stroke-width:2; stroke-dasharray:1.2 5.4; stroke-linecap:round}
+.fw-g{animation:s-spin var(--t,56s) linear infinite reverse}
 .dayonly{opacity:calc(1 - var(--night))}
 
 /* annotations */
@@ -469,6 +472,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
 .st-dots button[aria-current="true"]{width:34px}
 .st-dots button[aria-current="true"]::before{width:22px; background:var(--c)}
 .st-dots button:focus-visible{outline:2px solid var(--accent); outline-offset:-2px; border-radius:6px}
+@media (max-width:430px){ .st-dots.many button{width:15px} .st-dots.many button::before{left:2.5px} .st-dots.many button[aria-current="true"]{width:26px} .st-dots.many button[aria-current="true"]::before{width:21px} }
 .st-card{flex:0 0 auto; padding:14px 16px 16px; border-top:1px solid var(--line); background:var(--card); container-type:inline-size}
 .sc-in{display:grid; gap:9px; animation:s-cardin .45s ease-out both}
 @keyframes s-cardin{from{opacity:0; transform:translateY(6px)}}
@@ -602,6 +606,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
 .dr-t .tag{margin-left:6px; color:var(--c); border-color:currentColor; vertical-align:2px}
 .stn-n{font:700 11px var(--f-jp); fill:var(--ink-s)} .stn-k{font:500 5.5px var(--f-jp); fill:var(--ink-s)}
 @media (max-width:430px){ .pseg button:not([aria-selected="true"]){padding:0 5px} .pseg button:not([aria-selected="true"]) span{display:none} }
+@media (max-width:430px){ .pbar.few .pseg button:not([aria-selected="true"]){padding:0 10px 0 4px} .pbar.few .pseg button:not([aria-selected="true"]) span{display:inline} }
 
 
 @media (prefers-reduced-motion: reduce){
@@ -653,6 +658,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
   <symbol id="i-statue" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.8" r="1.9"/><path d="M9.5 15.5 10 8.5h4l.5 7M7 21h10M8.5 21v-3.5h7V21"/></g></symbol>
   <symbol id="i-fish" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-4.2 8-5 12-2.4L20 6v12l-5-3.6C11 17 6 16.2 3 12z"/><circle cx="8" cy="11.2" r=".7"/></g></symbol>
   <symbol id="i-zoo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="6.2" cy="10.4" rx="1.7" ry="2.1"/><ellipse cx="10" cy="6.4" rx="1.7" ry="2.2"/><ellipse cx="14.6" cy="6.6" rx="1.7" ry="2.2"/><ellipse cx="18" cy="10.8" rx="1.7" ry="2.1"/><path d="M12.2 11.6c-2.6 0-5 3-5 5.4 0 1.7 1.3 2.6 2.8 2.6 1 0 1.5-.5 2.2-.5s1.2.5 2.2.5c1.5 0 2.8-.9 2.8-2.6 0-2.4-2.4-5.4-5-5.4z"/></g></symbol>
+  <symbol id="i-wheel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="6.5"/><path d="M12 10V3.5M12 10l5.6 3.3M12 10l-5.6 3.3M8.6 20.5L12 10l3.4 10.5M6.5 20.5h11"/></g></symbol>
   <symbol id="i-map" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5 9 4.5l6 2 5.5-2v13l-5.5 2-6-2-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></g></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path fill="currentColor" d="M11 2.5l2.1 6.4 6.4 2.1-6.4 2.1L11 19.5l-2.1-6.4L2.5 11l6.4-2.1zM18.5 15l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></symbol>
   <symbol id="i-photo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l5-4.5 3.5 3 3-2.5L20 17"/></g></symbol>
@@ -664,6 +670,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
   <defs>
     <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sk1)"/><stop offset="1" style="stop-color:var(--sk2)"/></linearGradient>
     <linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sea1)"/><stop offset="1" style="stop-color:var(--sea2)"/></linearGradient>
+    <linearGradient id="g-dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sun);stop-opacity:0"/><stop offset="1" style="stop-color:var(--sun);stop-opacity:.55"/></linearGradient>
     <radialGradient id="g-glow"><stop offset="0" style="stop-color:var(--sun);stop-opacity:.6"/><stop offset="1" style="stop-color:var(--sun);stop-opacity:0"/></radialGradient>
     <radialGradient id="g-lava"><stop offset="0" style="stop-color:var(--lava);stop-opacity:.95"/><stop offset="1" style="stop-color:var(--lava);stop-opacity:0"/></radialGradient>
     <linearGradient id="g-beam" x1="1" y1="0" x2="0" y2="0"><stop offset="0" style="stop-color:var(--beam);stop-opacity:.9"/><stop offset="1" style="stop-color:var(--beam);stop-opacity:0"/></linearGradient>
@@ -680,7 +687,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
   <header class="hero">
     <p class="eyebrow">2026.12.26 → 2027.01.02 · 8 天 7 夜 · 5 大 2 小</p>
     <h1>南九州 8 日遊</h1>
-    <p class="sub">鹿兒島、霧島、宮崎跨年家族旅行。前兩天下午分兩組行動，12/28 起全家一起；12/30 下午有兩個方案、1/1 有四個方案還沒定（親子組元旦優先去動物園），可以在 D5、D7 切換比較。點上面的日期看每天去哪裡；「路線地圖」播放 8 天的路線，「景點動畫」用會動的示意圖介紹每一站最大的特色。</p>
+    <p class="sub">鹿兒島、霧島、宮崎跨年家族旅行。前兩天下午分兩組行動，12/28 起全家一起；12/30 下午和 1/1 各有兩個方案還沒定（動物園原則上只去其中一天），可以在 D5、D7 切換比較。點上面的日期看每天去哪裡；「路線地圖」播放 8 天的路線，「景點動畫」用會動的示意圖介紹每一站最大的特色。</p>
   </header>
 
   <nav class="rail" aria-label="選擇日期"><div class="rail-track" id="rail" role="tablist"></div></nav>
@@ -732,7 +739,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
   </main>
 
   <footer class="foot">
-    <p>行程依 Notion「日本鹿兒島旅遊（2026/12/26–2027/01/02）」頁面（2026/10/17 版本，含 10/17 家族會議整理；D3 列車依 11/28 訂票確認、1/1 的四個方案依 12/3 更新，D4、D5、D7 依 12/5 更新，12/30 兩個方案依 12/5 整理）；標「Trello」的是弟媳 Trello 看板匯入 Notion 的卡片（2026/6），主頁沒有寫。景點介紹、路況和票價參考下列官方與旅遊網站（2026/10/17 查詢；動物園 12/3、12/5 查詢），出發前請再確認。地圖為示意，位置與路線是概略畫法，不代表實際道路；車程標「粗估」的是依地圖距離估的。景點動畫是依介紹畫的示意插畫，不是實景；這個頁面放不進外部的照片和影片，所以每一站附上「照片」「影片」按鈕，會在新分頁打開 Google 圖片和 YouTube 的搜尋結果。</p>
+    <p>行程依 Notion「日本鹿兒島旅遊（2026/12/26–2027/01/02）」頁面（2026/10/17 版本，含 10/17 家族會議整理；D3 列車依 11/28 訂票確認，D4、D5、D7 依 12/5 更新，12/30 兩個方案依 12/5 整理，1/1 在 12/5 收斂成 A、D 兩個方案，D1 親子組晚上的摩天輪依 12/5 補充）；標「Trello」的是弟媳 Trello 看板匯入 Notion 的卡片（2026/6），主頁沒有寫。景點介紹、路況和票價參考下列官方與旅遊網站（2026/10/17 查詢；動物園 12/3、12/5 查詢，AMURAN 摩天輪 12/5 查詢），出發前請再確認。地圖為示意，位置與路線是概略畫法，不代表實際道路；車程標「粗估」的是依地圖距離估的。景點動畫是依介紹畫的示意插畫，不是實景；這個頁面放不進外部的照片和影片，所以每一站附上「照片」「影片」按鈕，會在新分頁打開 Google 圖片和 YouTube 的搜尋結果。</p>
     <ul class="src">
       <li><a href="https://kirishimakankou.com/2026/07/02/news-29177/" target="_blank" rel="noopener">霧島市觀光協會：縣道 1 號通行</a></li>
       <li><a href="https://www.kanko-miyazaki.jp/spot/1015" target="_blank" rel="noopener">宮崎縣觀光協會：えびの高原</a></li>
@@ -748,6 +755,8 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
       <li><a href="https://tabi-mag.jp/mz0042/" target="_blank" rel="noopener">平和之塔</a></li>
       <li><a href="https://tabi-mag.jp/mz0050/" target="_blank" rel="noopener">青島・鬼の洗濯板</a></li>
       <li><a href="https://rurubu.jp/andmore/spot/80041758" target="_blank" rel="noopener">かごしまメルヘン館</a></li>
+      <li><a href="https://www.jrkagoshimacity.com/amuran/" target="_blank" rel="noopener">觀覽車 AMURAN（票價）</a></li>
+      <li><a href="https://www.jrkagoshimacity.com/information/hours/" target="_blank" rel="noopener">AMU PLAZA 鹿兒島 搭乘受理時間</a></li>
       <li><a href="https://kids.rurubu.jp/article/1847/" target="_blank" rel="noopener">いおワールドかごしま水族館</a></li>
       <li><a href="https://tabi-mag.jp/kg0016/" target="_blank" rel="noopener">西郷隆盛銅像</a></li>
       <li><a href="https://kotobank.jp/word/%E6%9D%BE%E5%8E%9F%E7%A5%9E%E7%A4%BE" target="_blank" rel="noopener">松原神社（コトバンク）</a></li>
@@ -1388,6 +1397,43 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
       + pin(352, 172, 382, 132, '錯視藝術・小型體能遊戲', 2.7, 'end');
   };
 
+  /* D1 kids' group (12/5): the AMURAN ferris wheel on top of the station building at 鹿兒島中央站 */
+  SC.amuran = () => {
+    const cx = 236, cy = 90, R = 46, N = 16, T = 56;
+    const cab = ['f-c1', 'f-c2', 'f-c3', 'f-c4', 'f-c5'];
+    let s = sky() + '<rect class="dayonly" x="-10" y="60" width="420" height="150" fill="url(#g-dusk)"/>'
+      + sun(58, 64, 10) + cloud(118, 26, 0.5, -6, 22) + cloud(330, 28, 0.55, -12, 24)
+      + sakura(84, 160, 180, 56, { ps: 0.7, glow: true });
+    // the city behind the station; windows light up after dark
+    [24, 16, 32, 20, 28, 14, 26, 18, 30, 22, 16, 26, 20, 30, 18, 24].forEach((h, i) => {
+      const x = -10 + i * 27, w = 20 + (i % 3) * 3, y = 178 - h;
+      s += `<rect class="${i % 2 ? 'f-far2' : 'f-far'}" x="${x}" y="${y}" width="${w}" height="${h + 2}"/>`;
+      for (let wy = y + 5; wy < 174; wy += 7) s += `<rect class="f-lit nite" x="${x + 3}" y="${wy}" width="${w - 6}" height="2.2"/>`;
+    });
+    s += palm(136, 203, 0.86, -5, 0.6)
+      + '<rect class="f-wall" x="154" y="140" width="240" height="62"/><rect class="f-roof" x="150" y="135" width="248" height="6" rx="2"/>'
+      + [147, 158].map((y) => `<rect class="f-glass" x="162" y="${y}" width="224" height="7"/><rect class="f-lit nite" x="162" y="${y}" width="224" height="7"/>`).join('')
+      + `<rect class="f-shade" x="${cx - 50}" y="187" width="100" height="15"/><rect class="f-white" x="${cx - 42}" y="169" width="84" height="15" rx="2"/><text class="stn-n" x="${cx}" y="180" text-anchor="middle">鹿児島中央駅</text>`;
+    // legs and the boarding deck on the roof
+    s += `<path class="fw-leg" d="M${cx} ${cy}L${cx - 26} 136M${cx} ${cy}L${cx + 26} 136"/><rect class="f-roof2" x="${cx - 16}" y="128" width="32" height="8" rx="1.5"/>`;
+    // rim, spokes and cabins turn together; each cabin counter-turns at the same rate, so it keeps hanging straight down
+    let w = '';
+    for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2; w += `<path class="fw-sp" d="M0 0L${r1(Math.cos(a) * R)} ${r1(Math.sin(a) * R)}"/>`; }
+    w += `<circle class="fw-rim2" r="${R - 7}"/><circle class="fw-rim" r="${R}"/><g class="nite"><circle class="fw-lt twinkle" r="${R}"${tm(-0.4, 2.4)}/></g>`;
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      w += `<g transform="translate(${r1(Math.cos(a) * R)} ${r1(Math.sin(a) * R)})"><g class="fw-g"${tm(0, T)}><path class="ln" d="M0 0V3"/><rect class="${cab[i % 5]}" x="-4.2" y="3" width="8.4" height="8" rx="2.2"/><rect class="f-glass" x="-2.8" y="4.6" width="5.6" height="3" rx="0.8"/><rect class="f-lit nite" x="-2.8" y="4.6" width="5.6" height="3" rx="0.8"/></g></g>`;
+    }
+    s += `<g transform="translate(${cx} ${cy})"><g class="rot"${tm(0, T)}>${w}</g><circle class="f-metal" r="5"/><circle class="f-ink" r="2"/></g>`;
+    // the street: a 市電 streetcar passes; the family walks to the station
+    s += '<rect class="f-rock" x="-10" y="202" width="420" height="7"/><rect class="f-road" x="-10" y="209" width="420" height="54"/><path class="lane" d="M-10 236H410"/>'
+      + `<g class="pass"${tm(-7, 18, '--a:-80px;--b:500px')}><g transform="translate(0 231)"><path class="ln" d="M-6 -21L0 -27L6 -21"/><rect class="f-c4" x="-30" y="-21" width="60" height="18" rx="4"/><rect class="f-white" x="-30" y="-10" width="60" height="3"/><rect class="f-glass" x="-25" y="-18" width="50" height="6" rx="1.5"/><rect class="f-lit nite" x="-25" y="-18" width="50" height="6" rx="1.5"/><circle class="f-ink" cx="-17" cy="-2" r="2.8"/><circle class="f-ink" cx="17" cy="-2" r="2.8"/></g></g>`
+      + `<g class="walk"${tm(-1.2, 9, '--x:14px')}>${person(82, 203, 0.95, 'f-c2')}${person(95, 203, 0.66, 'f-c3')}${person(106, 203, 0.66, 'f-c5')}${person(119, 203, 0.95, 'f-c1')}</g>`;
+    return s + pin(cx, cy - R, 172, 46, '大樓頂上的摩天輪', 1.0, 'end')
+      + pin(r1(cx + R * 0.7071), r1(cy - R * 0.7071), 386, 50, '一圈約 14 分 30 秒', 1.7, 'end')
+      + pin(cx - 52, 176, 146, 126, '就在鹿兒島中央站旁', 2.4, 'end');
+  };
+
   SC.matsubara = () => {
     const hs = [26, 40, 30, 48, 34, 22, 44, 30, 38, 26, 46, 32, 28, 42, 30, 36, 24, 40, 34, 28, 44, 30, 26, 38, 32, 40];
     let city = '';
@@ -1603,7 +1649,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
     miyachiku: [31.9140, 131.4235], udo: [31.6497, 131.4655], sunmesse: [31.6860, 131.4620], aoshima: [31.8048, 131.4757],
     miyajingu: [31.9339, 131.4266], heiwadai: [31.9466, 131.4150], obi: [31.6297, 131.3505], castlehotel: [31.8975, 130.8480],
     kareigawa: [31.8170, 130.7480], marchen: [31.5963, 130.5525], matsubara: [31.5868, 130.5578], saigozo: [31.5962, 130.5566],
-    aquarium: [31.5978, 130.5652], kurobuta: [31.8091, 130.8121], amu: [31.9163, 131.4308], zoo: [31.9827, 131.4775], miyazakista: [31.9158, 131.4320], kjsta: [31.8186, 130.8367],
+    aquarium: [31.5978, 130.5652], kurobuta: [31.8091, 130.8121], amu: [31.9163, 131.4308], zoo: [31.9827, 131.4775], miyazakista: [31.9158, 131.4320], kjsta: [31.8186, 130.8367], amuran: [31.5842, 130.5423],
   };
   const P = {};
   for (const k in LL) P[k] = toW(LL[k]);
@@ -1623,9 +1669,8 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
 
   const MODE_ICON = { plane: 'plane', bus: 'bus', walk: 'walk', train: 'train', ferry: 'ferry', car: 'car', tbd: 'bus', ticket: 'ticket', key: 'key' };
 
-  /* ---------------- D7 (1/1): three undecided plans from Notion (12/3), switchable on the D7 page ---------------- */
+  /* ---------------- D7 (1/1): two plans left after 12/5 — A original route, D split day — switchable on the D7 page ---------------- */
   // Each plan becomes its own day object; DAYS[7] points at the plan on screen.
-  const TO_KIRISHIMA = [[31.958, 131.455], [31.915, 131.421], [31.880, 131.398], [31.865, 131.385], [31.835, 131.290], [31.795, 131.170], [31.775, 131.065], [31.770, 131.000], [31.810, 130.950], [31.845, 130.905], [31.865, 130.875], [31.882, 130.858]];
   const TO_ZOO = [[31.915, 131.455], [31.945, 131.469], [31.968, 131.476]];
   const ZOO_HL = ['09:40 到入口排隊，10:00 開園（1/1 比平常晚 1 小時）；10:00–10:30 山羊和小馬在入口迎賓',
     '10:45 亞洲象「ミドリ」用鼻子新春揮毫；還有長頸鹿、斑馬一起放養的混合展示和紅鶴'];
@@ -1635,7 +1680,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
     warn: '元旦期間大人 ¥1,000、小學生 ¥400（含活動費），停車 ¥400；活動和票價出發前再核官網' };
   const RAIL_TO_KJ = [[31.8947, 131.4232], [31.8705, 131.3925], [31.8385, 131.3060], [31.7960, 131.2320], [31.7600, 131.1550], [31.7350, 131.1030], [31.7270, 131.0740], [31.7300, 131.0100], [31.7420, 130.9500], [31.7700, 130.8900], [31.8000, 130.8550]];
   const PLAN7 = [
-    { key: 'A', tab: '原行程', name: '維持原行程', sum: '七人同行：宮崎神宮 → 平和台公園 → 飫肥城 → 回霧島（沒有動物園，保留比較）',
+    { key: 'A', tab: '原行程', name: '維持原行程', sum: '七人同行照原行程：宮崎神宮 → 平和台公園 → 飫肥城 → 回霧島；這天不去動物園（12/30 如果先去了，原則上不去兩次）',
       title: '宮崎市區・飫肥 → 回霧島', ovLabel: '宮崎・飫肥', ovAt: [31.66, 131.16],
       modes: [['car', '自駕（這天開最久）']],
       tips: ['方案 A：七人同行照原行程。宮崎市區到飫肥約 1 小時，飫肥回霧島約 2 小時（粗估），是全程開最久的一天。'],
@@ -1653,45 +1698,6 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
           hl: ['伊東家治理約 280 年的城下町，人稱「九州小京都」，是國家重要傳統建造物群保存地區', '1978 年用百年飫肥杉重建的大手門、長滿青苔的石牆和杉林', '邊走邊吃：飫肥天（魚漿炸物）、厚燒玉子'],
           warn: '城跡可自由參觀；資料館等設施的年節開放時間，Trello 記 1/1 開館，出發前再確認' },
         { leg: 'car', via: [[31.660, 131.250], [31.700, 131.150], [31.725, 131.065], [31.770, 131.000], [31.810, 130.950], [31.845, 130.905], [31.865, 130.875], [31.882, 130.858]], text: '回霧島約 2 小時（粗估）' },
-        { stay: 'castlehotel' },
-      ] },
-    { key: 'B', tab: '全家動物園', name: '七人同行動物園', sum: '上午全家逛動物園、中午吃飯；下午看時間選宮崎神宮・平和台或飫肥城其中一個，再回霧島',
-      title: '鳳凰自然動物園 → 回霧島', ovLabel: '動物園', ovAt: [31.80, 131.20],
-      modes: [['car', '自駕'], ['zoo', '10:00 開園']],
-      tips: ['方案 B：七人一起去動物園，上午逛園、中午吃飯。下午看時間只選一個地方，不是把原行程全部加進去；以準時到霧島城堡飯店吃晚餐、休息為優先。'],
-      extras: [
-        { at: 'miyajingu', icon: 'shrine', kicker: '下午選項（還沒決定）', label: '選項：宮崎神宮・平和台', text: '回宮崎市區約 15 分；元旦是初詣高峰，人潮車潮多' },
-        { at: 'obi', icon: 'castle', kicker: '下午選項（還沒決定）', label: '選項：飫肥城', text: '從動物園南下約 1 小時，再回霧島約 2 小時（粗估），晚餐會比較趕' },
-      ],
-      items: [
-        { leg: 'car', via: TO_ZOO, text: '退房後開車到動物園，約 20 分（粗估）' },
-        Object.assign({ stop: 'zoo', time: '09:40', hl: ZOO_HL.concat(['12:00–13:00 在園內吃午餐、玩遊樂設施（小型雲霄飛車、卡丁車、旋轉木馬）、抽新年籤；約 13:00 離園']) }, ZOO),
-        { choose: '下午二選一（還沒決定）', opts: [['shrine', '宮崎神宮・平和台公園：回市區約 15 分，元旦初詣人潮多'], ['castle', '飫肥城：南下約 1 小時，再回霧島約 2 小時（粗估），晚餐會比較趕']] },
-        { leg: 'car', faded: true, from: 'zoo', via: TO_KIRISHIMA, text: '回霧島：從動物園直接回約 1.5–2 小時（粗估）' },
-        { stay: 'castlehotel' },
-      ] },
-    { key: 'C', tab: '上午分組', name: '上午分組', sum: '親子組（2 大 2 小）去動物園；家人組（3 大）開原車去宮崎神宮、平和台公園，約 13:00 會合',
-      title: '動物園／宮崎神宮 → 回霧島', ovLabel: '動物園・分組', ovAt: [31.80, 131.20],
-      modes: [['car', '只有一輛七人座'], ['kid', '上午分兩組'], ['food', '約 13:00 會合']],
-      tips: ['方案 C：只有一輛七人座，先把親子組送到動物園，家人組再開原車去宮崎神宮、平和台公園，約 13:00 回來接人會合。誰開車、在哪裡接送、幾點會合都還沒定。'],
-      focus: ['yurakuan', 'zoo', 'miyajingu', 'heiwadai'], focusOut: true, padR: 84,
-      extras: [{ at: 'obi', icon: 'castle', kicker: '下午選項（還沒決定）', label: '選項：飫肥城', text: '下午要不要去還沒決定：從動物園南下約 1 小時，再回霧島約 2 小時（粗估）' }],
-      items: [
-        { leg: 'car', to: 'zoo', zoomIn: true, via: TO_ZOO, text: '全家先開車到動物園，約 20 分（粗估）' },
-        { branch: 'kid', label: '親子組', who: '2 大 2 小', mark: '親', note: '上午在動物園，約 13:00 離園' },
-        Object.assign({ stop: 'zoo', br: 'kid', time: '09:40', hl: ZOO_HL.concat(['園內有遊樂園：小型雲霄飛車、卡丁車、旋轉木馬；約 13:00 離園，等家人組來接，或搭計程車去約好的午餐地點']) }, ZOO),
-        { branch: 'fam', label: '家人組', who: '3 大', mark: '家', note: '開原車去宮崎神宮、平和台公園；誰開車還沒定' },
-        { leg: 'car', br: 'fam', from: 'zoo', via: [[31.963, 131.463], [31.946, 131.444]], text: '開原車約 15 分（粗估）' },
-        { stop: 'miyajingu', br: 'fam', icon: 'shrine', name: '宮崎神宮', jp: '宮崎神宮', short: '宮崎神宮',
-          hl: ['祭祀日本第一代天皇「神武天皇」'],
-          warn: '元旦是初詣高峰，人潮車潮都多，停車可能要等' },
-        { leg: 'car', br: 'fam', text: '約 5 分' },
-        { stop: 'heiwadai', br: 'fam', icon: 'tower', name: '平和台公園', jp: '平和台公園', short: '平和台',
-          hl: ['高 37 公尺的「平和之塔」', '「はにわ園」林間散放約 400 尊埴輪（古代陶俑）'] },
-        { leg: 'car', br: 'fam', to: 'zoo', via: [[31.958, 131.428], [31.973, 131.456]], text: '約 13:00 回動物園接親子組，約 15 分（粗估）' },
-        { merge: true, icon: 'food', text: '約 13:00 會合、一起吃午餐；也可以讓親子組搭計程車到約好的午餐地點（元旦的計程車、公車待查）' },
-        { choose: '下午：飫肥城去不去，還沒決定', opts: [['castle', '去飫肥城：南下約 1 小時，再回霧島約 2 小時（粗估）'], ['bed', '直接回霧島：約 1.5–2 小時（粗估），早點到飯店休息']] },
-        { leg: 'car', faded: true, from: 'zoo', zoomOut: true, via: TO_KIRISHIMA, text: '回霧島：從動物園直接回約 1.5–2 小時（粗估）' },
         { stay: 'castlehotel' },
       ] },
     { key: 'D', tab: '全天分組', name: '全天分組，晚上飯店會合', sum: '親子組去動物園，下午搭 JR 特急到霧島神宮站；家人組開原車照原行程走到飫肥城；晚上在霧島城堡飯店會合',
@@ -1792,8 +1798,8 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
         closures: [{ a: [31.952, 130.860], b: [31.968, 130.896], label: '縣道 1 號 平日不通' }],
         extras: [{ at: 'miyachiku', icon: 'food', label: '晚餐候選：宮崎牛', text: 'Trello 卡片：ミヤチク，可先預約' }],
         stayExtra: [['food', '晚餐還沒定；Trello 有「宮崎牛 ミヤチク」可先預約，Trello 和試算表也列了 APAS，時段和訂位都還沒定', true]] } },
-    7: { list: PLAN7, label: '1/1 方案', updated: 'Notion 12/5 更新',
-      note: '12/5 更新：元旦親子組優先去動物園；七人一起去（B）或分組（C、D）還沒定，原本的 A 保留比較。12/30 動物園也有開，留當備案，原則上不去兩次。',
+    7: { list: PLAN7, label: '1/1 方案', updated: '12/5 收斂',
+      note: '12/5 收斂成兩個方案：A 七人照原行程，這天不去動物園；D 全天分組，親子組去動物園、下午搭特急，家人組照原行程，晚上在霧島城堡飯店會合。原本的 B（全家去動物園）、C（上午分組）不再考慮。12/30 動物園也有開，原則上不去兩次。',
       base: { n: 7, date: '1/1', dow: '五', sub: '元旦', start: 'yurakuan' } },
   };
   const PLAN_DAYS = {};
@@ -1802,9 +1808,10 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
   /* ---------------- the 8 days ---------------- */
   const DAYS = [null,
     { n: 1, date: '12/26', dow: '六', title: '抵達・鹿兒島市區', sub: '下午分兩組', ovLabel: '抵達・分組', ovAt: [31.72, 130.62],
-      focus: ['stay_kago', 'marchen', 'matsubara', 'terukuni', 'castle', 'saigozo', 'shiroyama', 'tenmonkan', 'saigo'],
+      focus: ['stay_kago', 'marchen', 'amuran', 'matsubara', 'terukuni', 'castle', 'saigozo', 'shiroyama', 'tenmonkan', 'saigo'],
       modes: [['plane', '華航直飛'], ['bus', '機場巴士'], ['walk', '步行・市電・巴士']],
-      tips: ['下午分兩組：A 親子組去童話館；B 家人組照家人的行程圖走神社、城跡和城山，傍晚在天文館吃晚餐。兩組在哪裡會合還沒對齊。'],
+      tips: ['下午分兩組：A 親子組去童話館，晚上回鹿兒島中央站搭 AMURAN 摩天輪；B 家人組照家人的行程圖走神社、城跡和城山，傍晚在天文館吃晚餐。兩組晚餐在哪裡會合還沒對齊。',
+        '12/5 親子組暫排：14:30–17:00 童話館 → 17:00–18:00 回中央站 → 18:00–18:30 摩天輪 → 18:30 後晚餐；實際看抵達時間、孩子體力和家人會合調整。'],
       extras: [{ at: 'saigo', icon: 'cave', label: '候選：西鄉洞窟', text: '舊草稿排過，在上城山的路上；這次的行程圖沒有排' }],
       items: [
         { leg: 'plane', from: 'TPE', bend: -30, text: '華航 CI 118｜08:25 桃園 T2 → 11:20 鹿兒島' },
@@ -1814,13 +1821,19 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
         { leg: 'bus', via: [[31.775, 130.690], [31.735, 130.655], [31.700, 130.600], [31.640, 130.528], [31.598, 130.530]], text: '機場巴士到鹿兒島中央站，約 40 分', trello: true },
         { stop: 'stay_kago', minor: true, time: '13:30', icon: 'bed', name: '飯店寄行李・簡單午餐', jp: 'JR九州ホテル鹿児島（家人行程圖）', short: '13:30 寄行李',
           hl: ['在鹿兒島中央站旁的飯店寄放行李、簡單吃午餐；家人行程圖寫的是 JR 九州酒店'] },
-        { branch: 'kid', label: '親子組', who: '2 大 2 小', note: '去童話館（かごしまメルヘン館）；兩組在哪裡會合還沒對齊' },
+        { branch: 'kid', label: '親子組', who: '2 大 2 小', note: '下午去童話館，晚上回中央站搭摩天輪' },
         { leg: 'bus', br: 'kid', from: 'stay_kago', via: [[31.5862, 130.5455], [31.5915, 130.5500]], text: '搭市電到「朝日通」，再走約 7 分' },
-        { stop: 'marchen', br: 'kid', icon: 'book', name: '童話館（かごしまメルヘン館）', jp: 'かごしまメルヘン館', short: '童話館',
-          hl: ['就是城山町的かごしまメルヘン館，和かごしま近代文學館在一起', '用錯視藝術（トリックアート）和小型體能遊戲走進故事世界，中庭有機關時鐘（からくり時計）', '9:30–18:00（17:30 前入館），週二休館；12/26 是週六'],
+        { stop: 'marchen', br: 'kid', time: '14:30', icon: 'book', name: '童話館（かごしまメルヘン館）', jp: 'かごしまメルヘン館', short: '童話館',
+          hl: ['就是城山町的かごしまメルヘン館，和かごしま近代文學館在一起', '用錯視藝術（トリックアート）和小型體能遊戲走進故事世界，中庭有機關時鐘（からくり時計）', '9:30–18:00（17:30 前入館），週二休館；12/26 是週六', '親子組暫排 14:30–17:00，之後回鹿兒島中央站搭摩天輪（12/5）'],
           kid: '整館都是童話主題，適合讓兩個孩子放電',
           warn: '大人 500 日圓（和近代文學館共通），兒童票價和年末開館出發前再查' },
-        { leg: 'bus', br: 'kid', to: 'stay_kago', via: [[31.5915, 130.5490], [31.5862, 130.5445]], text: '回飯店（會合點待對齊）' },
+        { leg: 'bus', br: 'kid', via: [[31.5915, 130.5490], [31.5862, 130.5448]], text: '17:00 離館，走回「朝日通」搭市電回鹿兒島中央站（17:00–18:00）' },
+        { stop: 'amuran', br: 'kid', time: '18:00', icon: 'wheel', name: 'AMURAN 摩天輪', jp: '観覧車アミュラン', short: '摩天輪',
+          hl: ['在鹿兒島中央站旁 AMU PLAZA 鹿兒島本館 6 樓（大樓頂上），離飯店很近', '暫排 18:00–18:30 搭，看市區夜景；一圈約 14 分 30 秒，車廂座椅有暖氣', '週末假日 10:00–19:45 受理搭乘（12/26 是週六）；建議 18:00 左右搭，最晚 19:15 到排隊'],
+          kid: '有 2 台地板、天花板和座椅都透明的「透明車廂」，能不能指定搭現場再問',
+          tip: '大人 ¥800、小學生 ¥300，2 大 2 小分開買 ¥2,200；買一整台四人車廂 ¥2,000 比較省（還沒買票）',
+          warn: '年末特殊營業或臨時停駛，出發前再核官網' },
+        { leg: 'walk', br: 'kid', to: 'stay_kago', text: '18:30 後吃晚餐（地點還沒定）；飯店在車站另一側，走路幾分鐘' },
         { branch: 'fam', label: '家人組', note: '照家人提供的行程圖；時間是規劃草稿' },
         { leg: 'bus', br: 'fam', from: 'stay_kago', via: [[31.5850, 130.5480], [31.5858, 130.5545]], text: '搭市電或巴士往天文館方向' },
         { stop: 'matsubara', br: 'fam', time: '14:00', icon: 'shrine', name: '松原神社', jp: '松原神社', short: '松原神社',
@@ -1842,7 +1855,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
           hl: ['傍晚在天文館吃晚餐', '鹿兒島最熱鬧的拱廊商店街；白熊刨冰名店「天文館むじゃき」在這一帶'],
           food: 'Trello 卡片有「川久 黑豬豬排」', foodTrello: true },
         { leg: 'bus', br: 'fam', to: 'stay_kago', via: [[31.5875, 130.5480]], text: '搭市電回飯店' },
-        { merge: true, text: '晚上兩組都回鹿兒島中央站旁的飯店' },
+        { merge: true, text: '晚上兩組都回鹿兒島中央站旁的飯店；晚餐要不要一起、在哪裡會合還沒定' },
         { stay: 'stay_kago' },
       ] },
     { n: 2, date: '12/27', dow: '日', title: '櫻島＋下午分組', sub: '水族館／仙巖園', ovLabel: '櫻島・分組', ovAt: [31.62, 130.63], start: 'stay_kago',
@@ -1978,7 +1991,8 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
   const OV_HOTELS = [['stay_kago', '鹿兒島中央 3 晚', 1], ['kai', '界 霧島 1 晚', 4], ['yurakuan', '湯楽庵 2 晚', 5], ['castlehotel', '霧島城堡 1 晚', 7]];
   const TODO = [
     ['D1–D3', '鹿兒島中央站旁飯店：分三間房，訂房紀錄和各房名單待核對'],
-    ['D1', '親子組童話館（かごしまメルヘン館）：兩組會合點待對齊，兒童票價出發前再查'],
+    ['D1', '親子組童話館（かごしまメルヘン館）：兒童票價出發前再查'],
+    ['D1', '親子組 18:00 搭 AMURAN 摩天輪（還沒買票，年末營業出發前再核）；18:30 後的晚餐和家人組在哪裡會合待對齊'],
     ['D2', '水族館／仙巖園分組：名單、入館時間和會合安排待補；交通券兩組分開比較'],
     ['D3', '玉手箱去程已訂好（12/28 09:56，7 人）：上車前要取紙票，訂票人本人帶信用卡、預訂編號和認證碼，建議 12/27 順路取；回程一般 JR 的班次待確認'],
     ['D3', '指宿當地小車：公司、門市和座位待核對'],
@@ -1989,8 +2003,8 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
     ['D5', 'えびの高原往宮崎：12/30 是週三，縣道 1 號（往小林）不通，改走えびの IC'],
     ['D5', '12/30 下午：方案 A 一起逛街、方案 B 分頭（家人組逛街、親子組去動物園）還沒定；選 B 要排好用車、會合時間和 16:30 前入園'],
     ['D5–D6', '12/30、12/31 晚餐：湯楽庵不含晚餐，要跟弟媳確認（APAS 是候選，時段和訂位都還沒定）'],
-    ['D7', '1/1 親子組優先去動物園（12/5）；七人一起去或分組（C、D）、飫肥城要不要保留還沒定，要算車程和霧島城堡飯店的晚餐時間'],
-    ['D7', '如果分組（方案 C、D）：誰開車、在哪裡接送或會合；元旦的計程車和公車待查'],
+    ['D7', '1/1 方案 A（原行程）或 D（全天分組）還沒定，和 12/30 要不要先去動物園一起決定；要算車程和霧島城堡飯店的晚餐時間'],
+    ['D7', '選方案 D：家人組誰開車；親子組下午的計程車（動物園到宮崎站、霧島神宮站到飯店），元旦的計程車和公車待查'],
     ['D7', '方案 D：1/1 的特急きりしま班次、座位和票價（還沒訂票）；大件行李交給家人組載；飯店晚餐時段和最晚入住'],
     ['D7', '問兩個孩子要不要參加小學生組賽跑（12/1 起先到先得、每天 10 名，還沒報名）；動物園活動和票價出發前再核官網'],
     ['D1・D8', '台灣機場接送：去程 05:40 待定案，回程接機還沒確認'],
@@ -2721,7 +2735,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
   function overviewHTML() {
     let h = `<div class="dhead"><p class="dh-k"><span class="dh-no">8 天</span><span class="dh-date">12/26（六）→ 1/2（六）</span></p>
       <h2>整趟怎麼走</h2>
-      <p class="lead">前三天住鹿兒島中央站旁，搭巴士、渡輪和觀光列車；前兩天下午分兩組（A 親子組、B 家人組），12/28 起全家一起行動。12/29 取車後自駕霧島、宮崎和日南海岸；12/30 下午一起逛街或分頭（逛街＋動物園）還沒定，在 D5 可以切換；1/1 親子組優先去動物園，全家怎麼走還有四個方案沒定（A 原行程、B 全家去動物園、C 上午分組、D 全天分組），在 D7 可以切換比較。1/2 從鹿兒島機場回台。</p></div>`;
+      <p class="lead">前三天住鹿兒島中央站旁，搭巴士、渡輪和觀光列車；前兩天下午分兩組（A 親子組、B 家人組），12/28 起全家一起行動。12/29 取車後自駕霧島、宮崎和日南海岸；12/30 下午一起逛街或分頭（逛街＋動物園）還沒定，在 D5 可以切換；1/1 維持原行程（方案 A）或全天分組（方案 D：親子組去動物園，晚上在飯店會合）還沒定，在 D7 可以切換比較；動物園原則上只去一天。1/2 從鹿兒島機場回台。</p></div>`;
     h += '<ol class="drows">' + range(1, 8).map((n) => {
       const d = DAYS[n], st = d.items.find((it) => it.stay);
       const modes = []; d.items.forEach((it) => { if (it.leg && it.leg !== 'walk' && !modes.includes(it.leg)) modes.push(it.leg); });
@@ -2751,7 +2765,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
     const P = d.plans, cur = S.plan[d.n] || 0;
     if (bar.dataset.day !== String(d.n)) {
       bar.dataset.day = String(d.n);
-      bar.className = `pbar dc${d.n}`;
+      bar.className = `pbar dc${d.n}${P.list.length <= 2 ? ' few' : ''}`;
       bar.innerHTML = `<span class="pb-l">${esc(P.label)}</span><div class="seg pseg" role="tablist" aria-label="${esc(P.label)}">${P.list.map((p, i) => `<button type="button" role="tab" data-plan="${i}" aria-selected="false" aria-controls="stage" aria-label="方案 ${p.key}：${esc(p.name)}"><b>${p.key}</b><span>${esc(p.tab)}</span></button>`).join('')}</div>`;
       bar.querySelectorAll('[data-plan]').forEach((b) => b.addEventListener('click', () => setPlan(+bar.dataset.day, +b.dataset.plan, true)));
     }
@@ -2780,6 +2794,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
   const SPOTS = {
     koj1: { feat: '11:20 落地，搭機場巴士約 40 分到鹿兒島中央站', facts: [{ s: '11:20', l: '抵達鹿兒島' }, { pre: '約', v: 40, u: '分', l: '巴士到市區' }], q: '鹿児島空港' },
     marchen: { feat: '用錯視藝術和小型體能遊戲，走進童話故事的世界', facts: [{ s: '9:30–18:00', l: '17:30 前入館' }, { s: '週二', l: '休館（12/26 週六有開）' }, { pre: '大人', v: 500, u: '日圓', l: '和近代文學館共通' }], q: 'かごしまメルヘン館' },
+    amuran: { feat: '鹿兒島中央站大樓頂上的摩天輪，晚上看鹿兒島市區夜景', facts: [{ s: '18:00', l: '暫排搭乘（受理到 19:45）' }, { pre: '約', v: 15, u: '分', l: '轉一圈（14 分 30 秒）' }, { pre: '¥', v: 2000, l: '一整台四人車廂（2 大 2 小）' }], q: '観覧車アミュラン 夜景' },
     matsubara: { feat: '祭祀島津家第 15 代當主島津貴久，建在南林寺舊址', facts: [{ s: '14:00', l: '參拜、詢問御朱印' }, { s: '1870', u: '年', l: '創建' }], q: '松原神社 鹿児島' },
     terukuni: { feat: '祭祀帶頭推動薩摩近代化的藩主島津齊彬', facts: [{ s: '14:45', l: '參拜、請御朱印' }, { s: '島津齊彬', l: '祭神' }], q: '照国神社' },
     castle: { feat: '2020 年重建的「御樓門」，是日本最大級的城門', facts: [{ s: '2020', u: '年', l: '御樓門重建' }, { pre: 'No.', v: 97, l: '日本百名城' }, { s: '1877', u: '年', l: '石牆上的彈痕' }], q: '鹿児島城 御楼門' },
@@ -2880,6 +2895,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
     sc.innerHTML = SC[o.key]();
     sc.setAttribute('aria-label', it.name + '示意動畫');
     $('st-dots').innerHTML = ORDER.filter((x) => x.n === o.n).map((x) => `<button type="button" data-key="${x.key}"${x.it.br === 'kid' ? ' class="kid"' : ''} aria-label="${esc(x.it.name)}"${x.key === o.key ? ' aria-current="true"' : ''}></button>`).join('');
+    $('st-dots').classList.toggle('many', $('st-dots').children.length >= 8);
     const jp = it.jp && it.jp !== it.name ? `<span class="jp" lang="ja">${esc(it.jp)}</span>` : '';
     $('st-card').innerHTML = `<div class="sc-in"><p class="sc-k"><span class="nm">D${o.n}${d.plan ? ` 方案 ${d.plan.key}` : ''} ${esc(d.title)}</span>${it.br ? `<span class="grp${it.br === "kid" ? " br-kid" : ""}">${it._num} ${esc(it._brLabel)}</span>` : ""}<span>${d.date}（${d.dow}）${it.br ? "" : `第 ${it._num} 站`}${it.time ? ` ${esc(it.time)}` : ""}${S.mode === 0 ? `・全程 ${V.i + 1} / ${V.list.length}` : ""}</span></p>
       <h3 class="sc-t"><span>${esc(it.name)}</span>${jp}</h3>
