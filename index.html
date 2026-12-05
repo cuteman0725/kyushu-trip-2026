@@ -597,6 +597,8 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
 .ch-l{list-style:none; margin:0; padding:0; display:grid; gap:5px}
 .ch-l li{display:flex; gap:8px; align-items:flex-start; padding:6px 10px; border-radius:10px; border:1px dashed var(--c); background:var(--card); font-size:13.5px; line-height:1.55}
 .ch-l .ic{width:16px; height:16px; color:var(--c)}
+.pl-n{display:flex; gap:8px; align-items:flex-start; margin:0; padding:8px 11px; border-radius:10px; background:var(--paper); font-size:13.5px; line-height:1.55}
+.pl-n .ic{width:16px; height:16px; color:var(--c)}
 .dr-t .tag{margin-left:6px; color:var(--c); border-color:currentColor; vertical-align:2px}
 .stn-n{font:700 11px var(--f-jp); fill:var(--ink-s)} .stn-k{font:500 5.5px var(--f-jp); fill:var(--ink-s)}
 @media (max-width:430px){ .pseg button:not([aria-selected="true"]){padding:0 5px} .pseg button:not([aria-selected="true"]) span{display:none} }
@@ -678,7 +680,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
   <header class="hero">
     <p class="eyebrow">2026.12.26 → 2027.01.02 · 8 天 7 夜 · 5 大 2 小</p>
     <h1>南九州 8 日遊</h1>
-    <p class="sub">鹿兒島、霧島、宮崎跨年家族旅行。前兩天下午分兩組行動，12/28 起全家一起；1/1 有四個方案還沒定，可以在 D7 切換比較。點上面的日期看每天去哪裡；「路線地圖」播放 8 天的路線，「景點動畫」用會動的示意圖介紹每一站最大的特色。</p>
+    <p class="sub">鹿兒島、霧島、宮崎跨年家族旅行。前兩天下午分兩組行動，12/28 起全家一起；1/1 親子組優先去動物園，全家怎麼走有四個方案還沒定，可以在 D7 切換比較。點上面的日期看每天去哪裡；「路線地圖」播放 8 天的路線，「景點動畫」用會動的示意圖介紹每一站最大的特色。</p>
   </header>
 
   <nav class="rail" aria-label="選擇日期"><div class="rail-track" id="rail" role="tablist"></div></nav>
@@ -730,7 +732,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
   </main>
 
   <footer class="foot">
-    <p>行程依 Notion「日本鹿兒島旅遊（2026/12/26–2027/01/02）」頁面（2026/10/17 版本，含 10/17 家族會議整理；D3 列車依 11/28 訂票確認、1/1 的四個方案依 12/3 更新）；標「Trello」的是弟媳 Trello 看板匯入 Notion 的卡片（2026/6），主頁沒有寫。景點介紹、路況和票價參考下列官方與旅遊網站（2026/10/17 查詢；動物園 12/3 查詢），出發前請再確認。地圖為示意，位置與路線是概略畫法，不代表實際道路；車程標「粗估」的是依地圖距離估的。景點動畫是依介紹畫的示意插畫，不是實景；這個頁面放不進外部的照片和影片，所以每一站附上「照片」「影片」按鈕，會在新分頁打開 Google 圖片和 YouTube 的搜尋結果。</p>
+    <p>行程依 Notion「日本鹿兒島旅遊（2026/12/26–2027/01/02）」頁面（2026/10/17 版本，含 10/17 家族會議整理；D3 列車依 11/28 訂票確認、1/1 的四個方案依 12/3 更新，D4、D5、D7 依 12/5 更新）；標「Trello」的是弟媳 Trello 看板匯入 Notion 的卡片（2026/6），主頁沒有寫。景點介紹、路況和票價參考下列官方與旅遊網站（2026/10/17 查詢；動物園 12/3、12/5 查詢），出發前請再確認。地圖為示意，位置與路線是概略畫法，不代表實際道路；車程標「粗估」的是依地圖距離估的。景點動畫是依介紹畫的示意插畫，不是實景；這個頁面放不進外部的照片和影片，所以每一站附上「照片」「影片」按鈕，會在新分頁打開 Google 圖片和 YouTube 的搜尋結果。</p>
     <ul class="src">
       <li><a href="https://kirishimakankou.com/2026/07/02/news-29177/" target="_blank" rel="noopener">霧島市觀光協會：縣道 1 號通行</a></li>
       <li><a href="https://www.kanko-miyazaki.jp/spot/1015" target="_blank" rel="noopener">宮崎縣觀光協會：えびの高原</a></li>
@@ -752,6 +754,10 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
       <li><a href="https://www.hotpepper.jp/strJ000874340/" target="_blank" rel="noopener">黒豚の館</a></li>
       <li><a href="https://www.miyazaki-city-zoo.jp/" target="_blank" rel="noopener">宮崎市フェニックス自然動物園</a></li>
       <li><a href="https://www.miyazaki-city-zoo.jp/news_t/2027syoueve/" target="_blank" rel="noopener">動物園 2027 正月活動</a></li>
+      <li><a href="https://www.miyazaki-city-zoo.jp/news_t/winter2026/" target="_blank" rel="noopener">動物園冬季營業公告</a></li>
+      <li><a href="https://www.miyazaki-city-zoo.jp/news_t/20261201_3/" target="_blank" rel="noopener">動物園 12 月刷毛體驗</a></li>
+      <li><a href="https://www.amu-miyazaki.com/facility/okujo/index.html" target="_blank" rel="noopener">AMU PLAZA みやざき 庭園</a></li>
+      <li><a href="https://rurubu.jp/andmore/spot/80041344" target="_blank" rel="noopener">高千穂牧場（るるぶ）</a></li>
       <li><a href="https://rurubu.jp/andmore/spot/80041253" target="_blank" rel="noopener">フェニックス自然動物園（るるぶ）</a></li>
       <li><a href="https://github.com/dataofjapan/land" target="_blank" rel="noopener">地圖底圖：國土數值情報（dataofjapan/land）</a></li>
     </ul>
@@ -1548,7 +1554,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
     sengan: [31.6180, 130.5770], saigo: [31.5990, 130.5490], shiroyama: [31.5998, 130.5515], tenmonkan: [31.5900, 130.5555],
     ibusuki: [31.2386, 130.6432], saraku: [31.2218, 130.6513], nishioyama: [31.1886, 130.5703], nagasakibana: [31.1563, 130.5880],
     jingu: [31.8590, 130.8714], shinsui: [31.8535, 130.8625], ichiba: [31.8945, 130.8540], kai: [31.8700, 130.8450],
-    farm: [31.8550, 130.9000], maruo: [31.8905, 130.8585], ebino: [31.9445, 130.8545], yurakuan: [31.9004, 131.4411],
+    farm: [31.8416, 130.8767], maruo: [31.8905, 130.8585], ebino: [31.9445, 130.8545], yurakuan: [31.9004, 131.4411],
     miyachiku: [31.9140, 131.4235], udo: [31.6497, 131.4655], sunmesse: [31.6860, 131.4620], aoshima: [31.8048, 131.4757],
     miyajingu: [31.9339, 131.4266], heiwadai: [31.9466, 131.4150], obi: [31.6297, 131.3505], castlehotel: [31.8975, 130.8480],
     kareigawa: [31.8170, 130.7480], marchen: [31.5963, 130.5525], matsubara: [31.5868, 130.5578], saigozo: [31.5962, 130.5566],
@@ -1576,15 +1582,15 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
   // Each plan becomes its own day object; DAYS[7] points at the plan on screen.
   const TO_KIRISHIMA = [[31.958, 131.455], [31.915, 131.421], [31.880, 131.398], [31.865, 131.385], [31.835, 131.290], [31.795, 131.170], [31.775, 131.065], [31.770, 131.000], [31.810, 130.950], [31.845, 130.905], [31.865, 130.875], [31.882, 130.858]];
   const TO_ZOO = [[31.915, 131.455], [31.945, 131.469], [31.968, 131.476]];
-  const ZOO_HL = ['09:40 到入口，10:00 開園（1/1 比平常晚 1 小時）；開園後約 30 分鐘，山羊和小馬在入口迎賓',
+  const ZOO_HL = ['09:40 到入口排隊，10:00 開園（1/1 比平常晚 1 小時）；10:00–10:30 山羊和小馬在入口迎賓',
     '10:45 亞洲象「ミドリ」用鼻子新春揮毫；還有長頸鹿、斑馬一起放養的混合展示和紅鶴'];
   const ZOO = { icon: 'zoo', name: '宮崎市鳳凰自然動物園', jp: '宮崎市フェニックス自然動物園', short: '動物園',
     kid: '入口領「動物賓果」單（免費），連成三條換限定山羊貼紙；每天前 300 名入園送小禮物',
-    tip: '11:30「福男福女」賽跑：分年齡組、每組限 10 名，要先上網報名（還沒報名）',
+    tip: '11:30 新春賽跑：小學生組 12/1 起先到先得、每天 10 名，要先報名（還沒報名，先問孩子想不想跑）',
     warn: '元旦期間大人 ¥1,000、小學生 ¥400（含活動費），停車 ¥400；活動和票價出發前再核官網' };
   const RAIL_TO_KJ = [[31.8947, 131.4232], [31.8705, 131.3925], [31.8385, 131.3060], [31.7960, 131.2320], [31.7600, 131.1550], [31.7350, 131.1030], [31.7270, 131.0740], [31.7300, 131.0100], [31.7420, 130.9500], [31.7700, 130.8900], [31.8000, 130.8550]];
   const PLAN7 = [
-    { key: 'A', tab: '原行程', name: '維持原行程', sum: '七人同行：宮崎神宮 → 平和台公園 → 飫肥城 → 回霧島',
+    { key: 'A', tab: '原行程', name: '維持原行程', sum: '七人同行：宮崎神宮 → 平和台公園 → 飫肥城 → 回霧島（沒有動物園，保留比較）',
       title: '宮崎市區・飫肥 → 回霧島', ovLabel: '宮崎・飫肥', ovAt: [31.66, 131.16],
       modes: [['car', '自駕（這天開最久）']],
       tips: ['方案 A：七人同行照原行程。宮崎市區到飫肥約 1 小時，飫肥回霧島約 2 小時（粗估），是全程開最久的一天。'],
@@ -1614,7 +1620,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
       ],
       items: [
         { leg: 'car', via: TO_ZOO, text: '退房後開車到動物園，約 20 分（粗估）' },
-        Object.assign({ stop: 'zoo', time: '09:40', hl: ZOO_HL.concat(['園內有遊樂園：小型雲霄飛車、卡丁車、旋轉木馬；約 13:00 離園，全家一起吃午餐']) }, ZOO),
+        Object.assign({ stop: 'zoo', time: '09:40', hl: ZOO_HL.concat(['12:00–13:00 在園內吃午餐、玩遊樂設施（小型雲霄飛車、卡丁車、旋轉木馬）、抽新年籤；約 13:00 離園']) }, ZOO),
         { choose: '下午二選一（還沒決定）', opts: [['shrine', '宮崎神宮・平和台公園：回市區約 15 分，元旦初詣人潮多'], ['castle', '飫肥城：南下約 1 小時，再回霧島約 2 小時（粗估），晚餐會比較趕']] },
         { leg: 'car', faded: true, from: 'zoo', via: TO_KIRISHIMA, text: '回霧島：從動物園直接回約 1.5–2 小時（粗估）' },
         { stay: 'castlehotel' },
@@ -1646,7 +1652,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
     { key: 'D', tab: '全天分組', name: '全天分組，晚上飯店會合', sum: '親子組去動物園，下午搭 JR 特急到霧島神宮站；家人組開原車照原行程走到飫肥城；晚上在霧島城堡飯店會合',
       title: '動物園／飫肥城 → 霧島會合', ovLabel: '分頭走', ovAt: [31.70, 131.12],
       modes: [['car', '家人組開原車'], ['train', '親子組搭特急'], ['bed', '晚上飯店會合']],
-      alerts: ['特急班次是先前查的參考（目標 14:20 宮崎站 → 15:36 霧島神宮站），1/1 的班表和座位還沒確認，也還沒訂票。'],
+      alerts: ['特急班次（目標 14:20 宮崎站 → 15:36 霧島神宮站）已用現行時刻表再查一次，但 1/1 當天的運行和座位還沒確認，也還沒訂票；16:20 那班當備用，晚到要先跟飯店確認晚餐。'],
       tips: ['方案 D：兩組全天分開，不用中午回來接人。親子組只帶當天的隨身物品，下午搭 JR 特急到霧島神宮站，再搭計程車或巴士到飯店；家人組開原車、載大件行李，照原行程走宮崎神宮、平和台公園和飫肥城。晚上七人在霧島城堡飯店會合。'],
       focus: ['yurakuan', 'zoo', 'miyajingu', 'heiwadai', 'miyazakista'], focusOut: true,
       stayExtra: [['food', '晚上七人在飯店會合吃晚餐；先前查的自助晚餐兩場 17:45–19:15、19:30–21:00，訂單和元旦適不適用待核', false]],
@@ -1658,7 +1664,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
         { stop: 'miyazakista', br: 'kid', time: '14:20', icon: 'train', name: '搭特急きりしま（JR 宮崎站）', jp: 'JR 宮崎駅 → 霧島神宮駅', short: '宮崎站',
           hl: ['目標班次：特急きりしま 11 號，14:20 宮崎站 → 15:36 霧島神宮站，約 1 小時 20 分', '13:40 左右到站，預留買票和候車時間', '備用班次：13 號 16:20 → 17:41、15 號 17:20 → 18:46'],
           tip: '這段交通費（2 大 2 小，概算）：計程車到宮崎站 ¥4,500–5,000＋特急四人自由席約 ¥8,790＋霧島神宮站到飯店計程車 ¥3,000–5,000，合計約 ¥16,300–18,800',
-          warn: '班次是先前查的參考，1/1 的班表和座位還沒確認，也還沒訂票' },
+          warn: '班次已用 JR 九州現行時刻表再查一次，但 1/1 當天的運行和座位還沒確認，也還沒訂票' },
         { leg: 'train', br: 'kid', zoomOut: true, via: RAIL_TO_KJ, text: '特急約 1 小時 20 分' },
         { stop: 'kjsta', br: 'kid', minor: true, time: '15:36', icon: 'station', name: '霧島神宮站', jp: '霧島神宮駅', short: '霧島神宮站',
           hl: ['搭計程車到飯店約 20 分（約 ¥3,000–5,000）', '巴士備案：16:10 開往丸尾溫泉鄉，16:36 到，再走約 5 分；元旦有沒有開待確認'] },
@@ -1681,6 +1687,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
       ] },
   ];
   const PLAN_N = '零一二三四五六'[PLAN7.length];
+  const PLAN_NOTE = '12/5 更新：元旦親子組優先去動物園；七人一起去（B）或分組（C、D）還沒定，原本的 A 保留比較。12/30 動物園也有開，留當備案，原則上不去兩次。';
   const PLAN_DAYS = PLAN7.map((p) => Object.assign({ n: 7, date: '1/1', dow: '五', sub: '元旦', start: 'yurakuan' }, p, { plan: p }));
 
   /* ---------------- the 8 days ---------------- */
@@ -1793,7 +1800,8 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
     { n: 4, date: '12/29', dow: '二', title: '黑豬之館午餐＋霧島', ovLabel: '霧島', ovAt: [31.77, 130.73], start: 'stay_kago',
       modes: [['key', '09:00 取車'], ['car', '開始自駕'], ['food', '10:30 黑豬之館']],
       alerts: ['黑豬之館平日 11:00 開、週末假日 10:30 開，週三休；12/29 是週二，年末營業時間要再確認。'],
-      tips: ['部分大人先去取車，再回飯店接其他人和行李；目標約 15:00 到界 霧島。霧島神宮、神水峽、溫泉市場是候選，看午餐和時間調整。', '日本靠左行駛，方向燈和雨刷的位置跟台灣相反。'],
+      tips: ['部分大人先去取車，再回飯店接其他人和行李；目標約 15:00 到界 霧島。霧島神宮、神水峽、溫泉市場是候選，看午餐和時間調整。', '12/5 Trello 新增中途景點卡（備案）：霧島神宮本來就是候選；丸尾瀑布在 D4、D5、D7 都有人排，還沒決定哪天去。午餐和約 15:00 到界 霧島的安排不變。', '日本靠左行駛，方向燈和雨刷的位置跟台灣相反。'],
+      stayExtra: [['food', '晚餐 12/29 17:30、早餐 12/30 07:45：一家四口已申請時段，收到回執但還不算訂位，入住時跟櫃檯確認', false], ['food', '兩間房想一起吃：同時段、同桌都還沒確認，入住時請櫃檯安排同桌或鄰桌', false]],
       items: [
         { leg: 'walk', text: '部分大人先去取車' },
         { stop: 'chuo', time: '09:00', icon: 'key', name: '取車', jp: 'トヨタレンタカー', short: '09:00 取車',
@@ -1818,18 +1826,20 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
       ] },
     { n: 5, date: '12/30', dow: '三', title: '高千穗牧場・蝦野高原 → 宮崎', ovLabel: '牧場・高原', ovAt: [32.0, 130.92], start: 'kai',
       modes: [['car', '自駕']],
-      tips: ['蝦野高原健行約 1–2 小時（會中估計）；如果分流，要先講好哪位大人陪孩子在遊客中心等、怎麼會合。'],
+      tips: ['蝦野高原健行約 1–2 小時（會中估計）；如果分流，要先講好哪位大人陪孩子在遊客中心等、怎麼會合。', '12/5 家族更新（還沒定）：家人組想下午早點到宮崎市，在 JR 宮崎站周邊逛街；親子組下午去哪還沒定，分組、用車、集合時間和地點都待確認。'],
       alerts: ['12/30 是週三：えびの高原往小林方向的縣道 1 號（硫黃山附近）只有週六、日 9:00–17:00 暫時開放，平日不通，下雪也會停開。去宮崎請從えびの高原往北走縣道 30 號，在えびの IC 上宮崎道；出發前再查霧島市觀光協會的最新公告。'],
       closures: [{ a: [31.952, 130.860], b: [31.968, 130.896], label: '縣道 1 號 平日不通' }],
-      extras: [{ at: 'miyachiku', icon: 'food', label: '晚餐候選：宮崎牛', text: 'Trello 卡片：ミヤチク，可先預約' }],
-      stayExtra: [['food', '晚餐還沒定；Trello 有「宮崎牛 ミヤチク」，可先預約', true]],
+      extras: [{ at: 'miyachiku', icon: 'food', label: '晚餐候選：宮崎牛', text: 'Trello 卡片：ミヤチク，可先預約' },
+        { at: 'zoo', icon: 'zoo', kicker: '親子組備案（還沒定）', label: '備案：動物園', text: '12/30 開到 17:00、16:30 前入園；11:00 的天竺鼠刷毛下午才到會錯過。元旦已排優先，原則上不去兩次' },
+        { at: 'miyazakista', icon: 'shop', kicker: '家人組想去（還沒定）', label: '宮崎站逛街', text: 'AMU PLAZA：うみ館 2 樓有 MUJI，6 樓有庭園' }],
+      stayExtra: [['food', '晚餐還沒定；Trello 有「宮崎牛 ミヤチク」可先預約，Trello 和試算表也列了 APAS，時段和訂位都還沒定', true]],
       items: [
-        { leg: 'car', via: [[31.862, 130.868], [31.857, 130.885]], text: '約 20 分（粗估）' },
+        { leg: 'car', via: [[31.862, 130.862], [31.853, 130.873]], text: '約 20 分（粗估）' },
         { stop: 'farm', icon: 'icecream', name: '高千穗牧場', jp: '高千穂牧場', short: '高千穗牧場',
           hl: ['霧島連山山腳、看得到高千穗峰的觀光牧場，約 42 公頃，免費入場', '可以騎馬、擠牛奶、做奶油；招牌是牧場牛奶霜淇淋'],
           kid: '一進門就是放養綿羊的「動物ふれあいランド」，可以摸也可以餵',
           warn: '不定休，年底有沒有開，出發前再確認' },
-        { leg: 'car', via: [[31.865, 130.880], [31.878, 130.866]], text: '約 20 分（粗估）' },
+        { leg: 'car', via: [[31.856, 130.874], [31.874, 130.866]], text: '約 20 分（粗估）' },
         { stop: 'maruo', icon: 'waterfall', name: '丸尾瀑布', jp: '丸尾滝', short: '丸尾瀑布',
           hl: ['高 23 公尺、寬 16 公尺，上游溫泉水匯成的「溫泉瀑布」，天冷時冒白煙', '晚上會點燈；就在公路旁，停車位不多'] },
         { leg: 'car', via: [[31.905, 130.850], [31.925, 130.846]], text: '約 20 分（粗估）' },
@@ -1837,6 +1847,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
           hl: ['海拔約 1,200 公尺的火山高原，旁邊是霧島最高峰韓國岳（1,700 m）', '火口湖：鈷藍色的不動池、六觀音御池、白紫池（Trello：健行約 2 小時）', '有免費足湯「足湯の駅」可以休息'],
           warn: '硫黃山周邊有火山氣體管制，池巡步道可能只能走一段；冬天山路可能積雪結冰' },
         { leg: 'car', via: [[31.975, 130.833], [32.015, 130.820], [32.043, 130.838], [32.020, 130.915], [31.997, 130.966], [31.931, 131.012], [31.840, 131.040], [31.775, 131.065], [31.795, 131.170], [31.835, 131.290], [31.865, 131.385], [31.889, 131.412]], text: '往北經えびの IC 走宮崎道，約 1.5–2 小時（粗估）' },
+        { choose: '到宮崎市之後（12/5 家族更新，還沒定）', opts: [['shop', '家人組想早點到，在 JR 宮崎站周邊逛街；AMU PLAZA うみ館 2 樓有 MUJI（如果講的是 UNIQLO，分店待確認）'], ['zoo', '親子組備案：夠早到可以去鳳凰自然動物園（12/30 開到 17:00，16:30 前入園）；元旦已排優先，原則上不去兩次'], ['garden', '比較晚到：逛車站旁 AMU PLAZA 6 樓的庭園，不用分車']] },
         { stay: 'yurakuan' },
       ] },
     { n: 6, date: '12/31', dow: '四', title: '日南・青島', sub: '跨年夜', ovLabel: '日南・青島', ovAt: [31.74, 131.53], start: 'yurakuan',
@@ -1890,12 +1901,14 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
     ['D4', '租車：10/04 說 Toyota 9 人座、10/17 說 Alphard 7 人座，以訂單和門市為準；全體行李箱數要重算'],
     ['D4', '12/29 黑豬之館年末營業時間待確認（10:30 暫定抵達候位）'],
     ['D4', '界 霧島：入住前 5 天填訪客名單和餐食資訊'],
+    ['D4', '界 霧島晚餐 12/29 17:30、早餐 12/30 07:45 已申請時段（不是訂位確認）；兩間房想同桌，入住時問櫃檯'],
     ['D5', 'えびの高原往宮崎：12/30 是週三，縣道 1 號（往小林）不通，改走えびの IC'],
-    ['D5–D6', '12/30、12/31 晚餐：湯楽庵不含晚餐，要跟弟媳確認'],
-    ['D7', '1/1 四個方案還沒定：先問孩子和全家想不想去動物園；飫肥城要不要保留，要算車程和霧島城堡飯店的晚餐時間'],
+    ['D5', '12/30 下午可能分流：家人組想逛宮崎站，親子組去處（動物園備案）和集合時間地點還沒定'],
+    ['D5–D6', '12/30、12/31 晚餐：湯楽庵不含晚餐，要跟弟媳確認（APAS 是候選，時段和訂位都還沒定）'],
+    ['D7', '1/1 親子組優先去動物園（12/5）；七人一起去或分組（C、D）、飫肥城要不要保留還沒定，要算車程和霧島城堡飯店的晚餐時間'],
     ['D7', '如果分組（方案 C、D）：誰開車、在哪裡接送或會合；元旦的計程車和公車待查'],
     ['D7', '方案 D：1/1 的特急きりしま班次、座位和票價（還沒訂票）；大件行李交給家人組載；飯店晚餐時段和最晚入住'],
-    ['D7', '動物園元旦活動、福男福女賽跑報名和票價，出發前再核官網（還沒報名、沒買票）'],
+    ['D7', '問兩個孩子要不要參加小學生組賽跑（12/1 起先到先得、每天 10 名，還沒報名）；動物園活動和票價出發前再核官網'],
     ['D1・D8', '台灣機場接送：去程 05:40 待定案，回程接機還沒確認'],
   ];
   const MOUNTAINS = [
@@ -2624,7 +2637,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
   function overviewHTML() {
     let h = `<div class="dhead"><p class="dh-k"><span class="dh-no">8 天</span><span class="dh-date">12/26（六）→ 1/2（六）</span></p>
       <h2>整趟怎麼走</h2>
-      <p class="lead">前三天住鹿兒島中央站旁，搭巴士、渡輪和觀光列車；前兩天下午分兩組（A 親子組、B 家人組），12/28 起全家一起行動。12/29 取車後自駕霧島、宮崎和日南海岸；1/1 有四個方案還沒定（A 原行程、B 全家去動物園、C 上午分組、D 全天分組），在 D7 可以切換比較。1/2 從鹿兒島機場回台。</p></div>`;
+      <p class="lead">前三天住鹿兒島中央站旁，搭巴士、渡輪和觀光列車；前兩天下午分兩組（A 親子組、B 家人組），12/28 起全家一起行動。12/29 取車後自駕霧島、宮崎和日南海岸；1/1 親子組優先去動物園，全家怎麼走還有四個方案沒定（A 原行程、B 全家去動物園、C 上午分組、D 全天分組），在 D7 可以切換比較。1/2 從鹿兒島機場回台。</p></div>`;
     h += '<ol class="drows">' + range(1, 8).map((n) => {
       const d = DAYS[n], st = d.items.find((it) => it.stay);
       const modes = []; d.items.forEach((it) => { if (it.leg && it.leg !== 'walk' && !modes.includes(it.leg)) modes.push(it.leg); });
@@ -2641,7 +2654,7 @@ h1{margin:0; font-family:var(--f-display); font-weight:700; font-size:clamp(36px
   }
   /* D7 plans: comparison cards in the panel, A/B/C switch above the stage */
   function plansHTML() {
-    return `<section class="plans" aria-label="1/1 的${PLAN_N}個方案"><p class="pl-h"><b>這天有${PLAN_N}個方案，還沒定案</b><span>Notion 12/3 更新</span></p><div class="pl-list">${PLAN7.map((p, i) => `<button type="button" class="pl" data-plan="${i}" aria-pressed="${i === S.plan7 ? 'true' : 'false'}"><span class="pl-k">${p.key}</span><span class="pl-b"><b>${esc(p.name)}${i === S.plan7 ? '<span class="tag">地圖顯示中</span>' : ''}</b><span>${esc(p.sum)}</span></span></button>`).join('')}</div></section>`;
+    return `<section class="plans" aria-label="1/1 的${PLAN_N}個方案"><p class="pl-h"><b>這天有${PLAN_N}個方案，還沒定案</b><span>Notion 12/5 更新</span></p><p class="pl-n">${icon('info')}<span>${esc(PLAN_NOTE)}</span></p><div class="pl-list">${PLAN7.map((p, i) => `<button type="button" class="pl" data-plan="${i}" aria-pressed="${i === S.plan7 ? 'true' : 'false'}"><span class="pl-k">${p.key}</span><span class="pl-b"><b>${esc(p.name)}${i === S.plan7 ? '<span class="tag">地圖顯示中</span>' : ''}</b><span>${esc(p.sum)}</span></span></button>`).join('')}</div></section>`;
   }
   function chooseHTML(it) {
     return `<li class="choose"><span class="lic">${icon('info')}</span><div><p class="ch-t">${esc(it.choose)}</p><ul class="ch-l">${it.opts.map(([ic, t]) => `<li>${icon(ic)}<span>${esc(t)}</span></li>`).join('')}</ul></div></li>`;
