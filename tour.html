@@ -1678,6 +1678,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       const el = hsEls[i]; let t = '';
       if (project(hpos(cur.hotspots[i]), tmp2) && tmp2[0] > -40 && tmp2[0] < W + 40 && tmp2[1] > -40 && tmp2[1] < H + 60) t = 'translate3d(' + tmp2[0].toFixed(1) + 'px,' + tmp2[1].toFixed(1) + 'px,0)';
       el._x = tmp2[0]; el._y = tmp2[1];
+      if (t && typeof cur.hotspots[i].pos === 'function') { const q = el._h || (el._h = []); q.push([performance.now(), tmp2[0], tmp2[1]]); if (q.length > 16) q.shift(); }   // 會移動的地標：記住最近的位置
       if (t === el._t) continue; el._t = t;
       if (t) { el.style.transform = t; el.removeAttribute('data-off'); } else el.setAttribute('data-off', '1');
     }
@@ -1689,10 +1690,12 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     }
   }
   function hitHS(x, y) {
-    let best = -1, bd = 36;
+    let best = -1, bd = 1e9;
     for (let i = 0; i < hsEls.length; i++) {
       const el = hsEls[i]; if (!el._t || !project(hpos(cur.hotspots[i]), tmp2)) continue;
-      const d = Math.hypot(tmp2[0] - x, tmp2[1] - y); if (d < bd) { bd = d; best = i; continue; }
+      let d = Math.hypot(tmp2[0] - x, tmp2[1] - y), lim = 36;
+      if (el._h) { lim = 72; const now = performance.now(); for (const q of el._h) if (now - q[0] < 450) d = Math.min(d, Math.hypot(q[1] - x, q[2] - y)); }   // 會移動的地標（電車、渡輪）：範圍放大，點在它剛經過的位置也算
+      if (d < lim && d < bd) { bd = d; best = i; continue; }
       const r = el.lastChild.getBoundingClientRect(), s = stage.getBoundingClientRect();
       if (best < 0 && focus !== i && x >= r.left - s.left - 6 && x <= r.right - s.left + 6 && y >= r.top - s.top - 6 && y <= r.bottom - s.top + 6) best = i;
     }
@@ -1927,6 +1930,12 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
 
   /* ---------- 換景 ---------- */
   function build(sc) { const t = performance.now(), g = new Geo(sc.seed || 11); sc.build(g); g.close(); sc.geo = g; stats.buildMs = performance.now() - t; stats.tris = g.n / 3; }
+  /* 只捲景點列本身，把目前這站置中 */
+  function centerChip(instant) {
+    const chip = rail.children[curI]; if (!chip || !rail.scrollTo) return;
+    const r = rail.getBoundingClientRect(), c = chip.getBoundingClientRect();
+    rail.scrollTo({ left: rail.scrollLeft + c.left - r.left - (r.width - c.width) / 2, top: rail.scrollTop + c.top - r.top - (r.height - c.height) / 2, behavior: instant ? 'auto' : 'smooth' });
+  }
   function go(i, first) {
     if (i === curI || !SCENES[i]) return; const sc = SCENES[i];
     const swap = () => {
@@ -1937,7 +1946,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       buildHS(); renderTitle(); markRail(); dirty = true; kick();
       { const f = sc.env.fog; document.documentElement.classList.toggle('night', f[0] * 0.3 + f[1] * 0.59 + f[2] * 0.11 < 0.22); }
       try { history.replaceState(null, '', '#' + sc.id); } catch (e) { /* file:// */ }
-      const chip = rail.children[i]; if (chip && rail.scrollTo) { const r = rail.getBoundingClientRect(), c = chip.getBoundingClientRect(); rail.scrollTo({ left: rail.scrollLeft + c.left - r.left - (r.width - c.width) / 2, top: rail.scrollTop + c.top - r.top - (r.height - c.height) / 2, behavior: first || reduced() ? 'auto' : 'smooth' }); }   // 只捲景點列本身，把目前這站置中
+      centerChip(first || reduced());
       requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.add('off')));
     };
     veil.style.background = css3(sc.env.fog);
@@ -1949,7 +1958,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     const s = stage.getBoundingClientRect(); W = Math.max(1, s.width); H = Math.max(1, s.height);
     const cap = Math.sqrt(3.4e6 / (W * H)); stats.scale = Math.min(scale, cap); R.resize(Math.round(W * stats.scale), Math.round(H * stats.scale));
     cmpW = cmp.clientWidth; cmpKey = '';
-    if (cur) { if (!tw) view.fov = Math.min(view.fov, fovMax()); if (focus != null) { aim = freeOffset(); } }
+    if (cur) { if (!tw) view.fov = Math.min(view.fov, fovMax()); if (focus != null) { aim = freeOffset(); } centerChip(true); }
     dirty = true; kick();
   }
 
