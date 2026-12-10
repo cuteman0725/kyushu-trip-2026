@@ -985,6 +985,8 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   });
 
   /* ================= 6 天文館的夜晚：電車通、拱廊入口（拱廊在北邊，CenTerrace 在背後） ================= */
+  // 市電：進站減速、在站上停 16 秒、再加速離開（40 秒一輪）。停著的時候熱點才好點
+  const tramP = (t, off) => { const u = (t + off) % 40, s0 = -16; if (u < 11) { const k = 1 - u / 11; return -112 + (s0 + 112) * (1 - k * k); } if (u < 27) return s0; const k = (u - 27) / 13; return s0 + (112 - s0) * k * k; };
   SCENES.push({
     id: 'tenmonkan', name: '天文館', short: '天文館', jp: '天文館通', when: 'D1・12/26 晚上', place: '鹿兒島市',
     eye: [0, 1.62, 0], start: { yaw: 0, pitch: 7, fov: 66 }, pitch: [-26, 56], sky: ['#0B1631', '#3B3F78'], seed: 59,
@@ -1061,8 +1063,8 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       tram('tram'); tram('tram2');
     },
     motion: {
-      tram: (m, t) => M4.pose(m, ((t * 6.5 + 60) % 240) - 120, 0, -8.55, 0),
-      tram2: (m, t) => M4.pose(m, 120 - ((t * 6.5 + 170) % 240), 0, -11.45, 0),
+      tram: (m, t) => M4.pose(m, tramP(t, 5), 0, -8.55, 0),
+      tram2: (m, t) => M4.pose(m, -tramP(t, 25), 0, -11.45, 0),
     },
     emitters: [
       { o: [0, 5.5, -11], v: [0.15, 0.05, 0], sp: [80, 4.5, 11], a: [1, 0.85, 0.55, 0.22], b: [1, 0.8, 0.5, 0.18], sz: [0.5, 0.9], life: 10, turb: 0.6, n: 60, soft: 0.1, add: true },
@@ -1070,7 +1072,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     ],
     hotspots: [
       { id: 'arcade', name: '天文館拱廊', jp: '天文館本通りアーケード', pos: [0, 8.2, -21], fov: 46, dolly: 7, text: '鹿兒島最熱鬧的拱廊商店街，下雨、落火山灰都不怕。名字來自 1779 年薩摩藩主島津重豪在這裡蓋的天文觀測所「明時館」。', facts: [['1779 年', '明時館（天文館）'], ['19:00', '七人一起吃晚餐']] },
-      { id: 'tram', name: '鹿兒島市電', jp: '鹿児島市電', pos: (t) => [((t * 6.5 + 60) % 240) - 120, 3, -8.55], fov: 46, dolly: 2, text: '路中間的路面電車，軌道上鋪了草皮。「天文館通」站就在眼前，從鹿兒島中央站搭過來只要幾站。', facts: [['天文館通', '最近的電車站']] },
+      { id: 'tram', name: '鹿兒島市電', jp: '鹿児島市電', pos: (t) => [tramP(t, 5), 3, -8.55], fov: 46, dolly: 2, text: '路中間的路面電車，軌道上鋪了草皮。「天文館通」站就在眼前，從鹿兒島中央站搭過來只要幾站。', facts: [['天文館通', '最近的電車站']] },
       { id: 'centerrace', name: 'CenTerrace 天文館', jp: 'センテラス天文館', pos: [-20.7, 14, 11], fov: 58, dolly: 2, text: '回頭看：家人組逛完街，18:45 左右就在這棟樓一樓的廣場「センテラススクエア」等親子組會合。', facts: [['18:45', '全家會合（暫定）'], ['一樓廣場', 'センテラススクエア']] },
       { id: 'shirokuma', name: '白熊刨冰', jp: '天文館むじゃき', pos: [4.7, 4.5, -45.5], fov: 30, dolly: 16, text: '淋上煉乳、鋪滿水果的刨冰「白熊」是鹿兒島名物，名店「天文館むじゃき」就在這一帶的拱廊裡。', facts: [['白熊', '鹿兒島名物刨冰']] },
     ],
@@ -1345,8 +1347,9 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       else if (!reduced() && d.hist.length > 1) {
         // 放手後的慣性：取最後約 0.1 秒的移動速度
         const b = d.hist[d.hist.length - 1]; let a = d.hist[0]; for (const h of d.hist) if (b[0] - h[0] <= 110) { a = h; break; }
+        if (a === b && d.hist.length > 1 && b[0] - d.hist[d.hist.length - 2][0] <= 240) a = d.hist[d.hist.length - 2];   // 畫面慢、事件稀疏時退一筆
         const ms = b[0] - a[0];
-        if (ms > 12 && e.timeStamp - b[0] < 140) { const k = app() * 1000 / ms, vx = -(b[1] - a[1]) * k / Math.max(Math.cos(view.pitch), 0.55), vy = (b[2] - a[2]) * k; if (Math.hypot(vx, vy) > 0.12) vel = [clamp(vx, -9, 9), clamp(vy, -5, 5)]; }
+        if (ms > 12 && e.timeStamp - b[0] < 160) { const k = app() * 1000 / ms, vx = -(b[1] - a[1]) * k / Math.max(Math.cos(view.pitch), 0.55), vy = (b[2] - a[2]) * k; if (Math.hypot(vx, vy) > 0.12) vel = [clamp(vx, -9, 9), clamp(vy, -5, 5)]; }
       }
     }
     if (!ptr.size) stage.classList.remove('grab');
