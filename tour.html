@@ -131,6 +131,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   .card h2{font-size:19px} .card .txt{font-size:14px; line-height:1.55; margin:4px 0 8px} .card .facts{margin-bottom:8px}
   .hint{justify-self:center}
 }
+@media (max-width:379px) and (orientation:portrait){ .title h1{font-size:20px; letter-spacing:.02em} }
 @keyframes card-in-r{from{transform:translateX(18px); opacity:0}to{transform:none; opacity:1}}
 @media (prefers-reduced-motion:reduce){ .hs-dot::after{animation:none; opacity:.6; inset:-6px} .card{animation:none} .veil{transition:none} .btn,.chip{transition:none} }
 </style>
@@ -1855,7 +1856,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       if (ptr.size === 1) drag = { x0: 0, y0: 0, t0: 0, pan: true, hist: [] };   // 剩下的那根手指接著拖
     } else if (drag && ptr.size === 0) {
       const d = drag; drag = null;
-      if (!d.pan) { if (e.type === 'pointerup' && e.timeStamp - d.t0 < 400) tap(p.x, p.y, e.timeStamp); }
+      if (!d.pan) { if (e.type === 'pointerup' && e.timeStamp - d.t0 < 900) tap(p.x, p.y, e.timeStamp); }
       else if (!reduced() && d.hist.length > 1) {
         // 放手後的慣性：取最後約 0.1 秒的移動速度
         const b = d.hist[d.hist.length - 1]; let a = d.hist[0]; for (const h of d.hist) if (b[0] - h[0] <= 110) { a = h; break; }
@@ -1936,7 +1937,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       buildHS(); renderTitle(); markRail(); dirty = true; kick();
       { const f = sc.env.fog; document.documentElement.classList.toggle('night', f[0] * 0.3 + f[1] * 0.59 + f[2] * 0.11 < 0.22); }
       try { history.replaceState(null, '', '#' + sc.id); } catch (e) { /* file:// */ }
-      const chip = rail.children[i]; if (chip && chip.scrollIntoView) chip.scrollIntoView({ inline: 'center', block: 'nearest', behavior: first || reduced() ? 'auto' : 'smooth' });
+      const chip = rail.children[i]; if (chip && rail.scrollTo) { const r = rail.getBoundingClientRect(), c = chip.getBoundingClientRect(); rail.scrollTo({ left: rail.scrollLeft + c.left - r.left - (r.width - c.width) / 2, top: rail.scrollTop + c.top - r.top - (r.height - c.height) / 2, behavior: first || reduced() ? 'auto' : 'smooth' }); }   // 只捲景點列本身，把目前這站置中
       requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.add('off')));
     };
     veil.style.background = css3(sc.env.fog);
