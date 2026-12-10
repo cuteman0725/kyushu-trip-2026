@@ -113,7 +113,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
 @media (min-width:700px) and (min-height:541px){
   .title h1{font-size:26px} .title p{font-size:14px}
   .card{justify-self:start; width:420px; padding:18px 18px 14px 20px} .card h2{font-size:24px} .card .txt{font-size:16px}
-  .rail{justify-content:center} .chip{min-width:124px; height:66px} .chip .nm{font-size:16.5px}
+  .chip:first-child{margin-left:auto} .chip:last-child{margin-right:auto} .chip{min-width:124px; height:66px} .chip .nm{font-size:16.5px}
   #cmp{width:320px}
   .hs-lb{font-size:14.5px}
 }
@@ -1077,6 +1077,518 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       { id: 'shirokuma', name: '白熊刨冰', jp: '天文館むじゃき', pos: [4.7, 4.5, -45.5], fov: 30, dolly: 16, text: '淋上煉乳、鋪滿水果的刨冰「白熊」是鹿兒島名物，名店「天文館むじゃき」就在這一帶的拱廊裡。', facts: [['白熊', '鹿兒島名物刨冰']] },
     ],
   });
+  /* ================= 第二批場景共用的小道具 ================= */
+  /* 朝上的平面（x0<x1、z0<z1） */
+  const flatQ = (g, x0, z0, x1, z1, y, col, em) => g.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], col, em);
+  /* 直立的牆面：從 p 走到 q，面朝行進方向的右手邊 */
+  const wallQ = (g, p, q, y0, y1, col, em) => g.quad([p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]], col, em);
+  /* 黑松：斜斜的樹幹，上面幾層扁平的針葉 */
+  function matsu(g, x, y, z, h, lean, c1, c2) {
+    const a = g.rnd() * TAU, lx = Math.cos(a) * lean * h, lz = Math.sin(a) * lean * h, rings = [];
+    c1 = c1 || hex('#2F5E3A'); c2 = c2 || hex('#3E7046');
+    for (let i = 0; i <= 3; i++) { const t = i / 3; rings.push(g.ring(x + lx * t * t, y + h * 0.8 * t, z + lz * t * t, h * 0.045 * (1.3 - 0.6 * t), 5)); }
+    g.loft(rings, hex('#5A4238'), { top: false });
+    for (let i = 0; i < 4; i++) { const b = a + i * 1.9, r = h * (0.34 - i * 0.045), k = i ? h * 0.2 : 0; g.blob(x + lx + Math.cos(b) * k, y + h * (0.74 + i * 0.075), z + lz + Math.sin(b) * k, r, h * 0.085, r * 0.85, i & 1 ? c1 : c2, { seg: 7, rings: 3, jit: 0.3 }); }
+  }
+  /* 一叢芒草：細細的稈，頂端是斜垂的花穗 */
+  function susuki(g, x, y, z, h, col, tip, n) {
+    const a0 = g.rnd() * TAU; n = n || 3;
+    for (let i = 0; i < n; i++) {
+      const a = a0 + i * TAU / n + g.rnd() * 0.7, hh = h * (0.78 + g.rnd() * 0.34), dx = Math.cos(a), dz = Math.sin(a), w = hh * 0.015, px = -dz * w, pz = dx * w;
+      const bx = x + dx * hh * 0.18, bz = z + dz * hh * 0.18, ex = x + dx * hh * 0.52, ez = z + dz * hh * 0.52, mx = lerp(bx, ex, 0.38), mz = lerp(bz, ez, 0.38);
+      g.leaf([x - px, y, z - pz], [x + px, y, z + pz], [bx + px, y + hh * 0.74, bz + pz], [bx - px, y + hh * 0.74, bz - pz], col);
+      g.leaf([bx, y + hh * 0.7, bz], [mx + px * 2.4, y + hh * 0.87, mz + pz * 2.4], [ex, y + hh * 0.95, ez], [mx - px * 2.4, y + hh * 0.87, mz - pz * 2.4], tip, 0.3);
+    }
+  }
+  function sheep(g, x, y, z, ry, s) {
+    g.at(x, y, z, ry, s || 1, () => {
+      g.blob(0, 0.62, 0, 0.32, 0.3, 0.52, hex('#F3EEDF'), { seg: 6, rings: 3, jit: 0.25 });
+      g.box(0, 0.58, 0.5, 0.2, 0.24, 0.26, hex('#2E2A28'));
+      for (const sx of [-0.16, 0.16]) for (const sz of [-0.28, 0.28]) g.box(sx, 0, sz, 0.08, 0.38, 0.08, hex('#2E2A28'), { top: false });
+    });
+  }
+  function cow(g, x, y, z, ry) {
+    g.at(x, y, z, ry, 1, () => {
+      g.box(0, 0.7, 0, 0.62, 0.66, 1.5, K.white); g.box(0.02, 0.96, 0.2, 0.64, 0.4, 0.5, K.black); g.box(-0.02, 0.74, -0.5, 0.64, 0.4, 0.36, K.black);
+      g.box(0, 0.86, 0.95, 0.36, 0.4, 0.46, K.white); g.box(0, 0.84, 1.2, 0.26, 0.2, 0.12, hex('#E8B7A8'));
+      for (const sx of [-0.2, 0.2]) for (const sz of [-0.56, 0.56]) g.box(sx, 0, sz, 0.14, 0.7, 0.14, K.white, { top: false });
+    });
+  }
+  function ferryHull(g) {
+    g.loft([g.rect(0, 0, 0, 12, 3.6), g.rect(0, 1.3, 0, 13, 4)], K.white); g.box(0, 1.3, 0, 9.5, 1.3, 3.4, hex('#EDEFF2')); g.box(0, 2.6, 0, 5, 1, 2.6, K.white);
+    g.box(0, 0.5, 0, 13.1, 0.3, 4.05, hex('#2F6FB0')); g.cyl(1.5, 3.6, 0, 0.5, 0.4, 1.3, 6, hex('#D9442A'));
+  }
+  /* 櫻島：長稜線，北岳在 -Z 端、冒煙的南岳在 +Z 端；k 是放大倍率 */
+  function sakura(g, CX, CZ, k, base, o) {
+    o = o || {}; base = base || 0;
+    const bump = (x, z, pz, h, rz, rx) => h * Math.exp(-Math.pow((z - pz) / rz, 2) - Math.pow(x / rx, 2));
+    g.disc(CX, CZ, { R: 304 * k, rings: o.rings || 22, sectors: o.sectors || 56, pow: 1.1, h: (X, Z) => {
+      const x = (X - CX) / k, z = (Z - CZ) / k, d = Math.hypot(x, z - clamp(z, -96, 90)), r = Math.hypot(x, z), a = Math.atan2(z, x);
+      let h = 122 * Math.pow(Math.max(0, 1 - d / 172), 1.5) + 24 * Math.pow(Math.max(0, 1 - d / 200), 0.8);
+      h += bump(x, z, -84, 24, 34, 44) + bump(x, z, -6, 9, 26, 30) + bump(x, z, 78, 15, 30, 38) - bump(x, z, 80, 12, 10, 11) - bump(x, z, 34, 8, 16, 30);
+      h *= 1 - 0.12 * Math.abs(Math.sin(a * 12 + vnoise(r * 0.03, a * 3) * 4)) * ss(20, 90, h) * ss(170, 110, h);
+      return (h + (vnoise(x * 0.07, z * 0.07) - 0.5) * 5 * ss(30, 120, h) - 5 * ss(280, 304, r)) * k + base;
+    }, col: (X, y, Z) => {
+      const x = X / k, z = Z / k, yy = (y - base) / k;
+      if (yy < 3) return o.foot || K.lava;
+      const bare = mix3(hex('#8E7A72'), hex('#B59B8E'), vnoise(x * 0.05, z * 0.05)), green = mix3(hex('#3F6648'), hex('#587A50'), vnoise(x * 0.04, z * 0.04));
+      const c = mix3(green, bare, ss(38, 96, yy + (vnoise(x * 0.03, z * 0.03) - 0.5) * 34)); return o.tint ? mix3(c, o.tint, o.tintK) : c;
+    } });
+  }
+  /* 沿著地形鋪一條小路 */
+  function pathStrip(g, pts, w, H, col) {
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p = pts[i], q = pts[i + 1], dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz), nx = -dz / l * w / 2, nz = dx / l * w / 2;
+      const v = [[p[0] - nx, 0, p[1] - nz], [p[0] + nx, 0, p[1] + nz], [q[0] + nx, 0, q[1] + nz], [q[0] - nx, 0, q[1] - nz]]; for (const c of v) c[1] = H(c[0], c[2]) + 0.16;
+      g.leaf(v[0], v[1], v[2], v[3], col);
+    }
+  }
+
+  /* ================= 櫻島熔岩海濱公園足湯：背後是火山，面前是錦江灣和鹿兒島市區（海在西邊） ================= */
+  const ashiFerry = (t) => { const k = 0.5 - 0.5 * Math.cos(t * TAU / 150); return [lerp(-96, -640, k), 7, lerp(-205, -80, k)]; };
+  SCENES.push({
+    id: 'ashiyu', name: '櫻島・海濱足湯', short: '足湯', jp: '桜島溶岩なぎさ公園 足湯', when: 'D2・12/27 上午', place: '櫻島',
+    eye: [-9.6, 3.26, 1], start: { yaw: 80, pitch: 6, fov: 66 }, pitch: [-32, 52], sky: ['#3F86D2', '#D5E6EE'], seed: 71,
+    env: {
+      zen: hex('#3B82D0'), hor: hex('#D3E5EE'), low: hex('#A9CBDD'), fog: hex('#C9DDE8'), glow: hex('#FFF1D2'), fogD: 0.00085,
+      sun: dirOf(150, 27), sunC: [0.84, 0.76, 0.6], sunDisc: [1, 0.97, 0.86], amb: [0.58, 0.68, 0.84], gnd: [0.42, 0.42, 0.38],
+      water: { near: hex('#2C7FAE'), far: hex('#5E9CC4'), glint: [1, 0.95, 0.8] },
+    },
+    build(g) {
+      const G = 1.6, rnd = g.rnd, shore = (z) => -27 + 5 * Math.sin(z * 0.035) + (vnoise(z * 0.08, 5) - 0.5) * 7;
+      const H = (x, z) => {
+        if (x < -600) return -4 + ss(-690, -715, x) * 6.5 + ss(-745, -900, x) * (14 + fbm(x * 0.006, z * 0.006, 3) * 95);
+        const s = shore(z), h = G + ss(26, 220, x) * 9 + (vnoise(x * 0.05, z * 0.05) - 0.5) * 0.5 * ss(8, 30, Math.hypot(x, z));
+        return lerp(h, -4, ss(s + 3, s - 5, x));
+      };
+      g.disc(0, 0, { R: 900, rings: 46, sectors: 80, pow: 2.3, h: H, col: (x, y, z) => {
+        if (x < -600) return y < 3.2 ? mix3(hex('#C9C6BE'), hex('#B4B2AC'), vnoise(x * 0.05, z * 0.05)) : mix3(hex('#5E8263'), hex('#49704F'), vnoise(x * 0.02, z * 0.02));
+        if (y < 1.1) return K.lava;
+        if (x > 46) return mix3(hex('#4B6B45'), hex('#3B5A3C'), vnoise(x * 0.05, z * 0.05));
+        return mix3(hex('#B9C283'), hex('#A3B572'), vnoise(x * 0.3, z * 0.3));
+      } });
+      g.disc(0, 0, { r0: 880, R: 1380, rings: 5, sectors: 64, h: (x, z) => { const r = Math.hypot(x, z); return ss(880, 960, r) * (16 + fbm(x * 0.0035, z * 0.0035, 4) * (x < 0 ? 170 : 90)) * (1 - ss(1220, 1380, r) * 0.5) * ss(0.2, 0.6, Math.abs(x) / r) - 3; }, col: () => hex('#7F9AA6') });
+      sakura(g, 575, 0, 1.62, G - 2, { rings: 26, sectors: 64, foot: hex('#44634A') });
+      // 足湯：沿著海邊的長水道，兩邊是可以坐的石緣
+      const stone = [hex('#CFC7B6'), hex('#BDB4A2'), hex('#D8D1C2')];
+      for (let i = 0; i < 17; i++) { const z = -38 + i * 4; for (const x of [-3.55, -1.25]) g.box(x, G - 0.1, z + 2, 0.52, 0.54, 3.96, stone[(i + (x < -2 ? 1 : 0)) % 3]); }
+      flatQ(g, -3.3, -38, -1.5, 30, G + 0.3, hex('#A9BE9E'), 0.55);
+      g.box(-2.4, G - 0.1, -38.2, 2.8, 0.54, 0.5, stone[0]); g.box(-2.4, G - 0.1, 30.2, 2.8, 0.54, 0.5, stone[1]);
+      for (let i = 0; i < 18; i++) flatQ(g, -0.95, -38 + i * 3.8, 2.7, -38 + i * 3.8 + 3.7, G + 0.04, i & 1 ? hex('#D9D2C2') : hex('#CCC4B2'));
+      // 遮雨的木棚
+      g.at(-2.4, G, -11, Math.PI / 2, 1, () => { for (const sx of [-5.4, 0, 5.4]) for (const sz of [-2.1, 2.1]) g.box(sx, 0, sz, 0.22, 2.7, 0.22, K.wood2); roof(g, 0, 2.7, 0, 13.6, 6.2, 1.4, hex('#5B4636'), 10); });
+      // 泡腳的人（坐在石緣上）
+      { const sit = (x, z, c, s) => person(g, x, G - 0.38, z, x > -2.4 ? -Math.PI / 2 : Math.PI / 2, c, s);
+        sit(-1.25, -6.5, K.c1); sit(-1.25, -7.5, K.c3, 0.72); sit(-3.55, -13, K.c2); sit(-1.25, 5.5, K.c4); sit(-1.25, 6.4, K.c5, 0.7); sit(-3.55, 14, K.white); sit(-1.25, -22, K.c2, 0.95);
+        person(g, 1.4, G + 0.04, 9, 2.6, K.c3); person(g, 1.9, G + 0.04, -17, -0.4, K.c1, 0.9); }
+      // 岸邊的熔岩和黑松
+      for (let i = 0; i < 52; i++) { const z = -70 + rnd() * 140, x = shore(z) + rnd() * 11 - 1; rock(g, x, H(x, z) - 0.25, z, 0.8 + rnd() * 1.7, mix3(K.lava, hex('#59534E'), rnd()), 0.75); }
+      for (const [x, z, r] of [[-14, 7, 1.5], [-17, -3, 1.6], [7, 12, 1.2], [9, -14, 1.6], [-8, 20, 1.3], [14, 3, 1]]) rock(g, x, G - 0.2, z, r, mix3(K.lava, hex('#59534E'), rnd()), 0.8);
+      for (const [x, z, h] of [[-13, 9, 6], [-19, -27, 7], [-10, 28, 6], [8, 20, 7], [12, -8, 8], [-21, -52, 7], [16, 30, 8], [20, 8, 9], [6, -30, 7], [-17, 44, 6], [24, -28, 9]]) matsu(g, x, H(x, z) - 0.2, z, h, 0.16);
+      for (let i = 0; i < 46; i++) { const x = 34 + rnd() * 150, z = -200 + rnd() * 400; g.blob(x, H(x, z) + 3, z, 4 + rnd() * 3, 4 + rnd() * 2, 4 + rnd() * 3, mix3(hex('#3B5A3C'), hex('#557A4E'), rnd()), { seg: 6, rings: 3, jit: 0.35 }); }
+      // 櫻島港的碼頭，和對岸的鹿兒島市區
+      g.box(-52, 0.2, -214, 40, 1.4, 9, hex('#B8B4AA')); g.box(-36, 1.6, -226, 22, 7, 12, hex('#E6E2DA'));
+      { const tones = [hex('#F2EEE6'), hex('#E4DFD6'), hex('#D6D8DA'), hex('#F5E9D8'), hex('#C9CED4')];
+        for (let i = 0; i < 150; i++) { const x = -706 - rnd() * 44, z = -540 + rnd() * 1080, tall = rnd() < 0.12; g.box(x, 2, z, 12 + rnd() * 20, tall ? 26 + rnd() * 26 : 6 + rnd() * 12, 12 + rnd() * 20, tones[(rnd() * 5) | 0]); } }
+      g.part('clouds'); for (const [a, e, s] of [[20, 16, 0.8], [130, 30, 0.7], [205, 14, 0.9], [262, 20, 1], [300, 11, 0.8], [338, 24, 0.7]]) cloud(g, a, e, 780, s);
+      g.part('ferry'); g.at(0, 0, 0, 0, 2.6, () => ferryHull(g));
+    },
+    motion: {
+      clouds: slowSpin(0.28),
+      ferry(m, t) { const p = ashiFerry(t); return M4.pose(m, p[0], 0, p[2], -0.22); },
+    },
+    emitters: [
+      { o: [575, 242, 130], v: [-3, 9, 5], sp: [8, 3, 8], a: [0.93, 0.88, 0.86, 0.92], b: [1, 0.94, 0.9, 0], sz: [14, 70], life: 16, turb: 20, n: 46, soft: 0.25 },
+      { o: [-2.4, 2.2, -4], v: [0.1, 0.42, 0], sp: [0.7, 0.2, 30], a: [1, 1, 1, 0.2], b: [1, 1, 1, 0], sz: [0.5, 1.5], life: 5, turb: 0.35, n: 44, soft: 0 },
+    ],
+    hotspots: [
+      { id: 'ashiyu', name: '熔岩海濱足湯', jp: '足湯', pos: [-2.4, 2.3, -6], fov: 52, dolly: 1.5, text: '沿著海邊一路排開的免費足湯，全長約 100 公尺，是日本數一數二長的。泉水是地下約 1,000 公尺湧出的溫泉，帶一點茶褐色。記得帶小毛巾擦腳。', facts: [['約 100 m', '全長'], ['免費', '10:00 左右來泡']] },
+      { id: 'sakurajima', name: '櫻島就在背後', jp: '桜島', pos: [575, 268, -136], fov: 44, dolly: 9, text: '昨天在對岸看的火山，現在就在頭頂上。左邊的北岳最高，右邊的南岳到現在還常常噴煙。', facts: [['1,117 m', '北岳海拔'], ['南岳', '現在噴煙的火口']] },
+      { id: 'city', name: '對岸的鹿兒島', jp: '鹿児島市街', pos: [-722, 34, 30], fov: 30, dolly: 10, text: '海的對面就是鹿兒島市區，昨天傍晚去的城山展望台也在那排山丘上。', facts: [['約 4 km', '到對岸']] },
+      { id: 'ferry', name: '櫻島渡輪', jp: '桜島フェリー', pos: (t) => ashiFerry(t), fov: 26, dolly: 3, text: '泡完腳，11:00 左右就搭渡輪回市區，下午再分成水族館組和仙巖園組。', facts: [['15 分', '航程'], ['11:00', '暫排回程']] },
+      { id: 'lava', name: '大正熔岩', jp: '大正溶岩', pos: [-24, 2.6, 15], fov: 42, dolly: 6, text: '岸邊黑色的石頭是 1914 年「大正大噴發」流出來的熔岩。那次噴發把原本是島的櫻島，和對岸的大隅半島連在一起。', facts: [['1914 年', '大正大噴發']] },
+    ],
+  });
+
+  /* ================= 仙巖園：島津家的庭園，把櫻島當假山（櫻島在東南東，御殿在西邊） ================= */
+  SCENES.push({
+    id: 'senganen', name: '仙巖園', short: '仙巖園', jp: '仙巌園', when: 'D2・12/27 下午', place: '鹿兒島市・磯',
+    eye: [0, 7.66, 0], start: { yaw: 104, pitch: 4, fov: 64 }, pitch: [-30, 46], sky: ['#3C84D4', '#E6E2CE'], seed: 83,
+    env: {
+      zen: hex('#3A80D0'), hor: hex('#E3E4D6'), low: hex('#B4CFDD'), fog: hex('#CFDDE2'), glow: hex('#FFE9BD'), fogD: 0.0008,
+      sun: dirOf(222, 26), sunC: [0.9, 0.74, 0.52], sunDisc: [1, 0.95, 0.8], amb: [0.58, 0.67, 0.82], gnd: [0.42, 0.42, 0.36],
+      water: { near: hex('#3C86B4'), far: hex('#74A9CC'), glint: [1, 0.92, 0.75] },
+    },
+    build(g) {
+      const G = 6, rnd = g.rnd, S = (x, z) => x - 0.32 * z;
+      const H = (x, z) => {
+        const n = z + x * 0.25;
+        const h = G + ss(-40, -170, n) * (38 + fbm(x * 0.012, z * 0.012, 3) * 90) + ss(-64, -240, x) * (20 + fbm(x * 0.01 + 3, z * 0.01, 3) * 60);
+        return lerp(h, -4, ss(60, 78, S(x, z)));
+      };
+      g.disc(0, 0, { R: 900, rings: 46, sectors: 80, pow: 2.3, h: H, col: (x, y, z) => {
+        if (y < 0.6) return hex('#7B7468');
+        if (y > G + 1.2) return mix3(hex('#3F6A47'), hex('#55804F'), vnoise(x * 0.06, z * 0.06));
+        if (S(x, z) > 56) return hex('#A6A298');
+        return mix3(hex('#A9C27C'), hex('#97B56E'), vnoise(x * 0.3, z * 0.3));
+      } });
+      g.disc(0, 0, { r0: 880, R: 1380, rings: 5, sectors: 64, h: (x, z) => { const r = Math.hypot(x, z); return ss(880, 960, r) * (20 + fbm(x * 0.0035, z * 0.0035, 4) * 140) * (1 - ss(1220, 1380, r) * 0.5) - 3; }, col: () => hex('#7C97A0') });
+      const [SX, SZ] = polar(107, 770); sakura(g, SX, SZ, 1.3, 0);
+      // 白砂園路：腳下的圓形廣場，往御殿、往錫門、往海邊各一條
+      const sand = [hex('#E4DBC6'), hex('#D8CEB7')];
+      g.cyl(0, G - 0.2, 0, 6.5, 6.5, 0.24, 20, sand[0]);
+      for (let i = 0; i < 6; i++) flatQ(g, -19 + i * 2.2, -1.5, -19 + i * 2.2 + 2.25, 1.5, G + 0.03, sand[i & 1]);
+      for (let i = 0; i < 12; i++) flatQ(g, -5.6, 6 + i * 2.4, -2.4, 6 + i * 2.4 + 2.45, G + 0.03, sand[i & 1]);
+      for (let i = 0; i < 16; i++) flatQ(g, 6 + i * 2.6, -1.6, 6 + i * 2.6 + 2.65, 1.6, G + 0.03, sand[i & 1]);
+      // 御殿：長長的木造平房，緣側面向庭園
+      g.at(-27, G, -4, Math.PI / 2, 1, () => {
+        g.box(0, 0, 0, 42, 0.7, 13, hex('#6B5544')); g.box(0, 0.7, -0.6, 40, 3.1, 10.6, K.wall);
+        for (let i = 0; i < 16; i++) { const x = -19 + i * 2.53; g.box(x, 0.7, 4.72, 2.2, 2.5, 0.08, hex('#EFE6CF'), { em: 0.2 }); g.box(x - 1.27, 0.7, 4.75, 0.16, 3.1, 0.16, hex('#4E3B30')); }
+        g.box(0, 0.7, 5.7, 41, 0.12, 1.7, hex('#8A6A4E'));
+        roof(g, 0, 3.8, 0, 46, 17.5, 3.7, hex('#565C66'), 30);
+      });
+      // 池塘、石橋、小島
+      g.cyl(24, G - 0.3, 10, 9, 9, 0.24, 14, hex('#6FA9B4'), { em: 0.5 });
+      for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + rnd() * 0.2; rock(g, 24 + Math.cos(a) * 9.2, G - 0.3, 10 + Math.sin(a) * 9.2, 0.9 + rnd() * 0.8, i & 1 ? K.rock : K.rock2, 0.7); }
+      rock(g, 26, G - 0.4, 12, 2.4, K.rock, 0.5); matsu(g, 26.4, G + 0.3, 12.2, 4.2, 0.2);
+      g.box(17.5, G + 0.05, 6.5, 5.5, 0.3, 1.5, K.stone);
+      // 獅子乘大石燈籠
+      g.at(12, G, -13, faceTo(12, -13), 1, () => {
+        rock(g, 0, 0, 0, 2.3, K.rock2, 0.5);
+        for (const [x, z] of [[-1.1, -0.8], [1.1, -0.8], [0, 1.1]]) g.cyl(x, 0.4, z, 0.5, 0.4, 2.2, 6, K.rock, { top: false });
+        g.box(0, 2.6, 0, 2.2, 0.9, 2.2, K.rockhi); g.box(0, 2.85, 1.12, 0.8, 0.5, 0.06, K.lit, { em: 0.8 });
+        g.loft([g.ring(0, 3.5, 0, 3.5, 8, 0.4), g.ring(0, 3.95, 0, 3.0, 8, 0.4), g.ring(0, 4.55, 0, 0.9, 8, 0.4)], K.rock2, { bot: true });
+        g.blob(0, 4.95, 0, 0.6, 0.45, 0.9, K.rock, { seg: 6, rings: 3, jit: 0.3 }); g.blob(0, 5.4, 0.6, 0.36, 0.36, 0.36, K.rock, { seg: 5, rings: 3, jit: 0.2 });
+      });
+      // 錫門：朱紅色的門、錫瓦屋頂，兩邊是白牆
+      g.at(-4, G, 36, 0, 1, () => {
+        for (const sx of [-1.9, 1.9]) g.box(sx, 0, 0, 0.42, 3.6, 0.42, K.verm);
+        g.box(0, 3.3, 0, 4.6, 0.36, 0.5, K.verm2); for (const sx of [-1.75, 1.75]) g.box(sx, 0.1, 0.95, 0.12, 3.1, 1.7, K.verm);
+        roof(g, 0, 3.66, 0, 6.8, 3.8, 1.3, hex('#B9C1C6'), 4.6);
+        for (const sx of [-1, 1]) { g.box(sx * 9.2, 0, 0, 14, 2.3, 0.45, K.wall); g.box(sx * 9.2, 2.3, 0, 14.2, 0.24, 0.9, hex('#565C66')); }
+      });
+      // 反射爐的石造地基
+      g.at(44, G, 46, 0.3, 1, () => { g.loft([g.rect(0, 0, 0, 12, 12), g.rect(0, 2.2, 0, 10.6, 10.6)], K.rock2, { topCol: K.rock }); g.loft([g.rect(0, 2.2, 0, 6.4, 6.4), g.rect(0, 3.6, 0, 5.6, 5.6)], K.rock, { topCol: K.rockhi }); });
+      // 石燈籠、修剪過的杜鵑、黑松（中間留空給櫻島）
+      lantern(g, 5.6, G, 5.4, 1.1); lantern(g, -6.2, G, -5.6, 1.1); lantern(g, 30, G, -6, 1.3); lantern(g, 9, G, 20, 1.1);
+      for (let i = 0; i < 64; i++) { const a = rnd() * 360, r = 8 + rnd() * 44, [x, z] = polar(a, r); if (S(x, z) > 51 || x < -19 || (Math.abs(z) < 2.6 && x < 50) || (Math.abs(x + 4) < 2.6 && z > 4) || Math.hypot(x - 24, z - 10) < 11 || Math.hypot(x - 12, z + 13) < 5 || (x > 34 && z > 36)) continue; if (H(x, z) > G + 0.5) continue; bush(g, x, G - 0.2, z, 0.8 + rnd() * 1.1, mix3(hex('#4F8A57'), hex('#6E9E55'), rnd())); }
+      for (const [a, r, h] of [[62, 34, 9], [74, 50, 10], [84, 42, 8], [132, 46, 9], [146, 34, 10], [158, 52, 9], [40, 28, 8], [22, 22, 9], [176, 24, 8], [200, 30, 9], [338, 18, 9], [318, 24, 10], [128, 22, 6]]) { const [x, z] = polar(a, r); matsu(g, x, G - 0.2, z, h, 0.18); }
+      for (let i = 0; i < 9; i++) { const z = -34 + i * 9.5, x = 54 + 0.32 * z; g.box(x, G, z, 1.4, 0.55, 9.2, hex('#55804F')); }
+      // 後山的樹林和孟宗竹
+      for (let i = 0; i < 70; i++) { const x = -260 + rnd() * 420, z = -46 - rnd() * 200, y = H(x, z); if (y < G + 2) continue; if (rnd() < 0.3) cedar(g, x, y - 0.5, z, 12 + rnd() * 8, 3 + rnd() * 1.5, K.cedar, K.leaf2); else g.blob(x, y + 4, z, 5 + rnd() * 4, 5 + rnd() * 2, 5 + rnd() * 4, mix3(hex('#3F6A47'), hex('#5E8D4C'), rnd()), { seg: 6, rings: 3, jit: 0.35 }); }
+      for (let i = 0; i < 34; i++) { const x = -70 + rnd() * 40, z = -30 - rnd() * 34, y = H(x, z), h = 9 + rnd() * 5; g.cyl(x, y, z, 0.13, 0.1, h, 4, hex('#8FB573'), { top: false }); g.blob(x, y + h, z, 1.3, 1.9, 1.3, hex('#A3C77B'), { seg: 5, rings: 3, jit: 0.3 }); }
+      for (let i = 0; i < 26; i++) { const x = -90 - rnd() * 160, z = -30 + rnd() * 240; g.blob(x, H(x, z) + 4, z, 6 + rnd() * 4, 6 + rnd() * 2, 6 + rnd() * 4, mix3(hex('#3F6A47'), hex('#5E8D4C'), rnd()), { seg: 6, rings: 3, jit: 0.35 }); }
+      { const P = (x, z, ry, c, s) => person(g, x, G + 0.03, z, ry, c, s); P(4.6, -3.6, 1.9, K.c1); P(5.3, -2.9, 1.9, K.c3, 0.74); P(15, 0.4, 1.5, K.c2); P(-12, 0.6, -1.4, K.c4); P(-4.2, 16, 0.1, K.c5, 0.95); P(10.6, -10.4, 0.6, K.white); }
+      g.part('clouds'); for (const [a, e, s] of [[60, 22, 0.8], [140, 16, 0.9], [196, 26, 0.7], [250, 14, 0.9], [318, 22, 0.8], [20, 30, 0.6]]) cloud(g, a, e, 780, s);
+    },
+    motion: { clouds: slowSpin(0.26) },
+    emitters: [{ o: [polar(107, 770)[0], 196, polar(107, 770)[1] + 104], v: [-2.4, 7.5, 4], sp: [6, 2, 6], a: [0.94, 0.89, 0.86, 0.9], b: [1, 0.94, 0.88, 0], sz: [11, 56], life: 16, turb: 16, n: 46, soft: 0.25 }],
+    hotspots: [
+      { id: 'shakkei', name: '借景・櫻島', jp: '桜島と錦江湾', pos: [polar(107, 770)[0], 226, polar(107, 770)[1] - 109], fov: 40, dolly: 9, text: '這座庭園最有名的設計：把海對面的櫻島當成假山、錦江灣當成池塘，叫做「借景」。', facts: [['1658 年', '島津光久建造'], ['借景', '櫻島＋錦江灣']] },
+      { id: 'goten', name: '御殿', jp: '御殿', pos: [-21, 10.4, -4], fov: 52, dolly: 6, text: '薩摩藩主島津家的別邸，明治以後也當過本邸和迎賓館。坐在緣側看出去，正好是庭園和櫻島。', facts: [['13:30–16:00', '仙巖園組暫排']] },
+      { id: 'lion', name: '獅子乘大石燈籠', jp: '獅子乗大石灯籠', pos: [12, 10.4, -13], fov: 38, dolly: 5, text: '園內最大的石燈籠，頂上趴著一隻獅子，笠石大約有 8 張榻榻米那麼大。', facts: [['約 8 疊', '笠石大小'], ['1884 年', '建造']] },
+      { id: 'suzumon', name: '錫門', jp: '錫門', pos: [-4, 10, 36], fov: 40, dolly: 9, text: '屋頂用薩摩特產的錫鋪成的朱紅色門，江戶時代只有藩主和繼承人可以走。', facts: [['錫瓦屋頂', '日本少見']] },
+      { id: 'hansharo', name: '反射爐遺跡', jp: '反射炉跡', pos: [44, 9.8, 46], fov: 36, dolly: 12, text: '幕末島津齊彬為了鑄造大砲蓋的反射爐，現在只剩石造地基。2015 年和隔壁的尚古集成館一起列入世界遺產。', facts: [['2015 年', '世界遺產'], ['尚古集成館', '就在隔壁']] },
+    ],
+  });
+
+  /* ================= 界 霧島：高千穗峰山腰的芒草原，夕陽下的錦江灣和櫻島（往西南看） ================= */
+  const KAI_Y = 120;
+  const kaiH = (x, z) => {
+    const u = -0.707 * x + 0.707 * z, v = 0.707 * x + 0.707 * z, r = Math.hypot(x, z);
+    let h = u > 0 ? KAI_Y - 0.2 * u : KAI_Y - 0.13 * u - 0.05 * Math.min(0, u + 70);
+    h += ((fbm(x * 0.006, z * 0.006, 3) - 0.5) * 36 + 12 * Math.sin(v * 0.011)) * ss(70, 320, r);
+    h = Math.max(h, 8 + fbm(x * 0.004 + 9, z * 0.004, 3) * 60 * ss(600, 900, r));
+    return lerp(h, -4, ss(540, 640, u) * ss(640, 500, Math.abs(v)));
+  };
+  const KAI_A = [-6, -7], KAI_B = [86, -98];
+  const kaiCar = (t) => { const k = clamp(0.5 - 0.62 * Math.cos(t * TAU / 70), 0, 1), x = lerp(KAI_A[0], KAI_B[0], k), z = lerp(KAI_A[1], KAI_B[1], k); return [x, kaiH(x, z) + 1.05, z]; };
+  SCENES.push({
+    id: 'kai', name: '界 霧島', short: '界霧島', jp: '界 霧島', when: 'D4・12/29 傍晚', place: '霧島市',
+    eye: [0, KAI_Y + 2, 0], start: { yaw: 222, pitch: -3, fov: 66 }, pitch: [-36, 46], sky: ['#55729F', '#F4B98C'], seed: 61,
+    env: {
+      zen: hex('#4A6CAE'), hor: hex('#F7BC8C'), low: hex('#E0B7A6'), fog: hex('#E4BCA6'), glow: hex('#FFC27A'), fogD: 0.00046,
+      sun: dirOf(241, 4.5), sunC: [1, 0.56, 0.3], sunDisc: [1, 0.78, 0.5], amb: [0.56, 0.56, 0.74], gnd: [0.44, 0.35, 0.34],
+      water: { near: hex('#C88E7C'), far: hex('#E9B796'), glint: [1, 0.72, 0.45], rip: 0.4 },
+    },
+    build(g) {
+      const rnd = g.rnd, D = KAI_Y + 0.38, gold = hex('#E6CF94'), gold2 = hex('#D2B77C'), tip = hex('#FBF0D2');
+      const col = (x, y, z) => {
+        const r = Math.hypot(x, z);
+        if (y < 0.5) return hex('#8A7468');
+        if (r < 85) return mix3(gold, gold2, vnoise(x * 0.3, z * 0.3));
+        return mix3(mix3(hex('#4E6248'), hex('#6B7450'), vnoise(x * 0.02, z * 0.02)), hex('#8C8A62'), ss(90, 10, y) * 0.5);
+      };
+      g.disc(0, 0, { R: 900, rings: 46, sectors: 80, pow: 2.3, h: kaiH, col });
+      g.disc(0, 0, { r0: 880, R: 1460, rings: 6, sectors: 72, h: kaiH, col: (x, y, z) => (y < 0.5 ? hex('#8A7468') : mix3(hex('#566650'), hex('#6F7458'), vnoise(x * 0.01, z * 0.01))) });
+      { const [x, z] = polar(214, 1260); sakura(g, x, z, 1, 0, { rings: 16, sectors: 44, tint: hex('#7C5E6C'), tintK: 0.6, foot: hex('#6E5864') }); }
+      // 高千穗峰（在背後的東北方）
+      { const [cx, cz] = polar(10, 1180); g.disc(cx, cz, { R: 560, rings: 16, sectors: 44, pow: 1.1, h: (x, z) => { const d = Math.hypot(x - cx, z - cz), d2 = Math.hypot(x - cx + 150, z - cz - 120); return 150 + 370 * Math.pow(Math.max(0, 1 - d / 540), 1.45) + 120 * Math.exp(-Math.pow(d2 / 110, 2)) - 40 * Math.exp(-Math.pow(d2 / 42, 2)) + (vnoise(x * 0.02, z * 0.02) - 0.5) * 22; },
+        col: (x, y) => mix3(mix3(hex('#56684C'), hex('#6C7452'), vnoise(x * 0.01, y * 0.02)), hex('#B48A72'), ss(340, 480, y)) }); }
+      // 觀景木平台
+      g.box(0, D - 1.6, 0, 7.4, 1.6, 6.4, hex('#5A4636'));
+      for (let i = 0; i < 12; i++) flatQ(g, -3.7 + i * 0.617, -3.2, -3.7 + i * 0.617 + 0.59, 3.2, D + 0.02, i & 1 ? hex('#A98562') : hex('#9A7756'));
+      fence(g, [[-3.6, D, -3.1], [-3.6, D, 3.1], [3.6, D, 3.1]], 1.0, hex('#4A3A2E'), { rails: [0.5, 1], post: 0.06, thick: 0.07 });
+      // 溫泉小屋和露天湯
+      g.at(13.5, kaiH(13.5, 9) - 0.3, 9, faceTo(13.5, 9, 0, 22), 1, () => {
+        g.box(0, 0, 0, 12, 3.2, 6, hex('#3B2F2A')); g.box(0, 3.2, 0.4, 13.4, 0.3, 7.6, hex('#2A2220'));
+        g.box(-2.6, 0.5, 3.03, 5.4, 1.9, 0.08, hex('#FFD9A0'), { em: 0.9 }); g.box(3.6, 0, 3.05, 1.5, 2.3, 0.08, hex('#2A2220'));
+        for (const sx of [3.25, 3.95]) g.leaf([sx - 0.32, 2.3, 3.14], [sx + 0.32, 2.3, 3.14], [sx + 0.32, 1.5, 3.14], [sx - 0.32, 1.5, 3.14], hex('#2F4C7A'));
+      });
+      { const px = 5.2, pz = 12.6, py = kaiH(px, pz) - 0.25; g.cyl(px, py, pz, 3.5, 3.7, 0.55, 10, K.rock2); g.cyl(px, py + 0.45, pz, 3.0, 3.0, 0.12, 10, hex('#CFE9EC'), { em: 0.65 });
+        for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; rock(g, px + Math.cos(a) * 3.8, py, pz + Math.sin(a) * 3.8, 0.6 + rnd() * 0.5, i & 1 ? K.rock : K.rock2, 0.8); } }
+      for (const [x, z] of [[3.4, 5.4], [6.2, 7.4], [9.2, 6.4], [-4.6, -4.4], [8.6, 14.8]]) g.box(x, kaiH(x, z), z, 0.3, 0.5, 0.3, K.lit, { em: 1 });
+      // 斜坡車的軌道和上下兩個小站
+      { const pts = []; for (let i = 0; i <= 16; i++) { const x = lerp(KAI_A[0], KAI_B[0], i / 16), z = lerp(KAI_A[1], KAI_B[1], i / 16); pts.push([x, kaiH(x, z), z]); } fence(g, pts, 0.85, hex('#4B4F57'), { rails: [1], post: 0.1, thick: 0.16 }); }
+      g.at(KAI_A[0] - 1.2, kaiH(KAI_A[0], KAI_A[1]) - 0.2, KAI_A[1] + 1.4, faceTo(0, 0, 92, -91), 1, () => { for (const sx of [-1.5, 1.5]) for (const sz of [-1.3, 1.3]) g.box(sx, 0, sz, 0.16, 2.6, 0.16, hex('#3B2F2A')); g.box(0, 2.6, 0, 3.8, 0.2, 3.4, hex('#2A2220')); g.box(0, 0, 0, 3.4, 0.22, 3, hex('#8A6A4E')); });
+      // 本館：山坡上的深色建築，窗戶亮著燈
+      { const [hx, hz] = polar(42, 150), hy = kaiH(hx, hz) - 3;
+        g.at(hx, hy, hz, faceTo(hx, hz, hx - 100, hz + 100), 1, () => {
+          g.box(0, 0, 0, 62, 18, 15, hex('#4A3D36'), { topCol: hex('#3A302B') }); g.box(-38, 0, 2, 16, 9, 12, hex('#54463D')); g.box(18, 18, 0, 20, 2.4, 10, hex('#3A302B'));
+          for (let f = 0; f < 5; f++) for (let i = 0; i < 12; i++) { const lit = rnd() < 0.62; g.box(-27.5 + i * 5, 2.4 + f * 3.1, 7.5, 3.6, 1.7, 0.12, lit ? hex('#FFD9A0') : hex('#2B2F3A'), { em: lit ? 0.9 : 0 }); }
+          for (let i = 0; i < 3; i++) g.box(-42 + i * 4.4, 3, 8, 3, 2.2, 0.12, hex('#FFD9A0'), { em: 0.9 });
+        }); }
+      // 一整片芒草，留出平台、小屋、軌道的位置
+      { const ax = KAI_B[0] - KAI_A[0], az = KAI_B[1] - KAI_A[1], al = Math.hypot(ax, az); let n = 0, guard = 0;
+        while (n < 340 && guard++ < 2400) {
+          const a = rnd() * 360, r = 4.5 + Math.pow(rnd(), 1.5) * 74, [x, z] = polar(a, r);
+          if (Math.abs(x) < 4.3 && Math.abs(z) < 3.8) continue; if (Math.hypot(x - 13.5, z - 9) < 8.5 || Math.hypot(x - 5.2, z - 12.6) < 4.8) continue;
+          const t = clamp(((x - KAI_A[0]) * ax + (z - KAI_A[1]) * az) / (al * al), 0, 1); if (Math.hypot(x - KAI_A[0] - ax * t, z - KAI_A[1] - az * t) < 2.4) continue;
+          if (x > 2 && x < 10 && z > 3.6 && z < 9) continue;
+          susuki(g, x, kaiH(x, z) - 0.1, z, 1.5 + rnd() * 1.1, mix3(hex('#C9AE74'), hex('#E2CC92'), rnd()), tip, r < 28 ? 5 : 3); n++;
+        } }
+      // 周圍的樹林（西南方留空）
+      for (let i = 0; i < 90; i++) { const a = rnd() * 360, r = 78 + rnd() * 240, [x, z] = polar(a, r), u = -0.707 * x + 0.707 * z, v = 0.707 * x + 0.707 * z; if (u > 0 && Math.abs(v) < 60 + u * 0.5) continue; const y = kaiH(x, z); if (rnd() < 0.45) cedar(g, x, y - 0.5, z, 13 + rnd() * 9, 3.4 + rnd() * 1.6, hex('#2F4A36'), hex('#48603F')); else g.blob(x, y + 4, z, 5 + rnd() * 4, 5 + rnd() * 2, 5 + rnd() * 4, mix3(hex('#4A5C40'), hex('#7A6E48'), rnd()), { seg: 6, rings: 3, jit: 0.35 }); }
+      person(g, -3.0, D + 0.02, -2.5, faceTo(-3, -2.5, -40, 10), K.c2); person(g, -3.0, D + 0.02, -1.6, faceTo(-3, -1.6, -40, 20), K.c1, 0.72); person(g, 2.7, D + 0.02, 2.5, faceTo(2.7, 2.5, -10, 40), K.white);
+      g.part('clouds'); for (const [a, e, s] of [[200, 12, 1], [236, 20, 0.8], [262, 9, 1.1], [296, 18, 0.8], [150, 22, 0.7], [20, 30, 0.7], [96, 16, 0.8]]) cloud(g, a, e, 820, s, hex('#FFD3B4'));
+      g.part('car');
+      g.box(0, 0, 0, 1.9, 1.9, 3.0, hex('#39463E')); g.box(0, 1.9, 0, 2.1, 0.16, 3.3, hex('#2A2220'));
+      for (const sx of [-0.97, 0.97]) g.box(sx, 0.8, 0, 0.06, 0.8, 2.4, hex('#FFE2B0'), { em: 0.9 }); for (const sz of [-1.52, 1.52]) g.box(0, 0.8, sz, 1.4, 0.8, 0.06, hex('#FFE2B0'), { em: 0.9 });
+    },
+    motion: {
+      clouds: slowSpin(0.22),
+      car(m, t) { const p = kaiCar(t); return M4.pose(m, p[0], p[1], p[2], Math.atan2(KAI_B[0] - KAI_A[0], KAI_B[1] - KAI_A[1])); },
+    },
+    emitters: [
+      { o: [polar(214, 1260)[0], 150, polar(214, 1260)[1] + 80], v: [3, 5, -2], sp: [5, 2, 5], a: [0.98, 0.8, 0.72, 0.85], b: [1, 0.86, 0.76, 0], sz: [9, 44], life: 16, turb: 12, n: 30, soft: 0.25 },
+      { o: [5.2, KAI_Y + 0.2, 12.6], v: [0.2, 0.6, -0.1], sp: [2.4, 0.2, 2.4], a: [1, 0.95, 0.9, 0.32], b: [1, 0.9, 0.82, 0], sz: [0.8, 2.6], life: 6, turb: 0.5, n: 40, soft: 0 },
+      { o: [0, KAI_Y + 1.5, 0], v: [0.5, 0.05, -0.3], sp: [40, 2.5, 40], a: [1, 0.9, 0.7, 0.8], b: [1, 0.85, 0.6, 0], sz: [0.06, 0.05], life: 8, turb: 0.9, n: 60, soft: 0.2, add: true },
+    ],
+    hotspots: [
+      { id: 'view', name: '櫻島與錦江灣', jp: '桜島・錦江湾', pos: [polar(214, 1260)[0], 190, polar(214, 1260)[1] - 40], fov: 34, dolly: 8, text: '旅館蓋在高千穗峰的山腰，客房都朝著這一面：錦江灣、櫻島，還有夕陽。12/29 中午就到，整個下午就是放空看它。', facts: [['14:30', '最早入住'], ['12/29', '住一晚']] },
+      { id: 'yu', name: '芒草原的溫泉小屋', jp: '湯浴み小屋', pos: [8.4, KAI_Y + 2, 11.4], fov: 46, dolly: 1.5, text: '蓋在芒草原中間的溫泉小屋，有室內湯也有露天湯，泡的是霧島的硫磺泉。', facts: [['硫磺泉', '霧島溫泉'], ['露天＋室內', '兩種浴池']] },
+      { id: 'car', name: '斜坡車', jp: 'スロープカー', pos: (t) => { const p = kaiCar(t); return [p[0], p[1] + 1.2, p[2]]; }, fov: 40, dolly: 3, text: '從本館到溫泉小屋要搭這台小小的斜坡車，慢慢滑過整片芒草原。小孩應該會想多坐幾趟。', facts: [['本館 ↔ 溫泉小屋', '接駁']] },
+      { id: 'honkan', name: '界 霧島 本館', jp: '界 霧島', pos: [polar(42, 150)[0], KAI_Y + 34, polar(42, 150)[1]], fov: 40, dolly: 12, text: '星野集團 2021 年開幕的溫泉旅館。兩間房想七人同桌吃飯（晚餐 17:30、早餐 7:45），已經寄信給旅館，入住時再跟櫃檯確認。', facts: [['17:30', '晚餐'], ['7:45', '隔天早餐']] },
+      { id: 'takachiho', name: '高千穗峰', jp: '高千穂峰', pos: [polar(10, 1180)[0], 528, polar(10, 1180)[1]], fov: 44, dolly: 10, text: '回頭往上看，旅館背後就是神話裡天孫降臨的高千穗峰。', facts: [['1,574 m', '海拔']] },
+    ],
+  });
+
+  /* ================= 高千穗牧場：高千穗峰腳下的牧場（山在西北，都城盆地在東南） ================= */
+  SCENES.push({
+    id: 'bokujo', name: '高千穗牧場', short: '牧場', jp: '高千穂牧場', when: 'D5・12/30 上午', place: '都城市',
+    eye: [0, 1.82, 0], start: { yaw: 322, pitch: 8, fov: 66 }, pitch: [-30, 50], sky: ['#3A86D8', '#D9E8D8'], seed: 37,
+    env: {
+      zen: hex('#3783D6'), hor: hex('#D5E7DE'), low: hex('#B5CDB6'), fog: hex('#CADDD2'), glow: hex('#FFF3D0'), fogD: 0.0006,
+      sun: dirOf(146, 25), sunC: [0.86, 0.78, 0.6], sunDisc: [1, 0.97, 0.86], amb: [0.56, 0.68, 0.82], gnd: [0.42, 0.46, 0.36],
+    },
+    build(g) {
+      const rnd = g.rnd;
+      const H = (x, z) => { const u = 0.707 * x + 0.707 * z, r = Math.hypot(x, z); return Math.max(u > 0 ? -0.16 * u * ss(6, 40, r) : -0.055 * u * ss(20, 120, r), -90) + (fbm(x * 0.009 + 4, z * 0.009, 3) - 0.5) * 22 * ss(18, 110, r) * lerp(0.2, 1, ss(40, -40, u)); };
+      const g1 = hex('#B7CB82'), g2 = hex('#9FBD6E'), g3 = hex('#C9CF8E');
+      g.disc(0, 0, { R: 900, rings: 46, sectors: 80, pow: 2.3, h: H, col: (x, y, z) => {
+        const r = Math.hypot(x, z), u = 0.707 * x + 0.707 * z;
+        if (r < 170) return mix3(mix3(g1, g2, vnoise(x * 0.2, z * 0.2)), g3, vnoise(x * 0.03, z * 0.03) * 0.5);
+        if (u > 540) { const k = vnoise(Math.floor(x / 60) * 1.7, Math.floor(z / 60) * 1.3); return k < 0.3 ? hex('#6E9460') : k < 0.6 ? hex('#B9C48A') : k < 0.8 ? hex('#CDBE8E') : hex('#9BB878'); }
+        return mix3(hex('#4F7B50'), hex('#7FA36A'), vnoise(x * 0.012, z * 0.012));
+      } });
+      g.disc(0, 0, { r0: 880, R: 1420, rings: 5, sectors: 64, h: (x, z) => H(x, z) + ss(1040, 1400, Math.hypot(x, z)) * fbm(x * 0.003, z * 0.003, 4) * 210, col: () => hex('#7E9C94') });
+      // 高千穗峰：主峰尖尖的，左肩是御鉢火口
+      { const [cx, cz] = polar(318, 1040), [bx, bz] = polar(228, 230), [tx, tz] = polar(48, 190);
+        g.disc(cx, cz, { R: 600, rings: 18, sectors: 48, pow: 1.1, h: (x, z) => { const d = Math.hypot(x - cx, z - cz), d2 = Math.hypot(x - cx - bx, z - cz - bz), d3 = Math.hypot(x - cx - tx, z - cz - tz), a = Math.atan2(z - cz, x - cx);
+          let h = 380 * Math.pow(Math.max(0, 1 - d / 560), 1.4) + 150 * Math.exp(-Math.pow(d2 / 120, 2)) - 60 * Math.exp(-Math.pow(d2 / 48, 2)) + 70 * Math.exp(-Math.pow(d3 / 80, 2));
+          h *= 1 - 0.1 * Math.abs(Math.sin(a * 11)) * ss(60, 200, h); return h + (vnoise(x * 0.02, z * 0.02) - 0.5) * 16 - 4; },
+        col: (x, y, z) => mix3(mix3(hex('#4C7650'), hex('#668A56'), vnoise(x * 0.012, z * 0.012)), mix3(hex('#9B7462'), hex('#B58E78'), vnoise(x * 0.02, z * 0.02)), ss(190, 290, y + (vnoise(x * 0.015, z * 0.015) - 0.5) * 60)) }); }
+      // 腳下的碎石圓環和小路
+      g.cyl(0, -0.2, 0, 5, 5, 0.4, 18, hex('#DDD2B8'));
+      { const p1 = [], p2 = []; for (let i = 0; i <= 18; i++) { p1.push([Math.sin(i * 0.35) * 2.2, 4.6 + i * 3]); p2.push([2 + Math.sin(i * 0.3) * 3, -4.6 - i * 3]); } pathStrip(g, p1, 2.6, H, hex('#D5C9AE')); pathStrip(g, p2, 2.6, H, hex('#D5C9AE')); }
+      // 綿羊的圍欄（東北邊）
+      { const CX = 17, CZ = -15, pts = []; for (let i = 0; i <= 16; i++) { const a = i / 16 * TAU, x = CX + Math.cos(a) * 14, z = CZ + Math.sin(a) * 11; pts.push([x, H(x, z), z]); } fence(g, pts, 1.05, K.white, { rails: [0.45, 0.78, 1], post: 0.07, thick: 0.07 });
+        for (let i = 0; i < 15; i++) { const a = rnd() * TAU, r = Math.sqrt(rnd()) * 0.86, x = CX + Math.cos(a) * 14 * r, z = CZ + Math.sin(a) * 11 * r; sheep(g, x, H(x, z), z, rnd() * TAU, 0.9 + rnd() * 0.25); }
+        g.at(CX + 9, H(CX + 9, CZ - 4), CZ - 4, -1.2, 1, () => { g.box(0, 0, 0, 5, 2.2, 3.4, hex('#8A6A4E')); roof(g, 0, 2.2, 0, 6.2, 4.6, 1.3, hex('#B5402F'), 4.4); });
+        person(g, CX - 14.8, H(CX - 14.8, CZ + 2), CZ + 2, Math.PI / 2, K.c1, 0.72); person(g, CX - 15, H(CX - 15, CZ + 3.2), CZ + 3.2, Math.PI / 2, K.c3, 0.68); person(g, CX - 15.4, H(CX - 15.4, CZ + 4.6), CZ + 4.6, 1.2, K.c2); }
+      // 西邊山坡上的乳牛
+      for (const [x, z, ry] of [[-26, -12, 0.6], [-32, -22, 2.2], [-40, -8, -1], [-22, -30, 3.6], [-46, -28, 1.4], [-36, -40, 0.2]]) cow(g, x, H(x, z), z, ry);
+      { const pts = []; for (let i = 0; i <= 12; i++) { const x = -14 - i * 1.2, z = -50 + i * 6; pts.push([x, H(x, z), z]); } fence(g, pts, 1.05, K.white, { rails: [0.5, 1], post: 0.07, thick: 0.07 }); }
+      // 紅屋頂牛舍和白色筒倉
+      g.at(-38, H(-38, 26) - 0.3, 26, 0.5, 1, () => { g.box(0, 0, 0, 22, 5, 11, K.wall); g.box(0, 0, 5.55, 4, 3.6, 0.1, hex('#6B442E')); for (const sx of [-7.5, 7.5]) g.box(sx, 1.8, 5.55, 2.4, 1.6, 0.1, hex('#5F7FA6')); roof(g, 0, 5, 0, 24.5, 13.5, 4.4, hex('#B5402F'), 19); g.cyl(15, 0, -1, 2.6, 2.6, 11, 12, K.white); g.cyl(15, 11, -1, 2.7, 0.4, 1.8, 12, hex('#9AA3AC')); });
+      // 賣店和大大的霜淇淋招牌
+      g.at(36, H(36, 9) - 0.3, 9, faceTo(36, 9), 1, () => { g.box(0, 0, 0, 13, 3.5, 8, hex('#F2E7CF')); g.box(0, 1, 4.05, 9, 1.6, 0.1, hex('#5F7FA6')); g.box(0, 2.9, 5.2, 13.4, 0.14, 2.4, hex('#C9774A')); roof(g, 0, 3.5, 0, 15, 10, 2.6, hex('#8A5A40'), 10); });
+      g.at(24.5, H(24.5, 6.5), 6.5, faceTo(24.5, 6.5), 1, () => { g.cyl(0, 0, 0, 0.14, 0.14, 2.2, 6, K.white); g.cyl(0, 2.2, 0, 0.1, 0.62, 1.5, 8, hex('#D9A860'), { top: false, bot: true }); g.blob(0, 3.95, 0, 0.72, 0.42, 0.72, K.white, { seg: 8, rings: 3, jit: 0.1, em: 0.3 }); g.blob(0, 4.5, 0, 0.52, 0.36, 0.52, K.white, { seg: 8, rings: 3, jit: 0.1, em: 0.3 }); g.cyl(0, 4.75, 0, 0.3, 0, 0.6, 7, K.white, { top: false, em: 0.3 }); });
+      person(g, 26, H(26, 8), 8, -1.9, K.c5); person(g, 26.3, H(26.3, 9), 9, -1.7, K.c4, 0.74);
+      // 盆地裡的都城市區
+      { const tones = [hex('#F2EEE6'), hex('#E4DFD6'), hex('#D6D8DA'), hex('#C9CED4')]; for (let i = 0; i < 44; i++) { const [x, z] = polar(118 + rnd() * 84, 640 + rnd() * 230); g.box(x, H(x, z) - 0.5, z, 9 + rnd() * 12, 4 + rnd() * 7, 9 + rnd() * 12, tones[(rnd() * 4) | 0]); } }
+      // 牧草捲、防風林
+      for (const [x, z] of [[-10, 20], [-13, 23], [-8, 25], [8, -34], [11, -37], [42, -12], [-52, 4]]) g.cyl(x, H(x, z), z, 0.85, 0.85, 1.3, 10, hex('#F1EEE4'));
+      for (let i = 0; i < 46; i++) { const t = i / 45, x = -130 + t * 260 + rnd() * 6, z = -96 - Math.sin(t * 3) * 26 + rnd() * 8; cedar(g, x, H(x, z) - 0.5, z, 13 + rnd() * 6, 3.2 + rnd(), K.cedar, hex('#3F6B3F')); }
+      for (let i = 0; i < 50; i++) { const a = rnd() * 360, r = 70 + rnd() * 260, [x, z] = polar(a, r); if (a > 280 && a < 350 && r < 200) continue; g.blob(x, H(x, z) + 3.5, z, 4.5 + rnd() * 4, 4.5 + rnd() * 2, 4.5 + rnd() * 4, mix3(hex('#4F7B50'), hex('#6E9458'), rnd()), { seg: 6, rings: 3, jit: 0.35 }); }
+      for (const [x, z, h] of [[-7, 11, 8], [-14, 3, 9]]) broad(g, x, H(x, z) - 0.2, z, h, 3.2, hex('#5E8D4C'), hex('#7FA65A'));
+      g.part('clouds'); for (const [a, e, s] of [[30, 26, 0.8], [96, 14, 1], [150, 22, 0.8], [214, 16, 0.9], [262, 30, 0.7], [352, 36, 0.6]]) cloud(g, a, e, 800, s);
+    },
+    motion: { clouds: slowSpin(0.3) },
+    hotspots: [
+      { id: 'peak', name: '高千穗峰', jp: '高千穂峰', pos: [polar(318, 1040)[0], 372, polar(318, 1040)[1]], fov: 42, dolly: 10, text: '牧場就在高千穗峰的山腳，抬頭就是這座神話裡天孫降臨的山，山頂插著一把「天之逆鉾」。', facts: [['1,574 m', '海拔']] },
+      { id: 'sheep', name: '綿羊', jp: 'ひつじ', pos: [17, 1.6, -15], fov: 40, dolly: 6, text: '小孩最喜歡的一區，可以隔著圍欄近看綿羊。當天能不能餵、有哪些互動，到現場再確認。', facts: [['免費', '入場'], ['現場確認', '動物互動']] },
+      { id: 'soft', name: '霜淇淋', jp: 'ソフトクリーム', pos: [24.5, 4.2, 6.5], fov: 36, dolly: 3, text: '用牧場自己的牛奶做的霜淇淋和優格是招牌，冬天也照吃。', facts: [['霜淇淋', '牧場招牌']] },
+      { id: 'basin', name: '都城盆地', jp: '都城盆地', pos: [230, -84, 640], fov: 44, dolly: 4, text: '往東南看下去是都城盆地。下一站蝦野高原之後要去宮崎：12/30 是週三，縣道 1 號往小林方向平日不通，要改走縣道 30 號到蝦野交流道。', facts: [['縣道 30 號', '往蝦野交流道'], ['出發前', '再查一次公告']] },
+    ],
+  });
+
+  /* ================= 鵜戶神宮：太平洋邊懸崖洞窟裡的朱紅社殿（洞窟在西邊，海在東邊） ================= */
+  SCENES.push({
+    id: 'udo', name: '鵜戶神宮', short: '鵜戶', jp: '鵜戸神宮', when: 'D6・12/31 上午', place: '日南市',
+    eye: [5.3, 12.06, 1.5], start: { yaw: 268, pitch: 5, fov: 68 }, pitch: [-42, 58], sky: ['#2D7BD2', '#CFE4EE'], seed: 97,
+    env: {
+      zen: hex('#2B77CF'), hor: hex('#CDE3EE'), low: hex('#8DBBD8'), fog: hex('#BFD9E8'), glow: hex('#FFF0CC'), fogD: 0.001,
+      sun: dirOf(124, 25), sunC: [0.88, 0.78, 0.6], sunDisc: [1, 0.97, 0.85], amb: [0.58, 0.68, 0.86], gnd: [0.46, 0.44, 0.4],
+      water: { near: hex('#1C82BE'), far: hex('#1A57A6'), glint: [1, 0.96, 0.82] },
+    },
+    build(g) {
+      const TY = 10.4, rnd = g.rnd, rk1 = hex('#B5A288'), rk2 = hex('#8E7D69'), rk3 = hex('#C9B89C'), dark = hex('#5A4E44');
+      const cx = (z) => -6.5 + 1.6 * Math.sin(z * 0.09) + (vnoise(z * 0.1, 2) - 0.5) * 3;
+      const L = (z) => TY + clamp(-13 - z, 0, 45) * 0.31;
+      const H = (x, z) => {
+        const c = cx(z), top = 46 + 30 * ss(-10, -140, x) + (fbm(x * 0.03, z * 0.03, 3) - 0.5) * 16;
+        const ex = z > 14.5 ? c - 1 : z > -13 ? 7.6 : 4.2;
+        const shelf = Math.max(-4, 2.4 - 0.06 * (x - 8) + (fbm(x * 0.06, z * 0.06, 3) - 0.5) * 5 * ss(8, 16, x));
+        const h = lerp(shelf, L(z), ss(ex + 1.2, ex - 0.2, x));
+        if (Math.abs(z) < 10.6 && x > -27.6) return x < c ? TY : h;
+        return lerp(h, top, ss(c, c - 3.2, x));
+      };
+      const col = (x, y, z, ny) => {
+        if (y < 0.5) return hex('#6B6257');
+        if (ny < 0.74) return mix3(mix3(rk1, rk3, vnoise(x * 0.2, y * 0.25)), rk2, ss(0.3, 0.7, vnoise(z * 0.15, y * 0.5)));
+        if (y > 30) return mix3(hex('#3F7048'), hex('#5E8D4C'), vnoise(x * 0.08, z * 0.08));
+        if (x > 6) return mix3(rk1, rk2, ss(-0.25, 0.25, Math.sin((x * 0.5 + z * 0.87) * 1.25)));
+        return hex('#CFC6B4');
+      };
+      g.disc(0, 0, { R: 80, rings: 32, sectors: 84, pow: 1.25, h: H, col });
+      g.disc(0, 0, { r0: 80, R: 900, rings: 24, sectors: 72, pow: 1.7, h: H, col });
+      // 洞窟前的石板平台
+      g.box(0.6, TY - 0.6, 0, 14, 0.64, 26.4, hex('#B8AE9B'), { topCol: hex('#D5CCBA') });
+      flatQ(g, -27.3, -9.7, -6.3, 9.7, TY + 0.05, hex('#A89E8E'));
+      // 洞窟內壁（朝內的面）和洞頂的大岩塊
+      for (let i = 0; i < 4; i++) { const z0 = 9.6 - i * 4.8, x0 = -27 + i * 5.35; wallQ(g, [-27, z0], [-27, z0 - 4.8], TY, TY + 9.3, mul3(dark, 0.7 + 0.08 * i));
+        wallQ(g, [x0, -9.6], [x0 + 5.35, -9.6], TY, TY + 9.3, mul3(dark, 0.75 + 0.12 * i)); wallQ(g, [x0 + 5.35, 9.6], [x0, 9.6], TY, TY + 9.3, mul3(dark, 0.8 + 0.12 * i)); }
+      g.box(-16.4, TY + 9.3, 0, 22, 34.5, 21.4, rk2, { bot: true });
+      for (const sz of [-1, 1]) for (let i = 0; i < 4; i++) g.blob(-6.2 + rnd(), TY + 1.6 + i * 3, sz * (11.2 + rnd()), 2.4, 2.6, 2.6, i & 1 ? rk1 : rk3, { seg: 7, rings: 3, jit: 0.4 });
+      for (let i = 0; i < 9; i++) g.blob(-6 + rnd(), TY + 11 + rnd() * 26, -9 + rnd() * 18, 2.4, 3 + rnd() * 3, 4 + rnd() * 2.5, i % 3 ? rk1 : rk3, { seg: 7, rings: 3, jit: 0.45 });
+      for (let i = 0; i < 6; i++) g.blob(-6.4, TY + 9.2, -8 + i * 3.2 + rnd(), 1.1, 0.9 + rnd() * 0.9, 1.5, rk2, { seg: 6, rings: 3, jit: 0.4 });
+      for (let i = 0; i < 7; i++) { const z = -12 + i * 4; g.blob(-12 - rnd() * 6, TY + 46 + rnd() * 4, z, 4.5, 4, 4.5, i & 1 ? hex('#3F7048') : hex('#5E8D4C'), { seg: 6, rings: 3, jit: 0.35 }); }
+      // 洞裡的本殿（面向大海）、賽錢箱、提燈
+      g.at(-17.5, TY + 0.05, 0, Math.PI / 2, 1, () => hall(g, 0, 0, 0, 10, 6, 3.2, { open: true, rw: 12.8, rd: 8.8, rh: 2.5, ridge: 6, roof: hex('#5E4C42') }));
+      g.box(-12.4, TY + 0.05, 0, 0.8, 0.75, 2, K.wood2); for (const z of [-3.2, 3.2]) g.box(-12.2, TY + 3.2, z, 0.5, 0.75, 0.5, K.lit, { em: 1 });
+      for (const sz of [-1, 1]) fence(g, [[-11.6, TY + 0.05, sz * 8.6], [-11.6, TY + 0.05, sz * 4.4]], 1, K.verm, { rails: [0.4, 0.72, 1], post: 0.08 });
+      // 朱紅欄杆：平台臨海的一側，和往上的石階
+      { const pts = []; for (let i = 0; i <= 12; i++) pts.push([7.2, TY + 0.04, -12.8 + i * 2.133]); fence(g, pts, 1.1, K.verm, { rails: [0.4, 0.72, 1], post: 0.09 });
+        fence(g, [[7.2, TY + 0.04, 12.8], [1.4, TY + 0.04, 12.8], [-4.6, TY + 0.04, 12.8]], 1.1, K.verm, { rails: [0.4, 0.72, 1], post: 0.09 });
+        const up = [[7.2, TY + 0.04, -12.8], [4, TY + 0.04, -13.2]]; for (let z = -16; z >= -61; z -= 3) up.push([4, L(z) + 0.1, z]); fence(g, up, 1.1, K.verm, { rails: [0.4, 0.72, 1], post: 0.09 }); }
+      for (let i = 0; i < 50; i++) g.box(-0.2, TY + i * 0.279 - 0.4, -13.45 - i * 0.9, 8.4, 0.68, 0.9, i & 1 ? hex('#CFC6B4') : hex('#BEB4A0'));
+      g.box(-0.2, 23.6, -66, 8.4, 0.75, 16, hex('#CFC6B4')); torii(g, -0.2, 24.35, -61.5, 0, 0.92);
+      // 龜石：背上有注連繩圍起來的凹洞
+      { const KX = 18.5, KZ = 4, ky = 4.16;
+        g.blob(KX, 1.6, KZ, 4.6, 2.8, 3.5, rk1, { seg: 9, rings: 4, jit: 0.14 }); g.blob(KX + 4.6, 1.5, KZ + 0.7, 1.7, 1.5, 1.5, rk3, { seg: 7, rings: 3, jit: 0.2 });
+        g.cyl(KX, ky - 0.08, KZ, 0.62, 0.62, 0.16, 10, hex('#3E3A36'));
+        for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; g.box(KX + Math.cos(a) * 0.98, ky - 0.1, KZ + Math.sin(a) * 0.98, 0.32, 0.2, 0.32, hex('#EFE4C8'), { em: 0.35 }); } }
+      // 其他奇岩
+      for (const [x, z, r, h] of [[30, -18, 3.4, 1.5], [44, 12, 4.2, 1.2], [27, 24, 2.6, 2.2], [58, -34, 5, 1.4], [13, -15, 1.8, 1.2], [36, 34, 3, 1.1], [70, 6, 3.6, 1.6], [22, -34, 2.8, 1.8], [50, -8, 2.2, 2.4], [16, 24, 2, 1]]) g.blob(x, 0.6, z, r, r * h, r * 0.8, rnd() < 0.5 ? rk1 : rk2, { seg: 8, rings: 4, jit: 0.3 });
+      // 崖頂的樹林
+      for (let i = 0; i < 60; i++) { const x = -10 - rnd() * 120, z = -150 + rnd() * 300; if (Math.abs(z) < 11 && x > -28) continue; const y = H(x, z); if (y < 30) continue; g.blob(x, y + 3, z, 4.5 + rnd() * 3, 4 + rnd() * 2, 4.5 + rnd() * 3, mix3(hex('#3F7048'), hex('#5E8D4C'), rnd()), { seg: 6, rings: 3, jit: 0.35 }); }
+      // 丟運玉的人、參拜的人
+      { const P = (x, z, ry, c, s) => person(g, x, TY + 0.04, z, ry, c, s); P(6.5, 6.2, Math.PI / 2, K.c1); P(6.5, 7.2, Math.PI / 2, K.c3, 0.72); P(6.5, 10, Math.PI / 2, K.c2); P(6.4, -5, Math.PI / 2, K.c4, 0.95); P(-8.6, -1, -Math.PI / 2, K.c5); P(-9, 0.4, -Math.PI / 2, K.white, 0.75); P(1, -9, 0.2, K.c2); }
+      g.part('clouds'); for (const [a, e, s] of [[40, 14, 0.9], [78, 22, 0.8], [112, 10, 1], [150, 18, 0.9], [18, 30, 0.6], [176, 30, 0.7]]) cloud(g, a, e, 800, s);
+    },
+    motion: { clouds: slowSpin(0.3) },
+    emitters: [
+      { o: [24, 0.5, 2], v: [-0.5, 0.5, 0], sp: [13, 0.3, 30], a: [1, 1, 1, 0.75], b: [1, 1, 1, 0], sz: [0.5, 1.7], life: 3.4, turb: 0.6, n: 64, soft: 0.1 },
+      { o: [-12.4, 12.4, 0], v: [0.1, 0.5, 0], sp: [0.4, 0.2, 0.8], a: [1, 1, 1, 0.3], b: [1, 1, 1, 0], sz: [0.3, 1.1], life: 5, turb: 0.3, n: 14, soft: 0 },
+    ],
+    hotspots: [
+      { id: 'honden', name: '洞窟裡的本殿', jp: '本殿', pos: [-13.5, 15.2, 0], fov: 48, dolly: 5, text: '本殿蓋在面向太平洋的天然洞窟裡，朱紅色的社殿整個藏在岩洞中。祭祀的是神武天皇的父親，以祈求安產、育兒出名。', facts: [['洞窟內', '本殿'], ['安產・育兒', '祈願']] },
+      { id: 'kame', name: '龜石與運玉', jp: '亀石・運玉', pos: [18.5, 4.6, 4], fov: 30, dolly: 5, text: '欄杆下面那顆像烏龜的岩石，背上用繩子圍了一個小凹洞。男生用左手、女生用右手，把陶土做的「運玉」丟進去，願望就會實現。', facts: [['男左女右', '投運玉'], ['5 顆', '一組']] },
+      { id: 'stairs', name: '往下走的參道', jp: '下り宮', pos: [0.5, 21, -42], fov: 46, dolly: 8, text: '一般神社是往上爬，這裡卻是沿著海邊懸崖一路往下走石階才到本殿，在日本很少見。回程是上坡，阿嬤慢慢走。', facts: [['下行參拜', '日本少見']] },
+      { id: 'sea', name: '日向灘的奇岩', jp: '日向灘', pos: [58, 6, -34], fov: 38, dolly: 10, text: '洞窟外就是太平洋（日向灘）。海浪把岩石削成一層一層，和下午要去的青島「鬼之洗衣板」是同一種地形。', facts: [['下一站', '日南太陽花園的摩艾']] },
+    ],
+  });
+
+  /* ================= 飫肥城：大手門、石牆和飫肥杉（城門在北邊，城下町在背後） ================= */
+  SCENES.push({
+    id: 'obi', name: '飫肥城', short: '飫肥城', jp: '飫肥城', when: 'D7・1/1 元旦', place: '日南市',
+    eye: [0, 1.62, 2], start: { yaw: 0, pitch: 9, fov: 66 }, pitch: [-28, 56], sky: ['#3E88D6', '#DCE8D6'], seed: 53,
+    env: {
+      zen: hex('#3A84D4'), hor: hex('#DAE8DA'), low: hex('#B9CDB4'), fog: hex('#CDDCCF'), glow: hex('#FFF2CE'), fogD: 0.0016,
+      sun: dirOf(196, 33), sunC: [0.86, 0.78, 0.6], sunDisc: [1, 0.97, 0.86], amb: [0.55, 0.66, 0.78], gnd: [0.42, 0.42, 0.36],
+    },
+    build(g) {
+      const rnd = g.rnd, st1 = hex('#9C968A'), st2 = hex('#857F74'), tile = hex('#555B63'), wd = hex('#5B4334'), wd2 = hex('#463328'), soil = hex('#D6CCB4');
+      const H = (x, z) => { const r = Math.hypot(x, z); return ss(-46, -130, z) * 12 * ss(260, 120, Math.abs(x)) + ss(230, 760, r) * Math.max(0, fbm(x * 0.0045 + 2, z * 0.0045, 4) * 280 - 70); };
+      g.disc(0, 0, { R: 900, rings: 44, sectors: 76, pow: 2.3, h: H, col: (x, y, z) => {
+        const r = Math.hypot(x, z);
+        if (y > 14) return mix3(hex('#3F6A47'), hex('#5A8650'), vnoise(x * 0.02, z * 0.02));
+        if (r < 60 && z > -22) return mix3(soil, hex('#C9BEA6'), vnoise(x * 0.4, z * 0.4));
+        return mix3(hex('#8FB070'), hex('#A9C27C'), vnoise(x * 0.08, z * 0.08));
+      } });
+      g.disc(0, 0, { r0: 880, R: 1380, rings: 5, sectors: 60, h: (x, z) => { const r = Math.hypot(x, z); return H(x * 880 / r, z * 880 / r) * (1 - ss(1200, 1380, r) * 0.4) + ss(880, 1000, r) * fbm(x * 0.003, z * 0.003, 4) * 120; }, col: () => hex('#7D9A8C') });
+      // 石板路：往城門、往背後的城下町，中間一條橫街
+      for (let i = 0; i < 26; i++) flatQ(g, -3.6, -30 + i * 3, 3.6, -30 + i * 3 + 3.05, 0.03, i & 1 ? hex('#CFC7B6') : hex('#C4BBA8'));
+      flatQ(g, -70, 13, -3.6, 19, 0.03, hex('#BDB7AA')); flatQ(g, 3.6, 13, 70, 19, 0.03, hex('#BDB7AA'));
+      // 大手門：下層木造門、上層白牆的櫓門
+      g.at(0, 0, -16, 0, 1, () => {
+        for (const sx of [-5.2, -2.5, 2.5, 5.2]) for (const sz of [-2, 2]) g.box(sx, 0, sz, 0.7, 4.7, 0.7, wd);
+        for (const sx of [-3.85, 3.85]) for (const sz of [-2, 2]) g.box(sx, 0, sz, 2.0, 4.7, 0.3, wd2);
+        for (const sz of [-2, 2]) g.box(0, 4.1, sz, 11.2, 0.7, 0.8, wd);
+        for (const sx of [-2.0, 2.0]) g.box(sx, 0.15, 0.75, 0.16, 3.8, 2.2, wd2);
+        g.box(0, 4.8, 0, 12.6, 0.5, 6, wd); g.box(0, 5.3, 0, 12.2, 2.5, 5.6, K.wall);
+        for (let i = 0; i < 5; i++) for (const sz of [-1, 1]) g.box(-4.4 + i * 2.2, 6.0, sz * 2.82, 1.4, 1.1, 0.08, wd2);
+        roof(g, 0, 7.8, 0, 15.8, 9.2, 3.2, tile, 9.6);
+        for (const sx of [-5, 5]) g.box(sx, 11.1, 0, 0.36, 0.6, 0.3, tile);
+      });
+      // 石牆（下寬上窄）和牆頂的白壁
+      { const tones = [st2, st1, hex('#A8A295')];
+        const wall = (cx, cz, w, d, h, plaster) => { for (let i = 0; i < 3; i++) { const e0 = 1.2 * (1 - i / 3), e1 = 1.2 * (1 - (i + 1) / 3); g.loft([g.rect(cx, h * i / 3, cz, w + e0, d + e0), g.rect(cx, h * (i + 1) / 3, cz, w + e1, d + e1)], tones[i], { top: i === 2, topCol: soil }); }
+          if (plaster) { g.box(cx, h, cz + d / 2 - 0.5, w - 0.4, 1.5, 0.45, K.wall); g.box(cx, h + 1.5, cz + d / 2 - 0.5, w - 0.2, 0.22, 1.0, tile); } };
+        wall(-25.4, -17, 39, 6, 4.3, true); wall(25.4, -17, 39, 6, 4.3, true); wall(12, -8.5, 6.5, 11, 3.5, false); }
+      matsu(g, 12, 3.5, -8, 6.5, 0.2); matsu(g, -12, 0, -9.5, 7, 0.16); matsu(g, -26, 4.3, -17.5, 7, 0.2); matsu(g, 30, 4.3, -17.5, 6.5, 0.18);
+      g.box(-6.6, 0, -8.4, 0.5, 2.7, 0.5, hex('#B1AB9E')); g.box(-6.6, 0.5, -8.13, 0.3, 1.8, 0.04, K.black);
+      // 門內：石階、第二層石牆、後面高高的飫肥杉
+      for (let i = 0; i < 10; i++) g.box(0, i * 0.3, -21 - i * 1.1, 9.4, 0.3, 1.1, i & 1 ? hex('#BEB7A8') : hex('#ADA697'));
+      g.box(0, 0, -35, 78, 3, 5.2, st2, { topCol: soil });
+      g.loft([g.rect(0, 0, -40.5, 84, 6.6), g.rect(0, 8.4, -40.5, 82, 5.6)], st1, { topCol: hex('#8FB070') });
+      for (let i = 0; i < 34; i++) { const x = -56 + rnd() * 112, z = -43 - rnd() * 52; cedar(g, x, 6.5 + rnd() * 2, z, 26 + rnd() * 12, 3.4 + rnd() * 1.2, rnd() < 0.5 ? K.cedar : hex('#234A30'), hex('#3F6B3F'), 0.5); }
+      for (let i = 0; i < 14; i++) { const x = (i & 1 ? 1 : -1) * (50 + rnd() * 60), z = -22 - rnd() * 50; g.blob(x, H(x, z) + 6, z, 6 + rnd() * 4, 6 + rnd() * 3, 6 + rnd() * 4, mix3(hex('#3F6A47'), hex('#5E8D4C'), rnd()), { seg: 6, rings: 3, jit: 0.35 }); }
+      // 背後的城下町：石牆、樹籬、武家屋敷的門和瓦屋頂
+      for (const sx of [-1, 1]) {
+        for (const [z0, z1] of [[5, 12.4], [19.6, 44], [48, 92]]) { const cz = (z0 + z1) / 2, d = z1 - z0; g.loft([g.rect(sx * 5.6, 0, cz, 1.4, d), g.rect(sx * 5.6, 0.95, cz, 1.1, d)], st1); g.box(sx * 5.7, 0.95, cz, 0.9, 0.55, d - 0.3, hex('#4F8A57')); }
+        g.at(sx * 5.6, 0, 46, sx * -Math.PI / 2, 1, () => { for (const x of [-1.3, 1.3]) g.box(x, 0, 0, 0.26, 2.7, 0.26, wd); g.box(0, 2.5, 0, 3.4, 0.22, 0.4, wd); roof(g, 0, 2.72, 0, 4.6, 2.6, 1, tile, 3.2); });
+        for (const [z, w] of [[30, 12], [62, 14], [84, 11]]) g.at(sx * 17, 0, z, sx * -Math.PI / 2, 1, () => { g.box(0, 0, 0, w, 3, 8, K.wall); g.box(0, 0.4, 4.05, w * 0.6, 2, 0.1, hex('#6B5544')); roof(g, 0, 3, 0, w + 3, 11, 2.8, tile, w * 0.6); });
+        for (const [z, h] of [[24, 7], [38, 8], [56, 7], [72, 9]]) broad(g, sx * (10.5 + rnd() * 2), 0, z, h, 2.8, hex('#4F8A57'), hex('#6E9E55'));
+        matsu(g, sx * 9.5, 0, 7, 6, 0.2); matsu(g, sx * 10, 0, 50, 7, 0.2);
+        for (const [x, w] of [[26, 16], [48, 14]]) g.at(sx * x, 0, 26.5, Math.PI, 1, () => { g.box(0, 0, 0, w, 3, 8, K.wall); roof(g, 0, 3, 0, w + 3, 11, 2.8, tile, w * 0.6); });
+        g.loft([g.rect(sx * 38, 0, 20.4, 60, 1.3), g.rect(sx * 38, 0.95, 20.4, 60, 1)], st1); g.box(sx * 38, 0.95, 20.4, 59.6, 0.55, 0.8, hex('#4F8A57'));
+      }
+      { const P = (x, z, ry, c, s) => person(g, x, 0.03, z, ry, c, s); P(-1.4, -8.5, Math.PI, K.c1); P(-0.4, -8.2, Math.PI, K.c3, 0.72); P(1.9, -11, Math.PI, K.c2); P(-2.2, 9, 0.4, K.c4); P(1.2, 24, 0.1, K.c5, 0.95); P(2, 25, 0.1, K.white, 0.7); P(-1, 40, Math.PI, K.c2); }
+      g.part('clouds'); for (const [a, e, s] of [[30, 30, 0.7], [84, 20, 0.9], [140, 28, 0.7], [208, 18, 0.9], [270, 24, 0.8], [330, 34, 0.6]]) cloud(g, a, e, 780, s);
+    },
+    motion: { clouds: slowSpin(0.3) },
+    hotspots: [
+      { id: 'otemon', name: '大手門', jp: '大手門', pos: [0, 6.6, -14], fov: 52, dolly: 3, text: '飫肥城的正門。1978 年用樹齡百年以上的飫肥杉重建，據說整座門沒有用一根釘子。', facts: [['1978 年', '重建'], ['飫肥杉', '樹齡百年以上']] },
+      { id: 'ishigaki', name: '石牆與白壁', jp: '石垣・白壁', pos: [-21, 4.9, -14], fov: 46, dolly: 2, text: '飫肥是伊東家 5 萬 1 千石的城下町，為了這座城和薩摩的島津家爭了上百年。石牆、白壁和武家屋敷保存得很完整，被叫做「九州小京都」。', facts: [['5 萬 1 千石', '飫肥藩'], ['九州小京都', '別名']] },
+      { id: 'sugi', name: '飫肥杉', jp: '飫肥杉', pos: [-24, 30, -56], fov: 52, dolly: 9, text: '城門後面高高的杉樹就是有名的飫肥杉。舊本丸遺跡有四棵圍成方形的「幸福杉」，據說站在正中間會得到幸福的力量。', facts: [['4 棵', '幸福杉']] },
+      { id: 'town', name: '城下町', jp: '城下町・大手門通り', pos: [0, 2.6, 40], fov: 46, dolly: 9, text: '回頭是筆直的大手門通，兩旁是石牆和武家屋敷。名產是甜甜的炸魚板「おび天」和厚燒玉子；1/1 元旦哪些店有開，到現場再看。', facts: [['おび天', '甜的炸魚板'], ['1/1', '營業現場確認']] },
+    ],
+  });
+
+  /* 依旅程先後排列 */
+  { const order = ['shiroyama', 'tenmonkan', 'ashiyu', 'senganen', 'nagasakibana', 'kai', 'kirishima', 'bokujo', 'udo', 'sunmesse', 'aoshima', 'obi']; SCENES.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)); }
 
   /* ================= 主程式：鏡頭、觸控手勢、介面 ================= */
   const $ = (id) => document.getElementById(id);
@@ -1424,7 +1936,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       buildHS(); renderTitle(); markRail(); dirty = true; kick();
       { const f = sc.env.fog; document.documentElement.classList.toggle('night', f[0] * 0.3 + f[1] * 0.59 + f[2] * 0.11 < 0.22); }
       try { history.replaceState(null, '', '#' + sc.id); } catch (e) { /* file:// */ }
-      const chip = rail.children[i]; if (chip && chip.scrollIntoView && !first) chip.scrollIntoView({ inline: 'center', block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+      const chip = rail.children[i]; if (chip && chip.scrollIntoView) chip.scrollIntoView({ inline: 'center', block: 'nearest', behavior: first || reduced() ? 'auto' : 'smooth' });
       requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.add('off')));
     };
     veil.style.background = css3(sc.env.fog);
