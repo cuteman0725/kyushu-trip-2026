@@ -527,7 +527,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
         gl.drawArrays(gl.TRIANGLES, 0, this.wn); calls++;
       }
       // 浪花：畫在水面之後
-      const sf = S.sc.surf, fo = sf && S.sc.geo.parts.find((q) => q.fx && q.count);
+      const sf = S.sc.swash, fo = sf && S.sc.geo.parts.find((q) => q.fx && q.count);
       if (fo) {
         p = this.foamP; gl.useProgram(p.p); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
         gl.bindBuffer(gl.ARRAY_BUFFER, S.P); gl.enableVertexAttribArray(p.a.aP); gl.vertexAttribPointer(p.a.aP, 3, gl.FLOAT, false, 0, 0);
@@ -1053,7 +1053,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     ],
     // 岬角：四面都是海，風大
     sound: { step: 'stone', beds: [{ k: 'sea', g: 0.75, rate: 0.13 }, { k: 'sea', g: 0.4, rate: 0.17, dir: 180 }, { k: 'wind', g: 0.5, tone: 460 }], ev: [{ k: 'bird', every: [14, 30], g: 0.1 }, { k: 'kite', every: [16, 38], g: 0.13 }] },
-    surf: { amp: 0.3 },
+    swash: { amp: 0.3 },
     walkers: [{ pts: [[1, 3], [1, 13.5]], v: 0.9, col: K.c1 }],
     motion: { clouds: slowSpin(0.3), kites: circling(12, 26, 0.2), boat(m, t) { const a = (t * 0.6 + 100) * DEG; return M4.pose(m, Math.sin(a) * 210, 0, 120 + Math.cos(a) * 60, a + Math.PI / 2); } },
     emitters: [
@@ -1252,7 +1252,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     ],
     // 小島：兩邊都是浪，島上蒲葵葉沙沙響
     sound: { step: 'sand', beds: [{ k: 'sea', g: 0.7, rate: 0.12 }, { k: 'sea', g: 0.4, rate: 0.16, dir: 170 }, { k: 'wind', g: 0.35 }, { k: 'rustle', g: 0.6, at: [40, -6], r: 22 }], ev: [{ k: 'bird', every: [9, 20], g: 0.14 }] },
-    surf: { amp: 0.3 },
+    swash: { amp: 0.3 },
     surf: (x) => (x < 1 ? 'stone' : 'sand'),
     walkers: [{ pts: [[-26, -0.8], [-4, -0.8]], v: 1.1, col: K.c4 }, { pts: [[-1.5, -7], [5, -16], [9.5, -25]], v: 0.9, ph: 6, col: K.c1 }],
     motion: { clouds: slowSpin(0.3), birds: (m, t) => M4.pose(m, 14, 20 + Math.sin(t * 0.5) * 2, -34, -t * 0.22) },
@@ -1326,7 +1326,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     ],
     // 面海的草坡：風最大聲，海在坡下遠遠的
     sound: { step: 'grass', beds: [{ k: 'wind', g: 0.6, tone: 440 }, { k: 'sea', g: 0.38, rate: 0.11, dir: 80 }, { k: 'rustle', g: 0.4 }], ev: [{ k: 'bird', every: [10, 24], g: 0.15 }, { k: 'kite', every: [16, 38], g: 0.13 }] },
-    surf: { amp: 0.4 },
+    swash: { amp: 0.4 },
     walkers: [{ pts: [[-5, 3], [-5, 12], [-7.5, 12], [-7.5, 3]], loop: true, v: 0.9, col: K.c5 }],
     motion: {
       clouds: slowSpin(0.3), kites: circling(50, -12, 0.17),
@@ -1594,7 +1594,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     routes: { '0-1': [] },
     // 海在西邊輕輕拍岸；足湯的水聲沿著水道一路都有
     sound: { step: 'grass', beds: [{ k: 'sea', g: 0.7, rate: 0.1, dir: 262 }, { k: 'water', g: 0.7, r: 5, at: (t, e) => [-2.4, clamp(e[2], -9, 28)] }, { k: 'wind', g: 0.3 }], ev: [{ k: 'bird', every: [8, 20], g: 0.16 }, { k: 'horn', every: [45, 90], g: 0.12, dir: 250 }, { k: 'kite', every: [16, 38], g: 0.13 }] },
-    surf: { amp: 0.13 },
+    swash: { amp: 0.13 },
     surf: (x, z) => ((x > -0.3 && x < 2.8) || x < -15 || (Math.abs(z - 10) < 1 && x < 0 && x > -4.8) ? 'stone' : 'grass'),
     walkers: [{ pts: [[3, -27], [3, 0]], v: 1, col: K.c5 }],
     motion: {
@@ -1974,7 +1974,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     routes: { '2-4': [] },
     // 崖下的浪打在岩石上；走進洞窟或爬上石階，浪聲就遠了
     sound: { step: 'stone', beds: [{ k: 'sea', g: 0.95, rate: 0.15, dir: 90, amp: (t, e) => (0.5 + 0.5 * ss(-9, -2, e[0])) * (0.45 + 0.55 * ss(-60, -15, e[2])) }, { k: 'sea', g: 0.3, rate: 0.11 }, { k: 'wind', g: 0.3 }], ev: [{ k: 'bird', every: [14, 30], g: 0.1 }, { k: 'kite', every: [16, 38], g: 0.13 }] },
-    surf: { amp: 0.35 },
+    swash: { amp: 0.35 },
     walkers: [{ pts: [[-1.6, -16], [-1.6, -50]], v: 0.85, col: K.c2 }],
     motion: { clouds: slowSpin(0.3), kites: circling(36, -6, 0.2) },
     emitters: [
@@ -2618,7 +2618,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       camUpdate(); stats.calls = R.draw(cam, clock); stats.frames++; lastDraw = now; dirty = false;
       placeHS(); placeSP(); drawCompass(); Snd.update(cur.eye, view.yaw - gyro.x * DEG, clock);
       // 浪花的節拍：平常自己走；聲音開著就慢慢對到海浪聲上（浪聲最大之後一點點，浪花衝到最高）
-      if (cur.surf) { const sf = cur.surf, a = Snd.wave; let ph = clock * sf.rate + (sf.off || 0); if (a != null) { const e = a - 0.1 - ph, d = (e - Math.round(e)) * 0.04; sf.off = (sf.off || 0) + d; ph += d; } sf.ph = ph - Math.floor(ph); }
+      if (cur.swash) { const sf = cur.swash, a = Snd.wave; let ph = clock * sf.rate + (sf.off || 0); if (a != null) { const e = a - 0.1 - ph, d = (e - Math.round(e)) * 0.04; sf.off = (sf.off || 0) + d; ph += d; } sf.ph = ph - Math.floor(ph); }
       // 連續掉幀就降低解析度（只降不升，避免忽大忽小）
       if (active && gap < 200) { stats.ms = lerp(stats.ms, gap, 0.08); if (stats.ms > 23 && ++slow > 50 && scale > 1 && !qLock) { scale = Math.max(1, scale - 0.25); slow = 0; stats.ms = 16.7; resize(); } } else slow = 0;
     }
@@ -2871,7 +2871,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     if (i === curI || !SCENES[i]) return; const sc = SCENES[i];
     const swap = () => {
       if (cur) cur.geo = null;   // 一次只留一個場景
-      stopsOf(sc); if (sc.surf && !sc.surf.rate) sc.surf.rate = surfOf(sc); build(sc); R.load(sc); cur = sc; curI = i; focus = null; follow = false; card.hidden = true; tw = null; vel = null; bobX = bobY = 0; initStops(sc); Snd.scene(sc); hAnim = null; hour = sc.hour; applyHour();
+      stopsOf(sc); if (sc.swash && !sc.swash.rate) sc.swash.rate = surfOf(sc); build(sc); R.load(sc); cur = sc; curI = i; focus = null; follow = false; card.hidden = true; tw = null; vel = null; bobX = bobY = 0; initStops(sc); Snd.scene(sc); hAnim = null; hour = sc.hour; applyHour();
       view.yaw = sc.start.yaw * DEG; view.pitch = sc.start.pitch * DEG; view.dolly = 0; view.fov = startFov();
       if (!reduced()) { view.fov = Math.min(startFov() + 10, fovMax() + 6); fly({ yaw: view.yaw, pitch: view.pitch, fov: startFov(), dolly: 0 }, 1300); }
       buildHS(); renderTitle(); markRail(); dirty = true; kick();
