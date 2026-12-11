@@ -138,6 +138,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
 .card .nav{display:flex; gap:8px}
 .card .nav button{flex:1; min-height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center; gap:4px; font-size:14.5px; font-weight:600; background:var(--paper2); color:var(--ink)}
 .card .nav button.go{background:var(--ink); color:#fff}
+.card .nav button.say{flex:0 0 auto; padding:0 14px 0 11px; gap:5px} .card .nav button.say[hidden]{display:none} .card .nav button.say[aria-pressed="true"]{background:var(--verm); color:#fff} .card .nav button.say[aria-pressed="true"] svg{fill:currentColor}
 .card .nav button:active,.card .x:active{transform:scale(.96)}
 @keyframes card-in{from{transform:translateY(18px); opacity:0}to{transform:none; opacity:1}}
 
@@ -266,7 +267,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     constructor(seed) {
       this.cap = 24000; this.n = 0;
       this.P = new Float32Array(this.cap * 3); this.N = new Int8Array(this.cap * 4); this.C = new Uint8Array(this.cap * 4);
-      this.rnd = RNG(seed || 1); this.jit = 0.07; this.sw = null; this.nl = 0; this.st = []; this.parts = [{ name: 'static', start: 0, count: 0 }];
+      this.rnd = RNG(seed || 1); this.jit = 0.07; this.sw = null; this.nl = 0; this.shq = []; this.gy = null; this.noSh = 0; this.shEnd = -1; this.st = []; this.parts = [{ name: 'static', start: 0, count: 0 }];
     }
     grow() {
       this.cap *= 2;
@@ -279,6 +280,41 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     /* 之後畫的面是「天黑才亮的燈」：白天照原本的顏色，天黑後發暖光（k 是亮度 0–1）。和風吹共用同一個欄位，正的是風、負的是燈 */
     nightOn(k) { this.nl = k == null ? 1 : k; }
     nightOff() { this.nl = 0; }
+    /* 影子：地上一塊半透明的暗色，形狀是物體的「腳印」（pts 是一圈地面上的點）。畫的時候在頂點 shader 裡把背光那一側往太陽的反方向拉長，
+       所以影子會跟著時間轉向、傍晚變長。h 是物體高度。有地形函式 gy 時自動貼地，坡太陡就不畫（平的影子在斜坡上會穿幫） */
+    shadow(pts, y, h, a, snap, mode) {   // mode 0：整個形狀往後拉長（人、柱子、房子）；1：背光側收成一個尖（杉樹這種圓錐）；2：整塊移過去（懸在半空的樹冠）
+      if (this.noSh) return;
+      let cx = 0, cz = 0; const w = pts.map((p) => (this.st.length ? this.xf([p[0], y, p[1]]) : [p[0], y, p[1]]));
+      for (const p of w) { cx += p[0] / w.length; cz += p[2] / w.length; }
+      let gy = w[0][1];
+      if (this.gy) {
+        const c = this.gy(cx, cz); if (gy < c - 30) return; let lo = c, hi = c, r = 0;
+        for (const p of w) { const v = this.gy(p[0], p[2]); lo = Math.min(lo, v); hi = Math.max(hi, v); r = Math.max(r, Math.hypot(p[0] - cx, p[2] - cz)); }
+        if (hi - lo > 0.3 + r * 0.22) return; gy = snap ? hi : Math.max(hi, gy);   // snap：樹這類埋進土裡的東西只看地形；其他的站在平台、橋上就用它自己的高度
+      }
+      this.shq.push({ part: this.parts[this.parts.length - 1].name, w, cx, cz, y: gy + 0.05, h: h * (this.st.length ? this.st[this.st.length - 1].sy : 1), a: a == null ? 1 : a, m: mode || 0 });
+    }
+    shadowDisc(x, y, z, r, h, a, n, snap, mode) { const pts = []; n = n || 8; for (let i = 0; i < n; i++) { const t = i / n * TAU; pts.push([x + Math.cos(t) * r, z + Math.sin(t) * r]); } this.shadow(pts, y, h, a, snap, mode); }
+    shadowBox(x, y, z, w, d, h, a) { this.shadow([[x - w / 2, z - d / 2], [x + w / 2, z - d / 2], [x + w / 2, z + d / 2], [x - w / 2, z + d / 2]], y, h, a); }
+    /* 場景建完後呼叫：把影子接在所有幾何的最後面。不會動的合成一個部件，會動的（路人）各自一個，跟著它的主人移動 */
+    finish() {
+      this.close(); this.shEnd = this.n; const by = {}, own = {};
+      for (const q of this.shq) (by[q.part] = by[q.part] || []).push(q);
+      const put = (p, ox, oz, q, r) => { if (this.n + 1 > this.cap) this.grow(); const o = this.n++; this.P[o * 3] = p[0]; this.P[o * 3 + 1] = q.y; this.P[o * 3 + 2] = p[2]; this.N[o * 4] = ox * 127; this.N[o * 4 + 1] = 0; this.N[o * 4 + 2] = oz * 127; this.N[o * 4 + 3] = 0; this.C[o * 4] = q.a * 255; this.C[o * 4 + 1] = q.m * 127; this.C[o * 4 + 2] = clamp(r / 20, 0, 1) * 255; this.C[o * 4 + 3] = clamp(q.h / 40, 0, 1) * 255; };
+      const emit = (list) => { for (const q of list) { const n = q.w.length, dir = q.w.map((p) => { const dx = p[0] - q.cx, dz = p[2] - q.cz, l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l, l]; }); for (let i = 0; i < n; i++) { const j = (i + 1) % n; put([q.cx, 0, q.cz], 0, 0, q, 0); put(q.w[j], dir[j][0], dir[j][1], q, dir[j][2]); put(q.w[i], dir[i][0], dir[i][1], q, dir[i][2]); } } };
+      const still = []; for (const k in by) if (this.moving && this.moving[k]) own[k] = by[k]; else still.push(...by[k]);
+      if (still.length) { this.parts.push({ name: 'sh', sh: 1, start: this.n, count: 0 }); emit(still); this.close(); }
+      for (const k in own) { this.parts.push({ name: k, sh: 1, start: this.n, count: 0 }); emit(own[k]); this.close(); }
+      this.shq = [];
+      // 浪花帶：每段兩個四邊形（岸上那側 → 水線 → 往海那側淡掉）。aN.xz = 往海的方向，aC = [濃度, 沿岸的相位差, 是不是外緣]
+      if (this.fq && this.fq.length) {
+        this.parts.push({ name: 'foam', fx: 1, start: this.n, count: 0 }); const IN = 5, OUT = 5.5;
+        const put = (p, off, al, row) => { if (this.n + 1 > this.cap) this.grow(); const o = this.n++; this.P[o * 3] = p[0] + p[2] * off; this.P[o * 3 + 1] = 0; this.P[o * 3 + 2] = p[1] + p[3] * off; this.N[o * 4] = p[2] * 127; this.N[o * 4 + 1] = 0; this.N[o * 4 + 2] = p[3] * 127; this.N[o * 4 + 3] = 0; this.C[o * 4] = al * 255; this.C[o * 4 + 1] = clamp(p[4], 0, 1) * 255; this.C[o * 4 + 2] = row * 255; this.C[o * 4 + 3] = 0; };
+        for (const [a, b] of this.fq) for (const [o0, a0, r0, o1, a1, r1] of [[-IN, 1, 0, 0, 1, 0], [0, 1, 0, OUT, 0, 1]]) { put(a, o0, a0, r0); put(b, o0, a0, r0); put(b, o1, a1, r1); put(a, o0, a0, r0); put(b, o1, a1, r1); put(a, o1, a1, r1); }
+        this.close(); this.fq = [];
+      }
+    }
+    foam(a, b) { (this.fq = this.fq || []).push([a, b]); }
     /* 之後畫的面歸到一個可以單獨移動的部件（渡輪、電車、雲…） */
     part(name) { this.close(); this.parts.push({ name, start: this.n, count: 0 }); }
     close() { const p = this.parts[this.parts.length - 1]; p.count = this.n - p.start; }
@@ -374,7 +410,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     'vec3 l=mix(uGnd,uSky,n.y*.5+.5)+uSunC*d;vec3 lit=aC.rgb*l;float e=aC.a;vec3 c=mix(lit,aC.rgb*mix(uEmK,vec3(1.),smoothstep(.7,.78,e))*(1.+.14*smoothstep(.9,1.,e)*sin(uT*2.3+w.x*1.7+w.z*1.9)),e);float nl=max(-sw,0.)*uNight;c=mix(c,vec3(1.,.8,.5),nl);e=max(e,nl);' +
     'vec3 v=w.xyz-uCam;float dist=length(v);float f=1.-exp(-dist*uFogD*(1.-e*.6));float g=pow(max(dot(v/dist,uSun),0.),6.);' +
     'vC=mix(c,mix(uFog,uGlow,g),f);gl_Position=uVP*w;}';
-  const ONE3 = [1, 1, 1];
+  const ONE3 = [1, 1, 1], SHC = [0.07, 0.09, 0.16];
   const FS_MESH = 'precision mediump float;varying vec3 vC;void main(){gl_FragColor=vec4(vC,1.);}';
   const VS_WATER = 'attribute vec3 aP;uniform mat4 uVP;varying vec3 vW;void main(){vW=aP;gl_Position=uVP*vec4(aP,1.);}';
   const FS_WATER = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n' +
@@ -386,6 +422,16 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     'vec3 r=reflect(d,vec3(0.,1.,0.));float s=max(dot(normalize(r+vec3(w1,0.,w2)*.035),uSun),0.);' +
     'c+=uSunC*(pow(s,60.)*.5+pow(s,600.)*(.7+.6*w1*w2));' +
     'float f=1.-exp(-dist*uFogD);float g=pow(max(dot(d,uSun),0.),6.);gl_FragColor=vec4(mix(c,mix(uFog,uGlow,g),f),1.);}';
+  /* 影子：aN.xz 是這個點相對腳印中心的方向，aC.a 是物體高度。背光那一側的點往影子方向推出去 */
+  const VS_SHADOW = 'attribute vec3 aP;attribute vec4 aN;attribute vec4 aC;uniform mat4 uVP,uM;uniform vec3 uCam,uSun;uniform float uK,uFogD;varying float vA;' +
+    'void main(){vec4 w=uM*vec4(aP,1.);vec2 sd=-normalize(uSun.xz+vec2(1e-4));vec2 o=(uM*vec4(aN.xyz,0.)).xz;float h=aC.a*40.;float L=h*min(sqrt(max(1.-uSun.y*uSun.y,0.))/max(uSun.y,.02),4.5);' +
+    'float far=step(-.02,dot(o,sd)+(1.-step(.01,dot(o,o))));float m=aC.g;if(m>.75)far=1.;else if(m>.25)w.xz-=o*aC.b*20.*far;w.xz+=sd*L*far;float d=length(w.xyz-uCam);vA=aC.r*uK*exp(-d*uFogD*1.5)*smoothstep(260.,170.,d);gl_Position=uVP*w;}';
+  const FS_SHADOW = 'precision mediump float;varying float vA;uniform vec3 uCol;void main(){gl_FragColor=vec4(uCol,vA);}';
+  /* 浪花：一張平平的白色薄片，隨著海浪一上一下。岸是斜的，所以薄片升高時白邊就往岸上爬，降下去就退回海裡（被地形擋住的部分看不到） */
+  const VS_FOAM = 'attribute vec3 aP;attribute vec4 aN;attribute vec4 aC;uniform mat4 uVP;uniform vec3 uCam;uniform float uPh,uAmp,uY,uFogD;varying float vA;varying float vF;' +
+    'void main(){float ph=(uPh+aC.g*.3)*6.2832;float s=.5+.5*sin(ph);vec3 w=aP;w.y=uY+.035+uAmp*s;w.xz+=aN.xz*aC.b*(s*1.6-.6)*1.3;float d=length(w-uCam);' +
+    'vA=aC.r*mix(.3,.95,smoothstep(-.3,.9,sin(ph+.9)))*smoothstep(330.,200.,d);vF=1.-exp(-d*uFogD);gl_Position=uVP*vec4(w,1.);}';
+  const FS_FOAM = 'precision mediump float;varying float vA;varying float vF;uniform vec3 uCol,uFog;void main(){gl_FragColor=vec4(mix(uCol,uFog,vF),vA);}';
   const VS_PART = 'attribute vec2 aQ;attribute vec4 aS;uniform mat4 uVP;uniform vec3 uR,uU,uO,uV,uSp,uCam;uniform vec4 uA,uB;uniform vec2 uSz;uniform float uT,uLife,uTurb,uFogD;varying vec2 vQ;varying vec4 vC;' +
     'void main(){float age=fract(uT/uLife+aS.x);vec3 r=aS.yzw*2.-1.;' +
     'vec3 p=uO+uSp*r+uV*age*uLife+uTurb*age*vec3(sin(age*5.+r.x*9.),sin(age*4.+r.y*7.)*.5,cos(age*6.+r.z*8.));' +
@@ -395,11 +441,11 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
 
   class Renderer {
     constructor(canvas) {
-      const opt = { alpha: false, antialias: true, depth: true, stencil: false, powerPreference: 'default', preserveDrawingBuffer: false };
+      const opt = { alpha: false, antialias: true, depth: true, stencil: true, powerPreference: 'default', preserveDrawingBuffer: false };
       const gl = canvas.getContext('webgl', opt) || canvas.getContext('experimental-webgl', opt);
       if (!gl) throw new Error('no webgl');
-      this.gl = gl; this.canvas = canvas;
-      this.sky = this.prog(VS_SKY, FS_SKY); this.mesh = this.prog(VS_MESH, FS_MESH); this.water = this.prog(VS_WATER, FS_WATER); this.partP = this.prog(VS_PART, FS_PART);
+      this.gl = gl; this.canvas = canvas; this.sten = !!(gl.getContextAttributes() || {}).stencil;
+      this.sky = this.prog(VS_SKY, FS_SKY); this.mesh = this.prog(VS_MESH, FS_MESH); this.water = this.prog(VS_WATER, FS_WATER); this.partP = this.prog(VS_PART, FS_PART); this.shP = this.prog(VS_SHADOW, FS_SHADOW); this.foamP = this.prog(VS_FOAM, FS_FOAM);
       this.tri = this.buf(new Float32Array([-1, -1, 3, -1, -1, 3]));
       // 粒子用的四邊形池：每顆 6 個頂點，帶四個固定亂數
       const NP = 96, q = new Float32Array(NP * 6 * 6), rnd = RNG(77), cs = [-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1];
@@ -440,7 +486,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       gl.uniform1f(p.u.uStars, e.stars || 0); gl.uniform1f(p.u.uT, t);
       gl.drawArrays(gl.TRIANGLES, 0, 3); calls++;
       // 網格
-      gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); if (!window.__noCull) gl.enable(gl.CULL_FACE);
+      gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); if (!window.__noCull) gl.enable(gl.CULL_FACE);
       p = this.mesh; gl.useProgram(p.p);
       gl.bindBuffer(gl.ARRAY_BUFFER, S.P); gl.enableVertexAttribArray(p.a.aP); gl.vertexAttribPointer(p.a.aP, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, S.N); gl.enableVertexAttribArray(p.a.aN); gl.vertexAttribPointer(p.a.aN, 4, gl.BYTE, true, 0, 0);
@@ -448,12 +494,29 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       gl.uniformMatrix4fv(p.u.uVP, false, cam.vp); gl.uniform3fv(p.u.uCam, cam.pos); gl.uniform3fv(p.u.uSun, e.sun); gl.uniform3fv(p.u.uSunC, e.sunC);
       gl.uniform3fv(p.u.uSky, e.amb); gl.uniform3fv(p.u.uGnd, e.gnd); gl.uniform3fv(p.u.uFog, e.fog); gl.uniform3fv(p.u.uGlow, e.glow || e.fog); gl.uniform1f(p.u.uFogD, e.fogD); gl.uniform1f(p.u.uT, t); gl.uniform1f(p.u.uWind, e.wind == null ? 0.3 : e.wind); gl.uniform3fv(p.u.uEmK, e.emK || ONE3); gl.uniform1f(p.u.uNight, e.night || 0);
       for (const part of S.sc.geo.parts) {
-        if (!part.count) continue;
+        if (!part.count || part.sh || part.fx) continue;
         const mv = S.sc.motion && S.sc.motion[part.name];
         gl.uniformMatrix4fv(p.u.uM, false, mv ? mv(this.tmpM, t) : this.ident);
         gl.drawArrays(gl.TRIANGLES, part.start, part.count); calls++;
       }
+      // 影子：畫在地面之後、水面之前，疊一層半透明的暗色（不寫深度，稍微往鏡頭偏一點免得和地面打架）
       gl.disableVertexAttribArray(p.a.aN); gl.disableVertexAttribArray(p.a.aC);
+      const shK = e.shK == null ? 0.3 : e.shK;
+      if (shK > 0.004 && S.sc.geo.parts.some((q) => q.sh && q.count)) {
+        p = this.shP; gl.useProgram(p.p); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
+        if (this.sten) { gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.NOTEQUAL, 1, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE); }   // 兩個影子重疊的地方不要變更黑
+        gl.bindBuffer(gl.ARRAY_BUFFER, S.P); gl.vertexAttribPointer(p.a.aP, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, S.N); gl.enableVertexAttribArray(p.a.aN); gl.vertexAttribPointer(p.a.aN, 4, gl.BYTE, true, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, S.C); gl.enableVertexAttribArray(p.a.aC); gl.vertexAttribPointer(p.a.aC, 4, gl.UNSIGNED_BYTE, true, 0, 0);
+        gl.uniformMatrix4fv(p.u.uVP, false, cam.vp); gl.uniform3fv(p.u.uCam, cam.pos); gl.uniform3fv(p.u.uSun, e.sun); gl.uniform1f(p.u.uK, shK); gl.uniform1f(p.u.uFogD, e.fogD); gl.uniform3fv(p.u.uCol, e.shC || SHC);
+        for (const part of S.sc.geo.parts) {
+          if (!part.sh || !part.count) continue;
+          const mv = part.name !== 'sh' && S.sc.motion && S.sc.motion[part.name];
+          gl.uniformMatrix4fv(p.u.uM, false, mv ? mv(this.tmpM, t) : this.ident);
+          gl.drawArrays(gl.TRIANGLES, part.start, part.count); calls++;
+        }
+        gl.disable(gl.BLEND); gl.depthMask(true); gl.disable(gl.POLYGON_OFFSET_FILL); gl.disable(gl.STENCIL_TEST); gl.disableVertexAttribArray(p.a.aN); gl.disableVertexAttribArray(p.a.aC);
+      }
       // 水面
       if (S.W) {
         const w = e.water; p = this.water; gl.useProgram(p.p); gl.disable(gl.CULL_FACE);
@@ -462,6 +525,19 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
         gl.uniform3fv(p.u.uNear, w.near); gl.uniform3fv(p.u.uFar, w.far); gl.uniform3fv(p.u.uFog, e.fog); gl.uniform3fv(p.u.uGlow, e.glow || e.fog);
         gl.uniform1f(p.u.uFogD, e.fogD); gl.uniform1f(p.u.uT, t); gl.uniform1f(p.u.uCalm, w.rip == null ? 1 : w.rip);
         gl.drawArrays(gl.TRIANGLES, 0, this.wn); calls++;
+      }
+      // 浪花：畫在水面之後
+      const sf = S.sc.swash, fo = sf && S.sc.geo.parts.find((q) => q.fx && q.count);
+      if (fo) {
+        p = this.foamP; gl.useProgram(p.p); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
+        gl.bindBuffer(gl.ARRAY_BUFFER, S.P); gl.enableVertexAttribArray(p.a.aP); gl.vertexAttribPointer(p.a.aP, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, S.N); gl.enableVertexAttribArray(p.a.aN); gl.vertexAttribPointer(p.a.aN, 4, gl.BYTE, true, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, S.C); gl.enableVertexAttribArray(p.a.aC); gl.vertexAttribPointer(p.a.aC, 4, gl.UNSIGNED_BYTE, true, 0, 0);
+        const fc = this.tmpC || (this.tmpC = [0, 0, 0]); for (let i = 0; i < 3; i++) fc[i] = Math.min(1, e.amb[i] * 0.78 + e.sunC[i] * 0.42);
+        gl.uniformMatrix4fv(p.u.uVP, false, cam.vp); gl.uniform3fv(p.u.uCam, cam.pos); gl.uniform1f(p.u.uPh, sf.ph == null ? t * (sf.rate || 0.12) : sf.ph); gl.uniform1f(p.u.uAmp, sf.amp == null ? 0.25 : sf.amp);
+        gl.uniform1f(p.u.uY, (e.water && e.water.y) || 0); gl.uniform1f(p.u.uFogD, e.fogD); gl.uniform3fv(p.u.uCol, fc); gl.uniform3fv(p.u.uFog, e.fog);
+        gl.drawArrays(gl.TRIANGLES, fo.start, fo.count); calls++;
+        gl.disable(gl.BLEND); gl.depthMask(true); gl.disable(gl.POLYGON_OFFSET_FILL); gl.disableVertexAttribArray(p.a.aN); gl.disableVertexAttribArray(p.a.aC);
       }
       // 粒子（煙、霧、光點）：位置全在頂點 shader 裡用時間算，CPU 不用每格上傳資料
       const em = S.sc.emitters;
@@ -488,7 +564,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   class Painter {
     constructor(canvas) { this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.scene = null; this.soft = true; }
     load(sc) {
-      const g = sc.geo, nt = g.n / 3, col = new Float32Array(nt * 3), em = new Float32Array(nt);
+      const g = sc.geo, nt = (g.shEnd >= 0 ? g.shEnd : g.n) / 3, col = new Float32Array(nt * 3), em = new Float32Array(nt);
       // 會動的部件固定在起始位置
       const P = g.P.slice(0, g.n * 3), N = g.N.slice(0, g.n * 4), M = new Float32Array(16);
       for (const part of g.parts) {
@@ -598,13 +674,13 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   function cedar(g, x, y, z, h, r, c1, c2, trunk) {
     g.windOn(0.22, y, h);
     const t = trunk == null ? 0.3 : trunk, n = 4;
-    g.cyl(x, y, z, r * 0.2, r * 0.13, h * (t + 0.15), 6, K.bark, { top: false });
+    g.cyl(x, y, z, r * 0.2, r * 0.13, h * (t + 0.15), 6, K.bark, { top: false }); g.shadowDisc(x, y + 0.3, z, r * 0.85, h * 0.95, 0.9, 7, true, 1);
     for (let i = 0; i < n; i++) { const y0 = y + h * (t + (1 - t) * 0.2 * i), rr = r * (1 - 0.2 * i), hh = h * (1 - t) * (0.42 - 0.02 * i); g.cyl(x, y0, z, rr, 0, hh, 6, mix3(c1, c2, i / (n - 1)), { top: false, bot: true, rot: i * 0.5 }); }
     g.windOff();
   }
   function broad(g, x, y, z, h, r, c1, c2) {
     g.windOn(0.45, y, h);
-    g.cyl(x, y, z, r * 0.14, r * 0.09, h * 0.55, 5, K.wood2, { top: false });
+    g.cyl(x, y, z, r * 0.14, r * 0.09, h * 0.55, 5, K.wood2, { top: false }); g.shadowDisc(x, y + 0.3, z, r * 0.11, h * 0.6, 0.9, 4, true); g.shadowDisc(x, y + 0.3, z, r * 0.95, h * 0.62, 0.9, 8, true, 2);
     g.blob(x, y + h * 0.66, z, r, h * 0.36, r, c1, { seg: 7, rings: 4, jit: 0.3 });
     g.blob(x + r * 0.45, y + h * 0.5, z + r * 0.2, r * 0.62, h * 0.24, r * 0.62, c2, { seg: 6, rings: 3, jit: 0.3 });
     g.blob(x - r * 0.4, y + h * 0.56, z - r * 0.3, r * 0.6, h * 0.24, r * 0.6, mix3(c1, c2, 0.5), { seg: 6, rings: 3, jit: 0.3 });
@@ -625,9 +701,9 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       g.leaf([p1[0] - px * w, p1[1], p1[2] - pz * w], [p1[0] + px * w, p1[1], p1[2] + pz * w], [p2[0] + px * w * 0.15, p2[1], p2[2] + pz * w * 0.15], [p2[0] - px * w * 0.15, p2[1], p2[2] - pz * w * 0.15], col);
     }
     if (o.skirt) g.blob(cx, cy - h * 0.05, cz, h * 0.07, h * 0.09, h * 0.07, K.soil, { seg: 5, rings: 3 });
-    g.windOff();
+    g.windOff(); g.shadowDisc(x, y + 0.2, z, h * 0.035, h * 0.95, 0.85, 4, true); g.shadowDisc(cx, y + 0.2, cz, fl * 0.62, h * 0.95, 0.8, 7, true, 2);
   }
-  const bush = (g, x, y, z, r, col) => { g.windOn(0.22, y, r * 1.2); g.blob(x, y + r * 0.45, z, r, r * 0.7, r, col, { seg: 6, rings: 3, jit: 0.35 }); g.windOff(); };
+  const bush = (g, x, y, z, r, col) => { g.windOn(0.22, y, r * 1.2); g.blob(x, y + r * 0.45, z, r, r * 0.7, r, col, { seg: 6, rings: 3, jit: 0.35 }); g.windOff(); g.shadowDisc(x, y, z, r * 0.9, r * 0.9, 0.9, 7, true); };
   const rock = (g, x, y, z, r, col, flat) => g.blob(x, y + r * 0.2, z, r, r * (flat || 0.6), r * (0.7 + g.rnd() * 0.5), col, { seg: 6, rings: 3, jit: 0.5 });
   function person(g, x, y, z, ry, col, s) {
     g.at(x, y, z, ry, s || 1, () => {
@@ -635,23 +711,26 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       g.loft([g.rect(0, 0.78, 0, 0.44, 0.26), g.rect(0, 1.42, 0, 0.38, 0.22)], col);
       g.blob(0, 1.6, 0, 0.13, 0.15, 0.13, K.skin, { seg: 6, rings: 3, jit: 0 });
       g.blob(0, 1.66, -0.02, 0.135, 0.11, 0.135, K.black, { seg: 6, rings: 2, jit: 0 });
+      g.shadowDisc(0, 0, 0, 0.26, 1.7, 1, 6);
     });
   }
   /* 路人：沿著折線來回走（loop 則是繞圈）。快到轉角時身體慢慢轉過去，走的時候一步一晃 */
   function addWalkers(sc, g) {
     (sc.walkers || []).forEach((w, i) => {
-      const name = 'wk' + i; g.part(name); person(g, 0, 0, 0, 0, w.col || K.c2, w.s || 1);
+      const name = 'wk' + i, gy = g.gy, ns = g.noSh; g.part(name); g.gy = null; g.noSh = w.shadow === false ? 1 : 0; if (w.make) w.make(g); else person(g, 0, 0, 0, 0, w.col || K.c2, w.s || 1); g.gy = gy; g.noSh = ns;
       if (!sc.motion) sc.motion = {}; if (sc.motion[name]) return;
       const pts = w.loop ? w.pts.concat([w.pts[0]]) : w.pts.concat(w.pts.slice(0, -1).reverse()), cum = [0], hd = [], n = pts.length - 1;
       for (let k = 1; k <= n; k++) { cum.push(cum[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1])); hd.push(Math.atan2(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1])); }
       const L = cum[n], v = w.v || 1.1, ph = w.ph || 0, T = 0.7;
       sc.motion[name] = (m, t) => {
-        const s = ((t * v + ph) % L + L) % L; let k = 1; while (k < n && cum[k] < s) k++;
+        // rest：[走幾秒, 停幾秒]。停下來的時候不前進、也不晃
+        let tt = t, moving = 1; if (w.rest) { const C = w.rest[0] + w.rest[1], q = ((t + ph) % C + C) % C; tt = (t - q) * w.rest[0] / C + Math.min(q, w.rest[0]); moving = q < w.rest[0] ? Math.min(1, q * 2, (w.rest[0] - q) * 2) : 0; }
+        const s = ((tt * v + ph) % L + L) % L; let k = 1; while (k < n && cum[k] < s) k++;
         const a = pts[k - 1], b = pts[k], u = (s - cum[k - 1]) / (cum[k] - cum[k - 1]), x = lerp(a[0], b[0], u), z = lerp(a[1], b[1], u), dEnd = cum[k] - s, dBeg = s - cum[k - 1];
         let ry = hd[k - 1];
         if (dEnd < T) ry += wrapPi(hd[k % n] - ry) * 0.5 * (1 - dEnd / T); else if (dBeg < T) { const pv = hd[(k - 2 + n) % n]; ry = pv + wrapPi(ry - pv) * (0.5 + 0.5 * dBeg / T); }
-        const st = t * v * 2.6 + ph;
-        return M4.pose(m, x, (sc.ground ? sc.ground(x, z) : 0) + Math.abs(Math.sin(st)) * 0.035, z, ry, Math.sin(st) * 0.045);
+        const st = tt * v * (w.gait || 2.6) + ph, bob = (w.bob == null ? 1 : w.bob) * moving;
+        return M4.pose(m, x, (sc.ground ? sc.ground(x, z) : 0) + Math.abs(Math.sin(st)) * 0.035 * bob, z, ry, Math.sin(st) * 0.045 * bob);
       };
     });
   }
@@ -664,6 +743,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       g.box(0, 4.64, 0, 6.2, 0.3, 0.36, K.verm);             // 島木
       g.loft([g.rect(0, 4.94, 0, 6.5, 0.46), g.rect(0, 5.18, 0, 7.0, 0.56)], K.black);  // 笠木
       for (const sx of [-1, 1]) g.loft([g.rect(sx * 3.25, 4.94, 0, 0.5, 0.46), g.rect(sx * 3.6, 5.36, 0, 0.5, 0.56)], K.black);
+      for (const sx of [-1, 1]) g.shadowDisc(sx * 2.1, 0, 0, 0.3, 5.2, 1, 6);
     });
   }
   /* 石燈籠 */
@@ -671,7 +751,71 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     g.at(x, y, z, 0, s, () => {
       g.box(0, 0, 0, 0.7, 0.18, 0.7, K.rock); g.cyl(0, 0.18, 0, 0.14, 0.12, 0.9, 6, K.rock, { top: false });
       g.box(0, 1.08, 0, 0.56, 0.1, 0.56, K.rock2); if (!lit) g.nightOn(1); g.box(0, 1.18, 0, 0.36, 0.34, 0.36, lit ? K.lit : K.rockhi, { em: lit ? 1 : 0 }); g.nightOff();
-      g.loft([g.rect(0, 1.52, 0, 0.84, 0.84), g.rect(0, 1.74, 0, 0.2, 0.2)], K.rock2); g.blob(0, 1.82, 0, 0.09, 0.1, 0.09, K.rock, { seg: 5, rings: 3, jit: 0 });
+      g.loft([g.rect(0, 1.52, 0, 0.84, 0.84), g.rect(0, 1.74, 0, 0.2, 0.2)], K.rock2); g.blob(0, 1.82, 0, 0.09, 0.1, 0.09, K.rock, { seg: 5, rings: 3, jit: 0 }); g.shadowBox(0, 0, 0, 0.7, 0.7, 1.8);
+    });
+  }
+  /* 門松：稻草座、三根斜切的青竹、一圈松枝。年底到新年擺在門口兩旁 */
+  function kadomatsu(g, x, y, z, s, ry) {
+    g.at(x, y, z, ry || 0, s || 1, () => {
+      const straw = hex('#C9A45C'), rope = hex('#7A5A32'), bam = hex('#6FA545'), cut = hex('#E9E2B4'), pine = hex('#2F6B3C');
+      g.cyl(0, 0, 0, 0.3, 0.27, 0.46, 9, straw, { topCol: hex('#5A4630') });
+      for (const yy of [0.1, 0.3]) g.cyl(0, yy, 0, 0.31, 0.31, 0.05, 9, rope, { top: false });
+      for (const [bx, bz, h] of [[0, -0.07, 1.34], [-0.09, 0.06, 1.08], [0.09, 0.06, 0.86]]) {
+        g.cyl(bx, 0.4, bz, 0.07, 0.07, h - 0.4, 7, bam, { top: false });
+        const r = 0.07, y0 = h, y1 = h + 0.17; g.leaf([bx - r, y0, bz + r], [bx + r, y0, bz + r], [bx + r, y1, bz - r], [bx - r, y1, bz - r], cut);
+        g.tri([bx - r, y0, bz + r], [bx - r, y1, bz - r], [bx - r, y0, bz - r], bam); g.tri([bx + r, y0, bz + r], [bx + r, y0, bz - r], [bx + r, y1, bz - r], bam); g.quad([bx + r, y0, bz - r], [bx - r, y0, bz - r], [bx - r, y1, bz - r], [bx + r, y1, bz - r], bam);
+      }
+      for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + 0.4; g.blob(Math.cos(a) * 0.21, 0.56, Math.sin(a) * 0.21, 0.17, 0.2, 0.17, i & 1 ? pine : hex('#3C7A45'), { seg: 5, rings: 3, jit: 0.3 }); }
+      g.box(0, 0.5, 0.3, 0.16, 0.12, 0.05, K.verm); g.box(0, 0.38, 0.31, 0.05, 0.14, 0.03, K.white);
+      g.shadowDisc(0, 0, 0, 0.3, 1.2, 1, 6);
+    });
+  }
+  /* 幟：神社參道兩旁的直立旗，布面會跟著風擺 */
+  function nobori(g, x, y, z, ry, col, ink) {
+    g.at(x, y, z, ry, 1, () => {
+      g.cyl(0, 0, 0, 0.035, 0.03, 3.3, 5, hex('#D8D2C4'), { top: false }); g.box(0.3, 3.16, 0, 0.66, 0.04, 0.04, hex('#D8D2C4'));
+      g.windOn(0.16, 0.2, 3); g.box(0.33, 0.86, 0, 0.56, 2.3, 0.02, col); g.box(0.33, 2.86, 0, 0.57, 0.28, 0.032, ink);
+      for (let i = 0; i < 3; i++) g.box(0.33, 1.3 + i * 0.5, 0, 0.3, 0.32, 0.032, ink);
+      g.windOff(); g.shadowDisc(0, 0, 0, 0.06, 3.2, 0.8, 4);
+    });
+  }
+  /* 注連繩：一條稻草繩，垂著幾片白色紙垂 */
+  function shimenawa(g, x, y, z, ry, w) {
+    g.at(x, y, z, ry, 1, () => {
+      g.box(0, 0, 0, w, 0.1, 0.1, hex('#C9A45C')); const n = Math.max(3, Math.round(w / 1.1));
+      for (let i = 0; i < n; i++) { const sx = -w / 2 + (i + 0.5) * w / n; g.box(sx, -0.34, 0, 0.13, 0.34, 0.03, K.white); g.box(sx + 0.05, -0.5, 0, 0.11, 0.2, 0.03, K.white); }
+      for (let i = 0; i <= n; i++) { const sx = -w / 2 + i * w / n; if (i > 0 && i < n) g.box(sx, -0.26, 0, 0.05, 0.26, 0.05, hex('#B8934E')); }
+    });
+  }
+  /* 浪花帶：掃一遍地形，在「地面高度 = 海面」的那條線上鋪一圈（marching squares），不用每景手描海岸線 */
+  function shoreFoam(g, H, o) {
+    o = o || {}; const R = o.R || 220, st = o.step || 3, cx = o.cx || 0, cz = o.cz || 0, lvl = o.lvl == null ? 0.05 : o.lvl, n = Math.ceil(R * 2 / st), hs = new Float32Array((n + 1) * (n + 1));
+    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) hs[j * (n + 1) + i] = H(cx - R + i * st, cz - R + j * st) - lvl;
+    const pt = (x0, z0, h0, x1, z1, h1) => { const u = h0 / (h0 - h1), x = lerp(x0, x1, u), z = lerp(z0, z1, u), e = 0.7, nx = H(x - e, z) - H(x + e, z), nz = H(x, z - e) - H(x, z + e), l = Math.hypot(nx, nz) || 1; return [x, z, nx / l, nz / l, vnoise(x * 0.03, z * 0.03)]; };
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const a = hs[j * (n + 1) + i], b = hs[j * (n + 1) + i + 1], c = hs[(j + 1) * (n + 1) + i + 1], d = hs[(j + 1) * (n + 1) + i];
+      if ((a > 0) === (b > 0) && (b > 0) === (c > 0) && (c > 0) === (d > 0)) continue;
+      const x0 = cx - R + i * st, z0 = cz - R + j * st, x1 = x0 + st, z1 = z0 + st; if (Math.hypot(x0 + st / 2 - cx, z0 + st / 2 - cz) > R || (o.skip && o.skip(x0 + st / 2, z0 + st / 2))) continue;
+      const ps = []; if ((a > 0) !== (b > 0)) ps.push(pt(x0, z0, a, x1, z0, b)); if ((b > 0) !== (c > 0)) ps.push(pt(x1, z0, b, x1, z1, c)); if ((d > 0) !== (c > 0)) ps.push(pt(x0, z1, d, x1, z1, c)); if ((a > 0) !== (d > 0)) ps.push(pt(x0, z0, a, x0, z1, d));
+      for (let k = 0; k + 1 < ps.length; k += 2) g.foam(ps[k], ps[k + 1]);
+    }
+  }
+  const surfOf = (sc) => { const b = ((sc.sound || {}).beds || []).find((x) => x.k === 'sea'); return (b && b.rate) || 0.12; };
+  /* 盤旋的老鷹（黑鳶）：海邊很常見，幾乎不拍翅膀，張著翅膀繞圈。整群繞著部件原點轉（motion 用 -t 當角度），外側翅膀抬高一點像在轉彎 */
+  function kites(g, list) {
+    g.part('kites'); const c1 = hex('#4A3A2E'), c2 = hex('#6B5644'), c3 = hex('#8A735C');
+    for (const [r, y, a, s] of list) g.at(Math.cos(a) * r, y, Math.sin(a) * r, -a, s || 2, () => {
+      g.leaf([0, 0, 0.5], [0.13, 0, 0.05], [0, 0, -0.5], [-0.13, 0, 0.05], c1);
+      for (const sx of [-1, 1]) { const up = sx > 0 ? 0.34 : -0.06; g.leaf([0, 0, 0.24], [sx * 0.85, up * 0.55, 0.34], [sx * 1.6, up, 0.02], [0, 0, -0.2], sx > 0 ? c2 : c1); g.leaf([sx * 0.85, up * 0.55, 0.34], [sx * 1.72, up * 1.1, 0.16], [sx * 1.6, up, 0.02], [sx * 1.2, up * 0.8, 0.1], c3); }
+      g.leaf([0, 0, -0.4], [0.24, 0, -0.84], [0, 0, -0.7], [-0.24, 0, -0.84], c2);
+    });
+  }
+  const circling = (x, z, w, bob) => (m, t) => M4.pose(m, x, Math.sin(t * 0.31) * (bob == null ? 1.5 : bob), z, -t * w);
+  /* 池裡的錦鯉：貼著水面的幾片彩色魚影，整群繞著池心慢慢游 */
+  function koi(g, y, list) {
+    g.part('koi');
+    for (const [r, a, col, s, spot] of list) g.at(Math.cos(a) * r, y, Math.sin(a) * r, -a, s || 1, () => {
+      g.quad([0, 0, 0.42], [0.11, 0, 0.14], [0, 0, -0.3], [-0.11, 0, 0.14], col, 0.45); g.tri([0, 0, -0.24], [0.11, 0, -0.5], [-0.11, 0, -0.5], col, 0.45); if (spot) g.quad([0, 0.004, 0.2], [0.07, 0.004, 0.08], [0, 0.004, -0.08], [-0.07, 0.004, 0.08], spot, 0.5);
     });
   }
   /* 沿著一串點立柱子、拉橫桿 */
@@ -725,6 +869,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
         h += ss(260, 700, r) * (x < 60 ? 1 : 0) * (fbm(x * 0.006 + 5, z * 0.006, 4) * 120 - 22) * ss(-80, -260, x - 60);
         const sx = shore(z); return lerp(Math.max(h, 0.6), -4, ss(sx - 5, sx + 4, x));
       };
+      g.gy = H;
       this.H = H;
       const forest = hex('#3E6A47'), forest2 = hex('#52794D'), town = hex('#BDB9B1'), farG = hex('#6F8F73');
       g.disc(0, 0, { R: 900, rings: 46, sectors: 80, pow: 2.3, h: H, col: (x, y, z, ny) => {
@@ -850,6 +995,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
         const zc = coast(x); if (z < zc + 10) h = Math.max(h, lerp(-4, 7 + ss(0, 300, zc - z) * (fbm(x * 0.008, z * 0.008, 4) * 90 - 4), ss(zc + 10, zc - 16, z)));
         return h + (h > 0 ? (vnoise(x * 0.3, z * 0.3) - 0.5) * 0.5 * ss(3.5, 9, Math.abs(x)) : 0);
       };
+      g.gy = H;
       this.H = H;
       g.disc(0, 0, { R: 900, rings: 46, sectors: 80, pow: 2.4, h: H, col: (x, y, z, ny) => {
         if (y < 0.5) return K.lava;
@@ -892,6 +1038,8 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       for (let i = 0; i < 70; i++) { const a = rnd() * 360, r = 8 + rnd() * 62, [x0, z0] = polar(a, r), x = x0 * 0.6, z = z0 + 14, y = H(x, z); if (y > -3.6 && y < 1.4) rock(g, x, Math.max(y, -0.4), z, 1 + rnd() * 2.4, mix3(K.lava, hex('#57514B'), rnd())); }
       person(g, 0.95, H(0, 24.6) + 0.14, 24.6, 0.3, K.c3); person(g, -0.9, H(0, 25.3) + 0.14, 25.3, -0.2, K.c2, 0.7); person(g, 0.9, H(0, -30.5) + 0.14, -30.5, Math.PI, K.c1);
       for (const [x, z] of [polar(40, 380), polar(52, 330), polar(326, 300)]) { const y = H(x, z); if (y > 3) for (let i = 0; i < 5; i++) g.box(x + (rnd() - 0.5) * 40, y, z + (rnd() - 0.5) * 30, 5, 3 + rnd() * 3, 5, K.wall); }
+      shoreFoam(g, H, { R: 210 });
+      kites(g, [[22, 36, 0, 2.2], [31, 44, 2.4, 2.2], [15, 50, 4.3, 2]]);
       g.part('clouds');
       for (const [a, e, s] of [[30, 14, 0.9], [95, 9, 0.8], [140, 19, 0.6], [232, 12, 0.9], [262, 26, 0.7], [318, 22, 0.8]]) cloud(g, a, e, 780, s);
       g.part('boat');
@@ -904,9 +1052,10 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       { name: '眺望開聞岳', at: [0, -14.5], yaw: 291, pitch: 3 },
     ],
     // 岬角：四面都是海，風大
-    sound: { step: 'stone', beds: [{ k: 'sea', g: 0.75, rate: 0.13 }, { k: 'sea', g: 0.4, rate: 0.17, dir: 180 }, { k: 'wind', g: 0.5, tone: 460 }], ev: [{ k: 'bird', every: [14, 30], g: 0.1 }] },
+    sound: { step: 'stone', beds: [{ k: 'sea', g: 0.75, rate: 0.13 }, { k: 'sea', g: 0.4, rate: 0.17, dir: 180 }, { k: 'wind', g: 0.5, tone: 460 }], ev: [{ k: 'bird', every: [14, 30], g: 0.1 }, { k: 'kite', every: [16, 38], g: 0.13 }] },
+    swash: { amp: 0.3 },
     walkers: [{ pts: [[1, 3], [1, 13.5]], v: 0.9, col: K.c1 }],
-    motion: { clouds: slowSpin(0.3), boat(m, t) { const a = (t * 0.6 + 100) * DEG; return M4.pose(m, Math.sin(a) * 210, 0, 120 + Math.cos(a) * 60, a + Math.PI / 2); } },
+    motion: { clouds: slowSpin(0.3), kites: circling(12, 26, 0.2), boat(m, t) { const a = (t * 0.6 + 100) * DEG; return M4.pose(m, Math.sin(a) * 210, 0, 120 + Math.cos(a) * 60, a + Math.PI / 2); } },
     emitters: [
       { o: [0, 0.6, 50], v: [0, 2.4, 0], sp: [9, 0.4, 5], a: [1, 1, 1, 0.75], b: [1, 1, 1, 0], sz: [0.5, 2.4], life: 2.6, turb: 1.2, n: 26, soft: 0.2 },
     ],
@@ -939,6 +1088,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       g.loft([g.rect(0, 3.25, 0.88, 0.44, 0.32), g.rect(0, 4.45, 0.76, 0.26, 0.2)], c); g.box(0, 3.16, 0.84, 0.54, 0.14, 0.26, c);
       for (const sx of [-1, 1]) { g.box(sx * 0.42, 4.2, 0.72, 0.38, 0.22, 0.1, d); g.box(sx * 0.76, 3.05, 0.1, 0.14, 1.35, 0.5, c); g.box(sx * 1.08, 0.5, 0.05, 0.2, 1.6, 0.6, c); }
       g.box(0, 2.86, 0.78, 0.62, 0.1, 0.12, d); g.box(0, 2.6, 0.66, 0.72, 0.2, 0.2, c);
+      g.shadowBox(0, 0, 0, 2.0, 1.25, 5.4);
     });
   }
 
@@ -952,6 +1102,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     },
     build(g) {
       const H = (x, z) => { const r = Math.hypot(x, z); let h = ss(46, 220, r) * (fbm(x * 0.012, z * 0.012, 3) * 70 + 8) + ss(50, 110, -z) * 14; if (Math.abs(x) < 14 && z > 26) h -= ss(26, 70, z) * 7 * ss(14, 8, Math.abs(x)); return h; };
+      g.gy = H;
       const gravel = hex('#D2CABA'), moss = hex('#5D7F52'), floor = hex('#4A5F42');
       g.disc(0, 0, { R: 420, rings: 30, sectors: 60, pow: 2.2, h: H, col: (x, y, z) => {
         if ((Math.abs(x) < 12 && z > -22 && z < 80) || Math.hypot(x, z) < 15) return mix3(gravel, hex('#C3BAA8'), vnoise(x * 0.6, z * 0.6));
@@ -1039,6 +1190,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
         const c = coast(z); if (x < c + 14) h = Math.max(h, lerp(-1.2, 2.4 + ss(0, 420, c - x) * (fbm(x * 0.006, z * 0.006, 4) * 120 + 6), ss(c + 14, c - 10, x)));
         return h;
       };
+      g.gy = H;
       this.H = H;
       const sand = hex('#EFE2C4'), sand2 = hex('#E0D0AC');
       g.disc(0, 0, { R: 900, rings: 42, sectors: 76, pow: 2.3, h: H, col: (x, y, z) => {
@@ -1081,6 +1233,13 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       // 本島：沙灘、椰子樹、飯店
       for (let z = -220; z < 260; z += 17) { const x = coast(z) - 16 - rnd() * 6; palm(g, x, H(x, z) - 0.2, z, 8 + rnd() * 4, { lean: 0.08, fronds: 9, c1: p1, c2: p2 }); }
       for (let i = 0; i < 26; i++) { const z = -260 + rnd() * 560, x = coast(z) - 34 - rnd() * 70, w = 8 + rnd() * 12; g.nightOn(0.3 + (i % 4) * 0.15); g.box(x, H(x, z) - 0.5, z, w, 5 + rnd() * rnd() * 26, 10 + rnd() * 10, [K.wall, hex('#E9DCC8'), hex('#D5DBE0'), hex('#F0E6D6')][(rnd() * 4) | 0], { topCol: hex('#B9B4AA') }); } g.nightOff();
+      // 12/31：鳥居兩旁的門松、注連繩，參道上的初詣旗和多一點來參拜的人
+      { const ry = faceTo(TX, TZ), dx = Math.sin(ry), dz = Math.cos(ry), px = dz, pz = -dx, Y = (x, z) => this.ground(x, z);
+        for (const s of [-1, 1]) { const x = TX + dx * 1.3 + px * s * 4.3, z = TZ + dz * 1.3 + pz * s * 4.3; kadomatsu(g, x, H(x, z) - 0.05, z, 1.7, ry); }
+        shimenawa(g, TX + dx * 0.3, H(TX, TZ) - 0.1 + 3.4 * 1.45, TZ + dz * 0.3, ry, 5.6);
+        for (const t of [4, 8.5, 13, 20]) for (const s of [-1, 1]) { const x = 0.949 * t - 0.316 * s * 2.5, z = 0.316 * t + 0.949 * s * 2.5; nobori(g, x, Y(x, z) - 0.05, z, ry + (s > 0 ? 0 : Math.PI), s > 0 ? K.verm : K.white, s > 0 ? K.white : K.verm); }
+        const P = (x, z, c, sc) => person(g, x, H(x, z), z, faceTo(x, z, 47, 5), c, sc); P(30.5, 12.4, K.c2); P(31.3, 13.1, K.c5, 0.95); P(41.2, 9.8, K.c3); P(41.9, 10.5, K.white, 0.72); P(42.2, 5.6, K.c4); P(19.4, 9.6, K.c1, 0.95); }
+      shoreFoam(g, H, { R: 235 });
       g.part('clouds'); for (const [a, e, s] of [[20, 13, 0.9], [80, 9, 0.8], [140, 17, 0.7], [200, 12, 1], [262, 22, 0.8], [318, 26, 0.7]]) cloud(g, a, e, 780, s, hex('#FFF3E2'));
       g.part('birds'); for (let i = 0; i < 4; i++) { const a = i * 1.3, x = Math.cos(a) * (34 + i * 5), z = Math.sin(a) * (34 + i * 5), y = i * 2.2, c = K.white, tx = -Math.sin(a), tz = Math.cos(a); g.leaf([x, y, z], [x + tx * 0.5, y, z + tz * 0.5], [x + Math.cos(a) * 1.5 + tx * 0.2, y + 0.5, z + Math.sin(a) * 1.5 + tz * 0.2], [x + Math.cos(a) * 0.7, y + 0.1, z + Math.sin(a) * 0.7], c, 0.6); g.leaf([x, y, z], [x - Math.cos(a) * 0.7, y + 0.1, z - Math.sin(a) * 0.7], [x - Math.cos(a) * 1.5 + tx * 0.2, y + 0.5, z - Math.sin(a) * 1.5 + tz * 0.2], [x + tx * 0.5, y, z + tz * 0.5], c, 0.6); }
     },
@@ -1093,6 +1252,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     ],
     // 小島：兩邊都是浪，島上蒲葵葉沙沙響
     sound: { step: 'sand', beds: [{ k: 'sea', g: 0.7, rate: 0.12 }, { k: 'sea', g: 0.4, rate: 0.16, dir: 170 }, { k: 'wind', g: 0.35 }, { k: 'rustle', g: 0.6, at: [40, -6], r: 22 }], ev: [{ k: 'bird', every: [9, 20], g: 0.14 }] },
+    swash: { amp: 0.3 },
     surf: (x) => (x < 1 ? 'stone' : 'sand'),
     walkers: [{ pts: [[-26, -0.8], [-4, -0.8]], v: 1.1, col: K.c4 }, { pts: [[-1.5, -7], [5, -16], [9.5, -25]], v: 0.9, ph: 6, col: K.c1 }],
     motion: { clouds: slowSpin(0.3), birds: (m, t) => M4.pose(m, 14, 20 + Math.sin(t * 0.5) * 2, -34, -t * 0.22) },
@@ -1102,7 +1262,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     ],
     hotspots: [
       { id: 'oni', name: '鬼之洗衣板', jp: '鬼の洗濯板', pos: [8, 0.6, 26], fov: 44, dolly: 5, text: '硬的砂岩和軟的泥岩一層層交疊，被海浪長年沖刷，就變成一條條像洗衣板的岩石。退潮時露出更多，可以找潮池裡的小生物。', facts: [['退潮時', '露出最多']] },
-      { id: 'torii', name: '青島神社鳥居', jp: '青島神社', pos: [27, 9.5, 9], fov: 40, dolly: 9, text: '沙灘盡頭的朱紅鳥居，穿過去就是以結緣聞名的青島神社。', facts: [['結緣', '神社最有名的']] },
+      { id: 'torii', name: '青島神社鳥居', jp: '青島神社', pos: [27, 9.5, 9], fov: 40, dolly: 9, text: '沙灘盡頭的朱紅鳥居，穿過去就是以結緣聞名的青島神社。12/31 來，鳥居兩旁已經擺好迎接新年的門松，參道上插著初詣的旗子。', facts: [['結緣', '神社最有名的']] },
       { id: 'bridge', name: '弥生橋', jp: '弥生橋', pos: [-42, 3.6, 0], fov: 40, dolly: 6, text: '回頭看：連接本島和青島的步道橋，走過來就上島了。對岸是沙灘和成排的椰子樹。', facts: [['步行', '過橋上島']] },
       { id: 'biro', name: '亞熱帶植物林', jp: '青島亜熱帯性植物群落', pos: [70, 13, -30], fov: 42, dolly: 8, text: '整座島長滿蒲葵（ビロウ）等亞熱帶植物，是國家指定的特別天然記念物。繞島一圈約 1.5 公里。', facts: [['約 1.5 km', '小島周長'], ['特別天然記念物', '植物群落']] },
     ],
@@ -1125,6 +1285,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
         const c = coast(z); h = lerp(h, -4, ss(c - 62, c, x) * ss(22, 30, x));
         return x > 8 && x < 14 && Math.abs(z) < 17 ? 39 : h;
       };
+      g.gy = H;
       this.H = H;
       g.disc(0, 0, { R: 900, rings: 46, sectors: 80, pow: 2.3, h: H, col: (x, y, z, ny) => {
         if (y < 1) return hex('#6E675C');
@@ -1147,6 +1308,8 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       // 鞦韆架（座椅是會擺動的部件）
       const SW = this.swingAt;
       g.at(SW[0], H(SW[0], SW[2]), SW[2], this.swingRy, 1, () => { for (const sz of [-1.5, 1.5]) for (const sx of [-1, 1]) g.quad([sx * 1.3, 0, sz - 0.08], [sx * 1.3, 0, sz + 0.08], [0, 3.3, sz + 0.08], [0, 3.3, sz - 0.08], K.white), g.quad([sx * 1.3, 0, sz + 0.08], [sx * 1.3, 0, sz - 0.08], [0, 3.3, sz - 0.08], [0, 3.3, sz + 0.08], K.white); g.box(0, 3.24, 0, 0.14, 0.14, 3.2, K.white); });
+      shoreFoam(g, H, { R: 250, cx: 110, step: 4 });
+      kites(g, [[26, 62, 0, 2.4], [37, 70, 2.2, 2.4], [18, 77, 4.5, 2.2]]);
       g.part('clouds'); for (const [a, e, s] of [[40, 12, 1], [88, 20, 0.8], [130, 9, 0.9], [200, 24, 0.8], [270, 14, 1], [330, 20, 0.8]]) cloud(g, a, e, 780, s);
       g.part('swing');
       for (const sz of [-0.34, 0.34]) g.box(0, -2.5, sz, 0.04, 2.5, 0.04, K.roof2);
@@ -1162,10 +1325,11 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       { name: '摩艾背後的海崖', at: [45, -8], yaw: 36, pitch: -12, via: [[20, -17.5], [6, -19.5]] },
     ],
     // 面海的草坡：風最大聲，海在坡下遠遠的
-    sound: { step: 'grass', beds: [{ k: 'wind', g: 0.6, tone: 440 }, { k: 'sea', g: 0.38, rate: 0.11, dir: 80 }, { k: 'rustle', g: 0.4 }], ev: [{ k: 'bird', every: [10, 24], g: 0.15 }] },
+    sound: { step: 'grass', beds: [{ k: 'wind', g: 0.6, tone: 440 }, { k: 'sea', g: 0.38, rate: 0.11, dir: 80 }, { k: 'rustle', g: 0.4 }], ev: [{ k: 'bird', every: [10, 24], g: 0.15 }, { k: 'kite', every: [16, 38], g: 0.13 }] },
+    swash: { amp: 0.4 },
     walkers: [{ pts: [[-5, 3], [-5, 12], [-7.5, 12], [-7.5, 3]], loop: true, v: 0.9, col: K.c5 }],
     motion: {
-      clouds: slowSpin(0.3),
+      clouds: slowSpin(0.3), kites: circling(50, -12, 0.17),
       swing(m, t) { return M4.pose(m, 3, 43.0, 17.5, 0.3, Math.sin(t * 1.9) * 0.55); },
       ship(m, t) { return M4.pose(m, 520, 0, ((t * 2.4 + 260) % 900) - 450, Math.PI / 2); },
     },
@@ -1305,7 +1469,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     for (let i = 0; i <= 3; i++) { const t = i / 3; rings.push(g.ring(x + lx * t * t, y + h * 0.8 * t, z + lz * t * t, h * 0.045 * (1.3 - 0.6 * t), 5)); }
     g.loft(rings, hex('#5A4238'), { top: false });
     for (let i = 0; i < 4; i++) { const b = a + i * 1.9, r = h * (0.34 - i * 0.045), k = i ? h * 0.2 : 0; g.blob(x + lx + Math.cos(b) * k, y + h * (0.74 + i * 0.075), z + lz + Math.sin(b) * k, r, h * 0.085, r * 0.85, i & 1 ? c1 : c2, { seg: 7, rings: 3, jit: 0.3 }); }
-    g.windOff();
+    g.windOff(); g.shadowDisc(x, y + 0.2, z, h * 0.045, h * 0.78, 0.9, 4, true); g.shadowDisc(x + lx, y + 0.2, z + lz, h * 0.33, h * 0.82, 0.9, 7, true, 2);
   }
   /* 一叢芒草：細細的稈，頂端是斜垂的花穗 */
   function susuki(g, x, y, z, h, col, tip, n) {
@@ -1324,6 +1488,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       g.blob(0, 0.62, 0, 0.32, 0.3, 0.52, hex('#F3EEDF'), { seg: 6, rings: 3, jit: 0.25 });
       g.box(0, 0.58, 0.5, 0.2, 0.24, 0.26, hex('#2E2A28'));
       for (const sx of [-0.16, 0.16]) for (const sz of [-0.28, 0.28]) g.box(sx, 0, sz, 0.08, 0.38, 0.08, hex('#2E2A28'), { top: false });
+      g.shadowDisc(0, 0, 0.05, 0.42, 0.8, 1, 6);
     });
   }
   function cow(g, x, y, z, ry) {
@@ -1331,6 +1496,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       g.box(0, 0.7, 0, 0.62, 0.66, 1.5, K.white); g.box(0.02, 0.96, 0.2, 0.64, 0.4, 0.5, K.black); g.box(-0.02, 0.74, -0.5, 0.64, 0.4, 0.36, K.black);
       g.box(0, 0.86, 0.95, 0.36, 0.4, 0.46, K.white); g.box(0, 0.84, 1.2, 0.26, 0.2, 0.12, hex('#E8B7A8'));
       for (const sx of [-0.2, 0.2]) for (const sz of [-0.56, 0.56]) g.box(sx, 0, sz, 0.14, 0.7, 0.14, K.white, { top: false });
+      g.shadowBox(0, 0, 0.15, 0.7, 1.9, 1.3);
     });
   }
   function ferryHull(g) {
@@ -1380,6 +1546,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
         const s = shore(z), h = G + ss(26, 220, x) * 9 + (vnoise(x * 0.05, z * 0.05) - 0.5) * 0.5 * ss(8, 30, Math.hypot(x, z));
         return lerp(h, -4, ss(s + 3, s - 5, x));
       };
+      g.gy = H;
       g.disc(0, 0, { R: 900, rings: 46, sectors: 80, pow: 2.3, h: H, col: (x, y, z) => {
         if (x < -600) return y < 3.2 ? mix3(hex('#C9C6BE'), hex('#B4B2AC'), vnoise(x * 0.05, z * 0.05)) : mix3(hex('#5E8263'), hex('#49704F'), vnoise(x * 0.02, z * 0.02));
         if (y < 1.1) return K.lava;
@@ -1411,6 +1578,8 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       g.box(-52, 0.2, -214, 40, 1.4, 9, hex('#B8B4AA')); g.box(-36, 1.6, -226, 22, 7, 12, hex('#E6E2DA'));
       { const tones = [hex('#F2EEE6'), hex('#E4DFD6'), hex('#D6D8DA'), hex('#F5E9D8'), hex('#C9CED4')];
         for (let i = 0; i < 150; i++) { const x = -706 - rnd() * 44, z = -540 + rnd() * 1080, tall = rnd() < 0.12; g.nightOn(0.25 + (i % 5) * 0.12); g.box(x, 2, z, 12 + rnd() * 20, tall ? 26 + rnd() * 26 : 6 + rnd() * 12, 12 + rnd() * 20, tones[(rnd() * 5) | 0]); } g.nightOff(); }   // 天黑後對岸一整排燈火
+      shoreFoam(g, H, { R: 170, cx: -20 });
+      kites(g, [[22, 26, 1, 2.2], [31, 33, 3.9, 2.2]]);
       g.part('clouds'); for (const [a, e, s] of [[20, 16, 0.8], [130, 30, 0.7], [205, 14, 0.9], [262, 20, 1], [300, 11, 0.8], [338, 24, 0.7]]) cloud(g, a, e, 780, s);
       g.part('ferry'); g.at(0, 0, 0, 0, 2.6, () => ferryHull(g));
     },
@@ -1424,11 +1593,12 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     ],
     routes: { '0-1': [] },
     // 海在西邊輕輕拍岸；足湯的水聲沿著水道一路都有
-    sound: { step: 'grass', beds: [{ k: 'sea', g: 0.7, rate: 0.1, dir: 262 }, { k: 'water', g: 0.7, r: 5, at: (t, e) => [-2.4, clamp(e[2], -9, 28)] }, { k: 'wind', g: 0.3 }], ev: [{ k: 'bird', every: [8, 20], g: 0.16 }, { k: 'horn', every: [45, 90], g: 0.12, dir: 250 }] },
+    sound: { step: 'grass', beds: [{ k: 'sea', g: 0.7, rate: 0.1, dir: 262 }, { k: 'water', g: 0.7, r: 5, at: (t, e) => [-2.4, clamp(e[2], -9, 28)] }, { k: 'wind', g: 0.3 }], ev: [{ k: 'bird', every: [8, 20], g: 0.16 }, { k: 'horn', every: [45, 90], g: 0.12, dir: 250 }, { k: 'kite', every: [16, 38], g: 0.13 }] },
+    swash: { amp: 0.13 },
     surf: (x, z) => ((x > -0.3 && x < 2.8) || x < -15 || (Math.abs(z - 10) < 1 && x < 0 && x > -4.8) ? 'stone' : 'grass'),
     walkers: [{ pts: [[3, -27], [3, 0]], v: 1, col: K.c5 }],
     motion: {
-      clouds: slowSpin(0.28),
+      clouds: slowSpin(0.28), kites: circling(-24, 8, 0.19),
       ferry(m, t) { const p = ashiFerry(t); return M4.pose(m, p[0], 0, p[2], -0.22); },
     },
     emitters: [
@@ -1460,6 +1630,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
         const h = G + ss(-40, -170, n) * (38 + fbm(x * 0.012, z * 0.012, 3) * 90) + ss(-64, -240, x) * (20 + fbm(x * 0.01 + 3, z * 0.01, 3) * 60);
         return lerp(h, -4, ss(60, 78, S(x, z)));
       };
+      g.gy = H;
       g.disc(0, 0, { R: 900, rings: 46, sectors: 80, pow: 2.3, h: H, col: (x, y, z) => {
         if (y < 0.6) return hex('#7B7468');
         if (y > G + 1.2) return mix3(hex('#3F6A47'), hex('#55804F'), vnoise(x * 0.06, z * 0.06));
@@ -1513,6 +1684,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       for (let i = 0; i < 34; i++) { const x = -70 + rnd() * 40, z = -30 - rnd() * 34, y = H(x, z), h = 9 + rnd() * 5; g.cyl(x, y, z, 0.13, 0.1, h, 4, hex('#8FB573'), { top: false }); g.blob(x, y + h, z, 1.3, 1.9, 1.3, hex('#A3C77B'), { seg: 5, rings: 3, jit: 0.3 }); }
       for (let i = 0; i < 26; i++) { const x = -90 - rnd() * 160, z = -30 + rnd() * 240; g.blob(x, H(x, z) + 4, z, 6 + rnd() * 4, 6 + rnd() * 2, 6 + rnd() * 4, mix3(hex('#3F6A47'), hex('#5E8D4C'), rnd()), { seg: 6, rings: 3, jit: 0.35 }); }
       { const P = (x, z, ry, c, s) => person(g, x, G + 0.03, z, ry, c, s); P(2.2, -5.2, 1.9, K.c1); P(3.0, -4.6, 1.9, K.c3, 0.74); P(19, 1.2, 1.5, K.c2); P(-18.4, 2.4, 1.7, K.c4); P(-1.7, 17.5, 0.1, K.c5, 0.95); P(8.2, -13.6, faceTo(8.2, -13.6, 12, -13), K.white); }
+      koi(g, G + 0.09, [[6.3, 0.3, hex('#F07A2A')], [7.0, 1.4, K.white, 1.15, hex('#D8402A')], [7.6, 2.9, hex('#E8B33C')], [6.1, 3.6, hex('#D8402A'), 0.9], [7.3, 4.8, K.white, 1.1, hex('#F07A2A')], [6.7, 5.6, hex('#3A3432')], [6.5, 2.2, hex('#F07A2A'), 0.85], [7.7, 0.9, K.white, 1, hex('#D8402A')]]);
       g.part('clouds'); for (const [a, e, s] of [[60, 22, 0.8], [140, 16, 0.9], [196, 26, 0.7], [250, 14, 0.9], [318, 22, 0.8], [20, 30, 0.6]]) cloud(g, a, e, 780, s);
     },
     here: '圓形廣場', ground: (x, z) => 6 + (x > 14.4 && x < 20.4 && Math.abs(z - 6.5) < 0.9 ? 0.35 * ss(14.4, 15.1, x) : 0),
@@ -1528,7 +1700,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     sound: { step: 'gravel', beds: [{ k: 'wind', g: 0.38 }, { k: 'rustle', g: 0.6 }, { k: 'sea', g: 0.5, rate: 0.11, dir: 100, amp: (t, e) => 0.4 + 0.6 * ss(10, 46, e[0]) }, { k: 'water', g: 0.3, at: [24, 10], r: 8 }], ev: [{ k: 'bird', every: [5, 14], g: 0.2 }] },
     surf: (x, z) => (x > 14.4 && x < 20.4 && Math.abs(z - 6.5) < 0.9 ? 'stone' : 'gravel'),
     walkers: [{ pts: [[24, -0.85], [42, -0.85]], v: 1, col: K.c1 }, { pts: [[-5, 10], [-5, 25]], v: 0.9, ph: 5, col: K.c4 }],
-    motion: { clouds: slowSpin(0.26) },
+    motion: { clouds: slowSpin(0.26), koi: (m, t) => M4.pose(m, 24, 0, 10, -t * 0.09) },
     emitters: [{ o: [polar(107, 770)[0], 196, polar(107, 770)[1] + 104], v: [-2.4, 7.5, 4], sp: [6, 2, 6], a: [0.94, 0.89, 0.86, 0.9], b: [1, 0.94, 0.88, 0], sz: [11, 56], life: 16, turb: 16, n: 46, soft: 0.25 }],
     hotspots: [
       { id: 'shakkei', name: '借景・櫻島', jp: '桜島と錦江湾', pos: [polar(107, 770)[0], 226, polar(107, 770)[1] - 109], fov: 40, dolly: 9, text: '這座庭園最有名的設計：把海對面的櫻島當成假山、錦江灣當成池塘，叫做「借景」。', facts: [['1658 年', '島津光久建造'], ['借景', '櫻島＋錦江灣']] },
@@ -1559,6 +1731,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       water: { near: hex('#C88E7C'), far: hex('#E9B796'), glint: [1, 0.72, 0.45], rip: 0.4 },
     },
     build(g) {
+      g.gy = kaiH;
       const rnd = g.rnd, D = KAI_Y + 0.38, gold = hex('#E6CF94'), gold2 = hex('#D2B77C'), tip = hex('#FBF0D2');
       const col = (x, y, z) => {
         const r = Math.hypot(x, z);
@@ -1653,6 +1826,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     build(g) {
       const rnd = g.rnd;
       const H = bokuH;
+      g.gy = H;
       const g1 = hex('#B7CB82'), g2 = hex('#9FBD6E'), g3 = hex('#C9CF8E');
       g.disc(0, 0, { R: 900, rings: 46, sectors: 80, pow: 2.3, h: H, col: (x, y, z) => {
         const r = Math.hypot(x, z), u = 0.707 * x + 0.707 * z;
@@ -1702,7 +1876,11 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     ],
     // 開闊的牧場：風和鳥
     sound: { step: 'grass', beds: [{ k: 'wind', g: 0.5, tone: 450 }, { k: 'rustle', g: 0.3 }], ev: [{ k: 'bird', every: [7, 18], g: 0.2 }] },
-    walkers: [{ pts: [[2.6, 7], [4, 16], [4.2, 26], [3.2, 36]], v: 1, col: K.c3 }],
+    walkers: [{ pts: [[2.6, 7], [4, 16], [4.2, 26], [3.2, 36]], v: 1, col: K.c3 },
+      // 圍欄裡三隻會走動的羊：走幾步、停下來、再走
+      { pts: [[8, -12], [12, -9], [17, -8.5], [14, -12]], loop: true, v: 0.5, rest: [5, 7], gait: 9, bob: 0.6, make: (g) => sheep(g, 0, 0, 0, 0, 1.05) },
+      { pts: [[20, -20], [25, -17], [23, -12], [19, -15]], loop: true, v: 0.45, ph: 4, rest: [4, 8], gait: 9, bob: 0.6, make: (g) => sheep(g, 0, 0, 0, 0, 0.95) },
+      { pts: [[10, -18], [14, -22], [18, -19], [13, -16]], loop: true, v: 0.55, ph: 9, rest: [6, 5], gait: 9, bob: 0.6, make: (g) => sheep(g, 0, 0, 0, 0, 1) }],
     motion: { clouds: slowSpin(0.3) },
     hotspots: [
       { id: 'peak', name: '高千穗峰', jp: '高千穂峰', pos: [polar(318, 1040)[0], 372, polar(318, 1040)[1]], fov: 42, dolly: 10, text: '牧場就在高千穗峰的山腳，抬頭就是這座神話裡天孫降臨的山，山頂插著一把「天之逆鉾」。', facts: [['1,574 m', '海拔']] },
@@ -1733,6 +1911,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
         if (Math.abs(z) < 10.6 && x > -27.6) return x < c ? TY : h;
         return lerp(h, top, ss(c, c - 3.2, x));
       };
+      g.gy = H;
       const col = (x, y, z, ny) => {
         if (y < 0.5) return hex('#6B6257');
         if (ny < 0.74) return mix3(mix3(rk1, rk3, vnoise(x * 0.2, y * 0.25)), rk2, ss(0.3, 0.7, vnoise(z * 0.15, y * 0.5)));
@@ -1774,6 +1953,14 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       for (let i = 0; i < 60; i++) { const x = -10 - rnd() * 120, z = -150 + rnd() * 300; if (Math.abs(z) < 11 && x > -28) continue; const y = H(x, z); if (y < 30) continue; g.blob(x, y + 3, z, 4.5 + rnd() * 3, 4 + rnd() * 2, 4.5 + rnd() * 3, mix3(hex('#3F7048'), hex('#5E8D4C'), rnd()), { seg: 6, rings: 3, jit: 0.35 }); }
       // 丟運玉的人、參拜的人
       { const P = (x, z, ry, c, s) => person(g, x, TY + 0.04, z, ry, c, s); P(6.5, 6.2, Math.PI / 2, K.c1); P(6.5, 7.2, Math.PI / 2, K.c3, 0.72); P(6.5, 10, Math.PI / 2, K.c2); P(6.4, -5, Math.PI / 2, K.c4, 0.95); P(-11.2, -2.7, -Math.PI / 2, K.c5); P(-11.3, -1.8, -Math.PI / 2, K.white, 0.75); P(-2.8, -9.5, 0.2, K.c2); }
+      // 12/31：本殿前的門松、洞口的注連繩、石階旁的初詣旗
+      { for (const s of [-1, 1]) kadomatsu(g, -10.7, TY + 0.05, s * 3.7, 1.5, Math.PI / 2);
+        shimenawa(g, -6.5, TY + 7.6, 0, Math.PI / 2, 15);
+        for (let z = -17; z > -56; z -= 7.5) nobori(g, -3.9, L(z) + 0.2, z, Math.PI / 2, K.verm, K.white);
+        for (const z of [-8.3, 8.3]) nobori(g, -4.4, TY + 0.05, z, Math.PI / 2, K.white, K.verm);
+        const P = (x, z, ry, c, s) => person(g, x, TY + 0.05, z, ry, c, s); P(-10.6, -6.3, -Math.PI / 2, K.c3); P(-10.6, 6.1, -Math.PI / 2, K.c1, 0.95); P(1.2, -6.4, 2.6, K.c4); P(2.1, -6.9, -2.4, K.c5, 0.72); }
+      shoreFoam(g, H, { R: 150, cx: 40 });
+      kites(g, [[20, 32, 0.5, 2.2], [29, 40, 3.4, 2.2]]);
       g.part('clouds'); for (const [a, e, s] of [[40, 14, 0.9], [78, 22, 0.8], [112, 10, 1], [150, 18, 0.9], [18, 30, 0.6], [176, 30, 0.7]]) cloud(g, a, e, 800, s);
     },
     here: '欄杆邊',
@@ -1786,15 +1973,16 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     ],
     routes: { '2-4': [] },
     // 崖下的浪打在岩石上；走進洞窟或爬上石階，浪聲就遠了
-    sound: { step: 'stone', beds: [{ k: 'sea', g: 0.95, rate: 0.15, dir: 90, amp: (t, e) => (0.5 + 0.5 * ss(-9, -2, e[0])) * (0.45 + 0.55 * ss(-60, -15, e[2])) }, { k: 'sea', g: 0.3, rate: 0.11 }, { k: 'wind', g: 0.3 }], ev: [{ k: 'bird', every: [14, 30], g: 0.1 }] },
+    sound: { step: 'stone', beds: [{ k: 'sea', g: 0.95, rate: 0.15, dir: 90, amp: (t, e) => (0.5 + 0.5 * ss(-9, -2, e[0])) * (0.45 + 0.55 * ss(-60, -15, e[2])) }, { k: 'sea', g: 0.3, rate: 0.11 }, { k: 'wind', g: 0.3 }], ev: [{ k: 'bird', every: [14, 30], g: 0.1 }, { k: 'kite', every: [16, 38], g: 0.13 }] },
+    swash: { amp: 0.35 },
     walkers: [{ pts: [[-1.6, -16], [-1.6, -50]], v: 0.85, col: K.c2 }],
-    motion: { clouds: slowSpin(0.3) },
+    motion: { clouds: slowSpin(0.3), kites: circling(36, -6, 0.2) },
     emitters: [
       { o: [24, 0.5, 2], v: [-0.5, 0.5, 0], sp: [13, 0.3, 30], a: [1, 1, 1, 0.75], b: [1, 1, 1, 0], sz: [0.5, 1.7], life: 3.4, turb: 0.6, n: 64, soft: 0.1 },
       { o: [-12.4, 12.4, 0], v: [0.1, 0.5, 0], sp: [0.4, 0.2, 0.8], a: [1, 1, 1, 0.3], b: [1, 1, 1, 0], sz: [0.3, 1.1], life: 5, turb: 0.3, n: 14, soft: 0 },
     ],
     hotspots: [
-      { id: 'honden', name: '洞窟裡的本殿', jp: '本殿', pos: [-13.5, 15.2, 0], fov: 48, dolly: 5, text: '本殿蓋在面向太平洋的天然洞窟裡，朱紅色的社殿整個藏在岩洞中。祭祀的是神武天皇的父親，以祈求安產、育兒出名。', facts: [['洞窟內', '本殿'], ['安產・育兒', '祈願']] },
+      { id: 'honden', name: '洞窟裡的本殿', jp: '本殿', pos: [-13.5, 15.2, 0], fov: 48, dolly: 5, text: '本殿蓋在面向太平洋的天然洞窟裡，朱紅色的社殿整個藏在岩洞中。祭祀的是神武天皇的父親，以祈求安產、育兒出名。12/31 來，本殿前已經擺上門松，準備迎接新年的初詣。', facts: [['洞窟內', '本殿'], ['安產・育兒', '祈願']] },
       { id: 'kame', name: '龜石與運玉', jp: '亀石・運玉', pos: [18.5, 4.6, 4], fov: 30, dolly: 5, text: '欄杆下面那顆像烏龜的岩石，背上用繩子圍了一個小凹洞。男生用左手、女生用右手，把陶土做的「運玉」丟進去，願望就會實現。', facts: [['男左女右', '投運玉'], ['5 顆', '一組']] },
       { id: 'stairs', name: '往下走的參道', jp: '下り宮', pos: [0.5, 21, -42], fov: 46, dolly: 8, text: '一般神社是往上爬，這裡卻是沿著海邊懸崖一路往下走石階才到本殿，在日本很少見。回程是上坡，阿嬤慢慢走。', facts: [['下行參拜', '日本少見']] },
       { id: 'sea', name: '日向灘的奇岩', jp: '日向灘', pos: [58, 6, -34], fov: 38, dolly: 10, text: '洞窟外就是太平洋（日向灘）。海浪把岩石削成一層一層，和下午要去的青島「鬼之洗衣板」是同一種地形。', facts: [['下一站', '日南太陽花園的摩艾']] },
@@ -1812,6 +2000,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     build(g) {
       const rnd = g.rnd, st1 = hex('#9C968A'), st2 = hex('#857F74'), tile = hex('#555B63'), wd = hex('#5B4334'), wd2 = hex('#463328'), soil = hex('#D6CCB4');
       const H = (x, z) => { const r = Math.hypot(x, z); return ss(-46, -130, z) * 12 * ss(260, 120, Math.abs(x)) + ss(230, 760, r) * Math.max(0, fbm(x * 0.0045 + 2, z * 0.0045, 4) * 280 - 70); };
+      g.gy = H;
       g.disc(0, 0, { R: 900, rings: 44, sectors: 76, pow: 2.3, h: H, col: (x, y, z) => {
         const r = Math.hypot(x, z);
         if (y > 14) return mix3(hex('#3F6A47'), hex('#5A8650'), vnoise(x * 0.02, z * 0.02));
@@ -1857,6 +2046,11 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
         g.loft([g.rect(sx * 38, 0, 20.4, 60, 1.3), g.rect(sx * 38, 0.95, 20.4, 60, 1)], st1); g.box(sx * 38, 0.95, 20.4, 59.6, 0.55, 0.8, hex('#4F8A57'));
       }
       { const P = (x, z, ry, c, s) => person(g, x, 0.03, z, ry, c, s); P(-2.9, -8.5, Math.PI, K.c1); P(-1.9, -8.2, Math.PI, K.c3, 0.72); P(2.7, -10.2, Math.PI, K.c2); P(-2.2, 9, 0.4, K.c4); P(2.2, 24, 0.1, K.c5, 0.95); P(3, 25, 0.1, K.white, 0.7); P(-2.2, 40, Math.PI, K.c2); }
+      // 1/1 元旦：大手門兩旁的門松、門楣的注連飾，武家屋敷門口也各擺一對小門松
+      { for (const s of [-1, 1]) kadomatsu(g, s * 3.85, 0.03, -13.1, 1.9, 0);
+        shimenawa(g, 0, 3.98, -13.55, 0, 4.4); g.blob(0, 3.78, -13.5, 0.2, 0.19, 0.2, hex('#F08A1C'), { seg: 6, rings: 3, jit: 0 }); g.box(0, 3.94, -13.5, 0.34, 0.07, 0.05, hex('#3C7A45'));
+        for (const sx of [-1, 1]) for (const dz of [-2.1, 2.1]) kadomatsu(g, sx * 4.55, 0.03, 46 + dz, 0.95, sx * -Math.PI / 2);
+        const P = (x, z, ry, c, s) => person(g, x, 0.03, z, ry, c, s); P(-1.6, -5.2, Math.PI, K.c5); P(-0.7, -4.9, Math.PI, K.c4, 0.72); P(1.9, 5.4, Math.PI, K.c3, 0.95); }
       g.part('clouds'); for (const [a, e, s] of [[30, 30, 0.7], [84, 20, 0.9], [140, 28, 0.7], [208, 18, 0.9], [270, 24, 0.8], [330, 34, 0.6]]) cloud(g, a, e, 780, s);
     },
     here: '大手門前',
@@ -1872,7 +2066,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     walkers: [{ pts: [[2.8, 20], [2.8, -5]], v: 1.1, col: K.c5 }, { pts: [[-28, 17.8], [18, 17.8]], v: 1.2, ph: 20, col: K.c4 }],
     motion: { clouds: slowSpin(0.3) },
     hotspots: [
-      { id: 'otemon', name: '大手門', jp: '大手門', pos: [0, 6.6, -14], fov: 52, dolly: 3, text: '飫肥城的正門。1978 年用樹齡百年以上的飫肥杉重建，據說整座門沒有用一根釘子。', facts: [['1978 年', '重建'], ['飫肥杉', '樹齡百年以上']] },
+      { id: 'otemon', name: '大手門', jp: '大手門', pos: [0, 6.6, -14], fov: 52, dolly: 3, text: '飫肥城的正門。1978 年用樹齡百年以上的飫肥杉重建，據說整座門沒有用一根釘子。元旦來，門口兩旁擺著迎接年神的門松。', facts: [['1978 年', '重建'], ['飫肥杉', '樹齡百年以上']] },
       { id: 'ishigaki', name: '石牆與白壁', jp: '石垣・白壁', pos: [-21, 4.9, -14], fov: 46, dolly: 2, text: '飫肥是伊東家 5 萬 1 千石的城下町，為了這座城和薩摩的島津家爭了上百年。石牆、白壁和武家屋敷保存得很完整，被叫做「九州小京都」。', facts: [['5 萬 1 千石', '飫肥藩'], ['九州小京都', '別名']] },
       { id: 'sugi', name: '飫肥杉', jp: '飫肥杉', pos: [-24, 30, -56], fov: 52, dolly: 9, text: '城門後面高高的杉樹就是有名的飫肥杉。舊本丸遺跡有四棵圍成方形的「幸福杉」，據說站在正中間會得到幸福的力量。', facts: [['4 棵', '幸福杉']] },
       { id: 'town', name: '城下町', jp: '城下町・大手門通り', pos: [0, 2.6, 40], fov: 46, dolly: 9, text: '回頭是筆直的大手門通，兩旁是石牆和武家屋敷。名產是甜甜的炸魚板「おび天」和厚燒玉子；1/1 元旦哪些店有開，到現場再看。', facts: [['おび天', '甜的炸魚板'], ['1/1', '營業現場確認']] },
@@ -1941,6 +2135,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     }
     // 雲、遠山這些「被天光照亮」的顏色跟著天色變暗變暖；本來就是夜景的場景（霓虹、路燈）不動
     o.emK = L.dark ? [1, 1, 1] : [Math.min(1.4, g.em[0] / g0.em[0]), Math.min(1.4, g.em[1] / g0.em[1]), Math.min(1.4, g.em[2] / g0.em[2])];
+    o.shK = Math.min(0.34, lum3(o.sunC) * 0.45);   // 影子的濃淡跟著直射光：正午最清楚，太陽下山就淡掉，月光下只剩一點點
     o.night = 1 - ss(-5, 2, el);   // 天快黑時燈一盞一盞亮起來
     return o;
   }
@@ -1960,7 +2155,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
      有 at 的聲音會照距離變小、照方位分左右聲道；有 dir 的（整片海）只分方位。 */
   const Snd = (() => {
     const AC = window.AudioContext || window.webkitAudioContext;
-    let ctx = null, master = null, tap = null, on = false, G = null, scene = null, buf = {}, lastUp = 0, cueT = -1, dark = false;
+    let ctx = null, master = null, tap = null, on = false, G = null, scene = null, buf = {}, lastUp = 0, cueT = -1, dark = false, duck = 1;
     const out2 = [0, 0];
     function noise(pink) {
       // 多做一小段，把尾巴疊回開頭，循環播放時接縫才不會「答」一聲
@@ -1995,6 +2190,13 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
         for (let i = 0; i < n; i++) { const d = 0.06 + Math.random() * 0.07, [f, g] = tone(out, 'sine', t, d); f.setValueAtTime(f0 * (0.9 + Math.random() * 0.25), t); f.exponentialRampToValueAtTime(f0 * (1.15 + Math.random() * 0.5), t + d * 0.6); f.exponentialRampToValueAtTime(f0 * 0.95, t + d); g.setValueAtTime(0, t); g.linearRampToValueAtTime(0.5, t + 0.012); g.linearRampToValueAtTime(0, t + d); t += d + 0.05 + Math.random() * 0.12; }
         return t - t0;
       },
+      kite(out, t0) {   // 老鷹（黑鳶）：一聲拉長的哨音，尾巴抖著往下掉「嗶——悠嚕嚕嚕」
+        const d = 1.5 + Math.random() * 0.4, f0 = 2900 + Math.random() * 300, [f, g] = tone(out, 'sine', t0, d);
+        f.setValueAtTime(f0 * 0.86, t0); f.exponentialRampToValueAtTime(f0, t0 + 0.14); f.setValueAtTime(f0, t0 + 0.55); f.exponentialRampToValueAtTime(f0 * 0.68, t0 + d);
+        g.setValueAtTime(0, t0); g.linearRampToValueAtTime(0.42, t0 + 0.06); g.setValueAtTime(0.42, t0 + 0.5); g.linearRampToValueAtTime(0.3, t0 + d - 0.25); g.linearRampToValueAtTime(0, t0 + d);
+        const v = ctx.createOscillator(), vg = gain(0); v.frequency.value = 13; chain(v, vg); vg.connect(f); vg.gain.setValueAtTime(0, t0 + 0.5); vg.gain.linearRampToValueAtTime(170, t0 + 0.75); v.start(t0); v.stop(t0 + d + 0.05);
+        return d + 0.1;
+      },
       horn(out, t0) {   // 遠遠的渡輪汽笛
         const d = 1.5 + Math.random() * 0.8, f = filt('lowpass', 520, 0.7), g = gain(0); chain(f, g, out);
         for (const hz of [146, 185]) { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz; o.connect(f); o.start(t0); o.stop(t0 + d + 0.6); }
@@ -2026,9 +2228,9 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       g0.fired[e.k] = (g0.fired[e.k] || 0) + 1;
     }
     function build(sc) {
-      const def = sc.sound || {}, g0 = { g: gain(0), keep: [], bl: [], def, sc, timers: [], fired: {}, dead: false }; g0.g.connect(master);
+      const def = sc.sound || {}, g0 = { g: gain(0), keep: [], bl: [], def, sc, timers: [], fired: {}, dead: false, t0: ctx.currentTime }; g0.g.connect(master);
       for (const o of def.beds || []) { const dg = gain(0), p = panner(); BED[o.k](o, dg, g0.keep); if (p) chain(dg, p, g0.g); else dg.connect(g0.g); g0.bl.push({ o, dg, p }); }
-      (def.ev || []).forEach((e, i) => { const next = () => { g0.timers[i] = setTimeout(() => { if (g0.dead) return; if (on && ctx.state === 'running' && !document.hidden && !(dark && e.k === 'bird')) fire(g0, e); next(); }, (e.every[0] + Math.random() * (e.every[1] - e.every[0])) * 1000); }; next(); });
+      (def.ev || []).forEach((e, i) => { const next = () => { g0.timers[i] = setTimeout(() => { if (g0.dead) return; if (on && ctx.state === 'running' && !document.hidden && !(dark && (e.k === 'bird' || e.k === 'kite'))) fire(g0, e); next(); }, (e.every[0] + Math.random() * (e.every[1] - e.every[0])) * 1000); }; next(); });
       g0.g.gain.setTargetAtTime(1, ctx.currentTime, 0.4); cueT = -1; lastUp = 0;
       return g0;
     }
@@ -2042,7 +2244,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     }
     function set(v) {
       if (!AC) return false;
-      if (v) { if (!ctx) init(); if (ctx.state !== 'running') ctx.resume(); on = true; if (scene && (!G || G.sc !== scene || G.dead)) { drop(G); G = build(scene); } master.gain.setTargetAtTime(0.9, ctx.currentTime, 0.25); }
+      if (v) { if (!ctx) init(); if (ctx.state !== 'running') ctx.resume(); on = true; if (scene && (!G || G.sc !== scene || G.dead)) { drop(G); G = build(scene); } master.gain.setTargetAtTime(0.9 * duck, ctx.currentTime, 0.25); }
       else { on = false; if (ctx) { master.gain.setTargetAtTime(0, ctx.currentTime, 0.12); setTimeout(() => { if (!on && ctx.state === 'running') ctx.suspend(); }, 700); } }
       return on;
     }
@@ -2050,6 +2252,10 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     const STEP = { stone: ['bandpass', 1500, 0.9, 0.055, 0.42, 0.2], grass: ['lowpass', 700, 0.5, 0.09, 0.3, 0.1], gravel: ['bandpass', 3200, 0.7, 0.07, 0.34, 0.14], wood: ['bandpass', 330, 2.5, 0.08, 0.5, 0.24], sand: ['lowpass', 480, 0.4, 0.12, 0.28, 0.08] };
     return {
       ok: !!AC, get on() { return on; }, set, set dark(v) { dark = !!v; },
+      // 語音導覽在唸的時候，把現場聲音壓低
+      // 海浪聲現在唸到一個週期的哪裡（0–1）；畫面上的浪花照這個對拍
+      get wave() { const b = on && ctx && ctx.state === 'running' && G && !G.dead && (G.def.beds || []).find((x) => x.k === 'sea'); return b ? (((ctx.currentTime - G.t0) * (b.rate || 0.12)) % 1 + 1) % 1 : null; },
+      duck(v) { duck = v ? 0.3 : 1; if (on && ctx) master.gain.setTargetAtTime(0.9 * duck, ctx.currentTime, 0.3); }, get ducked() { return duck < 1; },
       scene(sc) { scene = sc; if (on && ctx) { drop(G); G = build(sc); } },
       // 每格畫面呼叫；自己節流，大約一秒十次
       update(eye, yaw, t) {
@@ -2284,17 +2490,54 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   }
   function say(html, ms) { hint.innerHTML = html; hint.classList.remove('off'); clearTimeout(hintT); hintT = setTimeout(hideHint, ms); }
 
+  /* ---------- 語音導覽：用手機內建的語音把說明卡唸出來 ---------- */
+  const Voice = (() => {
+    const SY = window.speechSynthesis, U = window.SpeechSynthesisUtterance, ok = !!(SY && U);
+    let v = null, known = false, tok = 0, on = false, auto = false, wd = 0, keep = [];
+    try { auto = localStorage.getItem('tour.voice') === '1'; } catch (e) { /* 無痕模式 */ }
+    // 找國語語音：台灣優先；找不到任何中文語音就不顯示按鈕（免得用英文腔硬唸）
+    function pick() {
+      if (!ok) return; let vs = []; try { vs = SY.getVoices() || []; } catch (e) { /* 有些瀏覽器這裡會丟例外 */ } if (!vs.length) return; known = true;
+      const zh = vs.filter((x) => /^(zh|cmn)/i.test(x.lang) && !/HK|MO|yue/i.test(x.lang)), tw = zh.filter((x) => /TW|Hant/i.test(x.lang));
+      v = tw.find((x) => x.localService) || tw[0] || zh.find((x) => x.localService) || zh[0] || null;
+    }
+    const usable = () => ok && !(known && !v);
+    function ui() {
+      const b = card.querySelector('[data-a="s"]'); if (!b) return; b.hidden = !usable();
+      b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', on ? '停止朗讀' : '把這段介紹唸出來'); b.innerHTML = on ? ICO.stop + '停止' : ICO.say + '朗讀';
+    }
+    function done() { tok++; on = false; clearInterval(wd); keep = []; Snd.duck(false); ui(); }
+    function say(h) {
+      pick(); if (!usable()) return;
+      const d = document.createElement('div'); d.innerHTML = h.name + '。' + h.text;
+      const parts = (d.textContent.match(/[^。！？!?]+[。！？!?]?/g) || []).map((s) => s.trim()).filter(Boolean); if (!parts.length) return;
+      const busy = SY.speaking || SY.pending; if (busy) SY.cancel();
+      const id = ++tok; on = true; ui(); Snd.duck(true);
+      // 一句一句排進去：整段太長時有些瀏覽器會唸到一半停掉
+      const go = () => { if (id !== tok) return; keep = parts.map((p, i) => { const u = new U(p); u.lang = v ? v.lang.replace('_', '-') : 'zh-TW'; if (v) u.voice = v; u.rate = 0.95; u.pitch = 1;
+        u.onerror = (e) => { if (id === tok && e.error !== 'interrupted' && e.error !== 'canceled') done(); }; if (i === parts.length - 1) u.onend = () => { if (id === tok) done(); }; return u; }); keep.forEach((u) => SY.speak(u)); };
+      if (busy) setTimeout(go, 90); else go();
+      // 有的瀏覽器不會回報唸完了：兩秒都沒在唸就當作結束
+      clearInterval(wd); let idle = 0; wd = setInterval(() => { if (id !== tok) return; if (!SY.speaking && !SY.pending) { if (++idle >= 3) done(); } else idle = 0; }, 700);
+    }
+    function stop() { if (!ok) return; if (on || SY.speaking || SY.pending) SY.cancel(); if (on) done(); }
+    if (ok) { pick(); if (SY.addEventListener) SY.addEventListener('voiceschanged', () => { pick(); ui(); }); window.addEventListener('pagehide', stop); document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); }); }
+    return { ok, usable, say, stop, ui, get on() { return on; }, get auto() { return auto; }, set auto(a) { auto = !!a; try { localStorage.setItem('tour.voice', auto ? '1' : '0'); } catch (e) { /* 無痕模式 */ } }, get voice() { return v ? v.name + ' (' + v.lang + ')' : null; } };
+  })();
   /* ---------- 說明卡 ---------- */
-  const ICO = { x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>', l: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg>', r: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>' };
+  const ICO = { x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>', l: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg>', r: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>',
+    say: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.2l4.3 3.6V5.9L7.2 9.5zM15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>', stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>' };
   function openCard(h, i) {
     const n = cur.hotspots.length;
     card.innerHTML = `<div class="hd"><div><p class="kick">地標 ${i + 1} / ${n}</p><h2>${h.name}<small lang="ja">${h.jp}</small></h2></div><button type="button" class="x" data-a="x" aria-label="關閉，回到全景">${ICO.x}</button></div>` +
       `<p class="txt">${h.text}</p>` + (h.facts && h.facts.length ? `<ul class="facts">${h.facts.map((f) => `<li><b>${f[0]}</b>${f[1]}</li>`).join('')}</ul>` : '') +
-      `<div class="nav"><button type="button" data-a="p" aria-label="上一個地標">${ICO.l}上一個</button><button type="button" class="go" data-a="n" aria-label="下一個地標">下一個${ICO.r}</button></div>`;
+      `<div class="nav">${Voice.ok ? '<button type="button" class="say" data-a="s"></button>' : ''}<button type="button" data-a="p" aria-label="上一個地標">${ICO.l}上一個</button><button type="button" class="go" data-a="n" aria-label="下一個地標">下一個${ICO.r}</button></div>`;
     card.hidden = false; card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
+    Voice.stop(); Voice.ui(); if (Voice.auto) Voice.say(h);
   }
   card.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || focus == null) return; const n = cur.hotspots.length;
+    if (b.dataset.a === 's') { if (Voice.on) { Voice.stop(); Voice.auto = false; } else { Voice.auto = true; Voice.say(cur.hotspots[focus]); } return; }
     if (b.dataset.a === 'x') unfocus(); else focusHS((focus + (b.dataset.a === 'n' ? 1 : n - 1)) % n);
   });
   /* 說明卡會蓋住一部分畫面：地標要落在沒被蓋住的那一塊中央 */
@@ -2347,7 +2590,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     } else if (drift > 0) { drift -= dt; view.yaw += 2.4 * DEG * dt * Math.min(1, drift); active = true; }
     if (spring && !tw) { const t = clamp(view.fov, FOV_MIN, fovMax()); view.fov = lerp(view.fov, t, Math.min(1, dt * 12)); if (Math.abs(view.fov - t) < 0.05) { view.fov = t; spring = false; } active = true; }
     if (follow && focus != null && !tw && !ptr.size) {
-      const a = aimAt(cur.hotspots[focus], view.fov), k = Math.min(1, dt * 3);
+      const a = aimAt(cur.hotspots[focus], view.fov), k = Math.min(1, dt * 7);   // 電車從面前開過時角速度很快，跟太鬆會被說明卡蓋住
       view.yaw += wrapPi(a.yaw - view.yaw) * k; view.pitch += (a.pitch - view.pitch) * k; view.dir = a.dir;
     }
     if (gyro.look && gyro.sh != null) {
@@ -2374,6 +2617,8 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       if (ambient()) clock += Math.min((now - lastDraw) / 1000, 0.1);
       camUpdate(); stats.calls = R.draw(cam, clock); stats.frames++; lastDraw = now; dirty = false;
       placeHS(); placeSP(); drawCompass(); Snd.update(cur.eye, view.yaw - gyro.x * DEG, clock);
+      // 浪花的節拍：平常自己走；聲音開著就慢慢對到海浪聲上（浪聲最大之後一點點，浪花衝到最高）
+      if (cur.swash) { const sf = cur.swash, a = Snd.wave; let ph = clock * sf.rate + (sf.off || 0); if (a != null) { const e = a - 0.1 - ph, d = (e - Math.round(e)) * 0.04; sf.off = (sf.off || 0) + d; ph += d; } sf.ph = ph - Math.floor(ph); }
       // 連續掉幀就降低解析度（只降不升，避免忽大忽小）
       if (active && gap < 200) { stats.ms = lerp(stats.ms, gap, 0.08); if (stats.ms > 23 && ++slow > 50 && scale > 1 && !qLock) { scale = Math.max(1, scale - 0.25); slow = 0; stats.ms = 16.7; resize(); } } else slow = 0;
     }
@@ -2612,10 +2857,10 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     }
   }
   // 說明卡打開時工具列改成兩排，小螢幕才不會頂到上面
-  if ('MutationObserver' in window) new MutationObserver(() => card.parentNode.classList.toggle('has-card', !card.hidden)).observe(card, { attributes: true, attributeFilter: ['hidden'] });
+  if ('MutationObserver' in window) new MutationObserver(() => { card.parentNode.classList.toggle('has-card', !card.hidden); if (card.hidden) Voice.stop(); }).observe(card, { attributes: true, attributeFilter: ['hidden'] });
 
   /* ---------- 換景 ---------- */
-  function build(sc) { const t = performance.now(), g = new Geo(sc.seed || 11); sc.build(g); addWalkers(sc, g); g.close(); sc.geo = g; stats.buildMs = performance.now() - t; stats.tris = g.n / 3; }
+  function build(sc) { const t = performance.now(), g = new Geo(sc.seed || 11); sc.build(g); addWalkers(sc, g); g.moving = sc.motion || {}; g.finish(); sc.geo = g; stats.buildMs = performance.now() - t; stats.tris = g.n / 3; }
   /* 只捲景點列本身，把目前這站置中 */
   function centerChip(instant) {
     const chip = rail.children[curI]; if (!chip || !rail.scrollTo) return;
@@ -2626,7 +2871,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     if (i === curI || !SCENES[i]) return; const sc = SCENES[i];
     const swap = () => {
       if (cur) cur.geo = null;   // 一次只留一個場景
-      stopsOf(sc); build(sc); R.load(sc); cur = sc; curI = i; focus = null; follow = false; card.hidden = true; tw = null; vel = null; bobX = bobY = 0; initStops(sc); Snd.scene(sc); hAnim = null; hour = sc.hour; applyHour();
+      stopsOf(sc); if (sc.swash && !sc.swash.rate) sc.swash.rate = surfOf(sc); build(sc); R.load(sc); cur = sc; curI = i; focus = null; follow = false; card.hidden = true; tw = null; vel = null; bobX = bobY = 0; initStops(sc); Snd.scene(sc); hAnim = null; hour = sc.hour; applyHour();
       view.yaw = sc.start.yaw * DEG; view.pitch = sc.start.pitch * DEG; view.dolly = 0; view.fov = startFov();
       if (!reduced()) { view.fov = Math.min(startFov() + 10, fovMax() + 6); fly({ yaw: view.yaw, pitch: view.pitch, fov: startFov(), dolly: 0 }, 1300); }
       buildHS(); renderTitle(); markRail(); dirty = true; kick();
@@ -2663,7 +2908,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   if (!reduced()) drift = 7;
   hintT = setTimeout(hideHint, 10000);
   if (soft) { const n = document.createElement('p'); n.className = 'note'; n.textContent = '這台裝置不支援 3D 加速，改用簡化畫面。'; $('app').appendChild(n); setTimeout(() => n.remove(), 4000); }
-  window.__tour = { redraw() { dirty = true; kick(); }, stop: grab, view, cam, stats, gyro, SCENES, go, focusHS, unfocus, walkTo, get cur() { return cur; }, get size() { return [W, H]; }, get stops() { return stops; }, get at() { return at; }, get walking() { return !!walk; }, get clock() { return clock; }, gnd, mkPath, pathAt, project, hpos, snd: Snd, setGyro, setHour, showTime, get hour() { return hour; }, envAt, sunPos };
+  window.__tour = { Voice, redraw() { dirty = true; kick(); }, stop: grab, view, cam, stats, gyro, SCENES, go, focusHS, unfocus, walkTo, get cur() { return cur; }, get size() { return [W, H]; }, get stops() { return stops; }, get at() { return at; }, get walking() { return !!walk; }, get clock() { return clock; }, gnd, mkPath, pathAt, project, hpos, snd: Snd, setGyro, setHour, showTime, get hour() { return hour; }, envAt, sunPos };
 })();
 </script>
 </body>
