@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#10161F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="九州 3D 現場">
 <title>南九州 3D 現場</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -59,7 +63,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
 
 /* 介面外框：四邊留安全區 */
 .ui{position:absolute; inset:0; padding:var(--pt) var(--pr) var(--pb) var(--pl); display:grid; gap:10px; pointer-events:none;
-  grid-template:"top top" auto "cmp cmp" auto "mid tools" minmax(0,1fr) "card card" auto "rail rail" auto / minmax(0,1fr) auto}
+  grid-template:"top top" auto "cmp cmp" auto "tbar tbar" auto "mid tools" minmax(0,1fr) "card card" auto "rail rail" auto / minmax(0,1fr) auto}
 .ui>*{pointer-events:auto}
 .top{grid-area:top; display:flex; align-items:center; gap:10px; min-width:0; pointer-events:none}
 .top>*{pointer-events:auto}
@@ -79,7 +83,25 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
 /* 指北帶：目前面向哪裡、還沒看的地標在哪個方向 */
 #cmp{grid-area:cmp; justify-self:center; width:min(260px,64vw); height:30px; pointer-events:none; display:block}
 
-.tools{grid-area:tools; align-self:end; display:flex; flex-direction:column; gap:8px}
+/* 工具：左排是模式（體感、聲音、時間、全螢幕），右排是移動（回起點、換位置、拉近拉遠），兩排都貼著下緣，拇指搆得到 */
+.tools{grid-area:tools; align-self:end; display:flex; align-items:flex-end; gap:8px}
+.tg{display:flex; flex-direction:column; gap:8px}
+#b-time{position:relative} #b-time[data-mod]::after{content:""; position:absolute; right:1px; top:1px; width:11px; height:11px; border-radius:50%; background:#E8573F; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.3)}
+#b-full .c{display:none} #b-full[aria-pressed="true"] .c{display:inline} #b-full[aria-pressed="true"] .o{display:none}
+
+/* 時間條：左邊是現在幾點，中間拉動，右邊回到行程表的時刻。底色就是一天的天色：夜、日出、白天、夕陽、夜 */
+.tbar{grid-area:tbar; justify-self:center; width:min(100%,420px); height:56px; display:flex; align-items:center; gap:4px; padding:0 4px 0 16px; border-radius:28px; background:var(--glass2); border:1px solid var(--rim); box-shadow:0 2px 12px rgba(0,0,0,.25); animation:tbar-in .24s cubic-bezier(.2,.8,.2,1) both}
+.t-now{flex:none; width:50px; font:700 17px/1.1 var(--f-num); letter-spacing:.01em} .t-now small{display:block; margin-top:3px; font:600 11.5px/1 var(--f-body); letter-spacing:.1em; opacity:.85}
+.t-track{flex:1; min-width:0; height:48px; position:relative; touch-action:none; cursor:pointer; outline:none}
+.t-track::before{content:""; position:absolute; left:6px; right:6px; top:50%; height:12px; margin-top:-6px; border-radius:6px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);
+  background:linear-gradient(90deg,#0B1230 0%,#2A3562 5%,#F0A070 9%,#8FC3EA 17%,#4F97DD 42%,#6FAEE2 68%,#F7C08A 78%,#EE8A5C 81.5%,#3A3F72 86%,#0B1230 92%)}
+.t-mark{position:absolute; top:50%; width:5px; height:22px; margin:-11px 0 0 -2.5px; border-radius:3px; background:var(--verm); box-shadow:0 0 0 1.5px #fff; pointer-events:none}
+.t-knob{position:absolute; top:50%; width:28px; height:28px; margin:-14px 0 0 -14px; border-radius:50%; background:#fff; box-shadow:0 1px 6px rgba(0,0,0,.5),0 0 0 1px rgba(20,28,43,.3); pointer-events:none}
+.t-track:focus-visible .t-knob{outline:3px solid #fff; outline-offset:2px}
+.t-reset{flex:none; min-width:56px; height:48px; padding:0 12px; border-radius:24px; font-size:13.5px; font-weight:700; letter-spacing:.06em; background:var(--paper); color:var(--ink); transition:opacity .15s ease}
+.t-reset:disabled{background:none; color:#fff; opacity:.55; cursor:default}
+.t-reset:active{transform:scale(.95)}
+@keyframes tbar-in{from{transform:translateY(-10px); opacity:0}to{transform:none; opacity:1}}
 .hint{grid-area:mid; align-self:end; justify-self:center; margin:0 0 4px; max-width:100%; padding:8px 16px; border-radius:20px; line-height:1.5; background:var(--glass2); border:1px solid var(--rim); font-size:13px; letter-spacing:.04em; text-align:center; transition:opacity .5s ease; pointer-events:none}
 .hint.off{opacity:0}
 .hint svg{width:14px; height:14px; fill:#FFB48F; vertical-align:-2px; margin-right:5px} .hint small{font:600 11.5px/1 var(--f-num); opacity:.75; margin-left:8px; letter-spacing:.04em}
@@ -129,6 +151,8 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   #cmp{width:320px}
   .hs-lb{font-size:14.5px} .sp-lb{font-size:14px}
 }
+/* 夠高的平板：工具排成一直排 */
+@media (min-width:700px) and (min-height:700px){ .ui:not(.has-card) .tools{flex-direction:column; align-items:stretch} }
 /* 手機橫屏：景點列直立在左，說明卡靠右，中間留給風景 */
 @media (orientation:landscape) and (max-height:540px){
   .ui{grid-template:"rail top tools" auto "rail mid tools" minmax(0,1fr) / auto minmax(0,1fr) auto; gap:8px 10px}
@@ -138,16 +162,19 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   .rail{flex-direction:column; overflow-x:hidden; overflow-y:auto; scroll-snap-type:y proximity; touch-action:pan-y; margin:calc(var(--pt)*-1) 0 calc(var(--pb)*-1) 0; padding:var(--pt) 2px var(--pb) 2px; gap:6px}
   .chip{min-width:0; width:104px; height:50px; border-radius:14px; padding:0 8px 0 6px} .chip .sw{width:36px; height:36px; border-radius:10px} .chip .nm{font-size:14px} .chip .pips{margin-top:4px}
   .chip.done::after{right:-3px; top:-3px; width:20px; height:20px; font-size:10px}
-  .tools{align-self:center; gap:6px; display:grid; grid-auto-flow:column; grid-template-rows:repeat(3,48px)}
+  .tools{align-self:center; gap:6px} .tg{gap:6px}
+  .tbar{grid-area:mid; align-self:start; width:min(100%,400px)}
   .card{grid-area:mid; justify-self:end; align-self:end; width:min(318px,46vw); padding:12px 12px 10px 14px; animation-name:card-in-r}
   .card h2{font-size:19px} .card .txt{font-size:14px; line-height:1.55; margin:4px 0 8px} .card .facts{margin-bottom:8px}
   .hint{justify-self:center}
 }
 @media (orientation:landscape) and (max-height:540px) and (max-width:720px){ #cmp{width:150px} .title{max-width:calc(100% - 58px - 150px - 12px)} .title h1{font-size:18px} }
-@media (orientation:portrait) and (max-width:699px){ .ui.has-card .tools{display:grid; grid-auto-flow:column; grid-template-rows:repeat(3,48px)} }
+/* 直屏手機打開說明卡時空間最少：工具改成三列橫著排 */
+@media (orientation:portrait) and (max-width:699px){ .ui.has-card .tools{display:grid; grid-auto-flow:column; grid-template-rows:repeat(3,48px)} .ui.has-card .tg{display:contents} }
+@media (orientation:portrait) and (max-width:699px) and (max-height:640px){ .ui.has-card .tools{grid-template-rows:repeat(2,48px)} }
 @media (max-width:379px) and (orientation:portrait){ .title h1{font-size:20px; letter-spacing:.02em} }
 @keyframes card-in-r{from{transform:translateX(18px); opacity:0}to{transform:none; opacity:1}}
-@media (prefers-reduced-motion:reduce){ .hs-dot::after{animation:none; opacity:.6; inset:-6px} .card{animation:none} .veil{transition:none} .btn,.chip{transition:none} }
+@media (prefers-reduced-motion:reduce){ .hs-dot::after{animation:none; opacity:.6; inset:-6px} .card{animation:none} .tbar{animation:none} .veil{transition:none} .btn,.chip{transition:none} }
 </style>
 </head>
 <body>
@@ -165,14 +192,25 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       <div class="count" id="count" aria-live="polite"></div>
     </header>
     <canvas id="cmp" aria-hidden="true"></canvas>
-    <p class="hint" id="hint" aria-live="polite">滑動環顧 ・ 雙指縮放<br>紅點看介紹 ・ 白圈或腳印鈕換位置<br>喇叭鈕開現場聲音</p>
+    <div class="tbar" id="tbar" hidden>
+      <div class="t-now" id="t-now" aria-hidden="true"></div>
+      <div class="t-track" id="t-track" role="slider" tabindex="0" aria-label="時間" aria-valuemin="6" aria-valuemax="20"><i class="t-mark" id="t-mark"></i><i class="t-knob" id="t-knob"></i></div>
+      <button class="t-reset" id="t-reset" type="button">行程</button>
+    </div>
+    <p class="hint" id="hint" aria-live="polite">滑動環顧 ・ 雙指縮放<br>紅點看介紹 ・ 白圈換位置<br>喇叭開聲音 ・ 太陽調時間</p>
     <div class="tools">
-      <button class="btn" id="b-gyro" type="button" aria-pressed="false" aria-label="體感：轉動手機帶動視角" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2" transform="rotate(-18 12 12)"/><path d="M3.5 9.5c-.8 2.2-.6 4.6.6 6.6M20.5 14.5c.8-2.2.6-4.6-.6-6.6"/></svg></button>
-      <button class="btn" id="b-sound" type="button" aria-pressed="false" aria-label="開啟現場聲音" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3l4.5-3.5v12L7 14.5H4z"/><path class="w" d="M15.2 9.3a4 4 0 0 1 0 5.4M17.8 6.8a7.6 7.6 0 0 1 0 10.4"/><path class="x" d="m15.5 9.5 5 5M20.5 9.5l-5 5"/></svg></button>
-      <button class="btn" id="b-home" type="button" aria-label="回到一開始的位置和視角"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m14.8 9.2-1.6 4-4 1.6 1.6-4z"/></svg></button>
-      <button class="btn" id="b-walk" type="button" aria-label="走到下一個位置"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><ellipse cx="8.2" cy="15" rx="3" ry="4.8"/><ellipse cx="15.8" cy="9" rx="3" ry="4.8"/></svg></button>
-      <button class="btn" id="b-in" type="button" aria-label="拉近"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
-      <button class="btn" id="b-out" type="button" aria-label="拉遠"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h13"/></svg></button>
+      <div class="tg">
+        <button class="btn" id="b-gyro" type="button" aria-pressed="false" aria-label="體感：轉動手機帶動視角" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="8" height="16" rx="2" transform="rotate(-18 12 12)"/><path d="M3.5 9.5c-.8 2.2-.6 4.6.6 6.6M20.5 14.5c.8-2.2.6-4.6-.6-6.6"/></svg></button>
+        <button class="btn" id="b-sound" type="button" aria-pressed="false" aria-label="開啟現場聲音" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3l4.5-3.5v12L7 14.5H4z"/><path class="w" d="M15.2 9.3a4 4 0 0 1 0 5.4M17.8 6.8a7.6 7.6 0 0 1 0 10.4"/><path class="x" d="m15.5 9.5 5 5M20.5 9.5l-5 5"/></svg></button>
+        <button class="btn" id="b-time" type="button" aria-expanded="false" aria-controls="tbar" aria-label="時間：看其他時段的光線"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M12 3.6v2M12 18.4v2M3.6 12h2M18.4 12h2M6.1 6.1l1.4 1.4M16.5 16.5l1.4 1.4M17.9 6.1l-1.4 1.4M7.5 16.5l-1.4 1.4"/></svg></button>
+        <button class="btn" id="b-full" type="button" aria-pressed="false" aria-label="全螢幕" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M4.5 9.5v-5h5M19.5 9.5v-5h-5M4.5 14.5v5h5M19.5 14.5v5h-5"/><path class="c" d="M9.5 4.5v5h-5M14.5 4.5v5h5M9.5 19.5v-5h-5M14.5 19.5v-5h5"/></svg></button>
+      </div>
+      <div class="tg">
+        <button class="btn" id="b-home" type="button" aria-label="回到一開始的位置和視角"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="m14.8 9.2-1.6 4-4 1.6 1.6-4z"/></svg></button>
+        <button class="btn" id="b-walk" type="button" aria-label="走到下一個位置"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><ellipse cx="8.2" cy="15" rx="3" ry="4.8"/><ellipse cx="15.8" cy="9" rx="3" ry="4.8"/></svg></button>
+        <button class="btn" id="b-in" type="button" aria-label="拉近"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
+        <button class="btn" id="b-out" type="button" aria-label="拉遠"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h13"/></svg></button>
+      </div>
     </div>
     <section class="card" id="card" hidden aria-live="polite"></section>
     <nav class="rail" id="rail" aria-label="景點"></nav>
@@ -228,7 +266,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     constructor(seed) {
       this.cap = 24000; this.n = 0;
       this.P = new Float32Array(this.cap * 3); this.N = new Int8Array(this.cap * 4); this.C = new Uint8Array(this.cap * 4);
-      this.rnd = RNG(seed || 1); this.jit = 0.07; this.sw = null; this.st = []; this.parts = [{ name: 'static', start: 0, count: 0 }];
+      this.rnd = RNG(seed || 1); this.jit = 0.07; this.sw = null; this.nl = 0; this.st = []; this.parts = [{ name: 'static', start: 0, count: 0 }];
     }
     grow() {
       this.cap *= 2;
@@ -238,6 +276,9 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     /* 之後畫的面會被風吹動：k 是幅度，從 y0 往上 h 的高度內越高擺得越多（樹根不動、樹梢動） */
     windOn(k, y0, h) { const s = this.st.length, b = s ? this.xf([0, y0, 0])[1] : y0, t = s ? this.xf([0, y0 + h, 0])[1] : y0 + h; this.sw = [k, b, Math.max(0.01, t - b)]; }
     windOff() { this.sw = null; }
+    /* 之後畫的面是「天黑才亮的燈」：白天照原本的顏色，天黑後發暖光（k 是亮度 0–1）。和風吹共用同一個欄位，正的是風、負的是燈 */
+    nightOn(k) { this.nl = k == null ? 1 : k; }
+    nightOff() { this.nl = 0; }
     /* 之後畫的面歸到一個可以單獨移動的部件（渡輪、電車、雲…） */
     part(name) { this.close(); this.parts.push({ name, start: this.n, count: 0 }); }
     close() { const p = this.parts[this.parts.length - 1]; p.count = this.n - p.start; }
@@ -261,11 +302,11 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       if (this.n + 3 > this.cap) this.grow();
       const k = 1 + (this.rnd() - 0.5) * this.jit * (em ? 0.3 : 1);
       const r = clamp(col[0] * k, 0, 1) * 255, g = clamp(col[1] * k, 0, 1) * 255, bl = clamp(col[2] * k, 0, 1) * 255, e = (em || 0) * 255;
-      const P = this.P, N = this.N, C = this.C, sw = this.sw;
+      const P = this.P, N = this.N, C = this.C, sw = this.sw, nl = this.nl;
       for (let i = 0; i < 3; i++) {
         const p = i === 0 ? a : i === 1 ? b : c, o = this.n;
         P[o * 3] = p[0]; P[o * 3 + 1] = p[1]; P[o * 3 + 2] = p[2];
-        N[o * 4] = nx * 127; N[o * 4 + 1] = ny * 127; N[o * 4 + 2] = nz * 127; if (sw) N[o * 4 + 3] = 127 * sw[0] * Math.pow(clamp((p[1] - sw[1]) / sw[2], 0, 1), 1.5);
+        N[o * 4] = nx * 127; N[o * 4 + 1] = ny * 127; N[o * 4 + 2] = nz * 127; if (sw) N[o * 4 + 3] = 127 * sw[0] * Math.pow(clamp((p[1] - sw[1]) / sw[2], 0, 1), 1.5); else if (nl) N[o * 4 + 3] = -127 * nl;
         C[o * 4] = r; C[o * 4 + 1] = g; C[o * 4 + 2] = bl; C[o * 4 + 3] = e;
         this.n++;
       }
@@ -324,15 +365,16 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   const FS_SKY = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec3 vD;uniform vec3 uZen,uHor,uLow,uSun,uSunC;uniform float uStars,uT;' +
     'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}' +
     'void main(){vec3 d=normalize(vD);float y=d.y;vec3 c=y>0.?mix(uHor,uZen,pow(y,.55)):mix(uHor,uLow,clamp(-y*5.,0.,1.));' +
-    'float s=max(dot(d,uSun),0.);c+=uSunC*(pow(s,8.)*.22+pow(s,90.)*.45+smoothstep(.9991,.9995,s)*1.2);' +
+    'float s=max(dot(d,uSun),0.);c+=uSunC*(pow(s,8.)*.22+pow(s,90.)*.45+smoothstep(.9991,.9995,s)*1.2*smoothstep(-.012,.004,y));' +
     'if(uStars>0.&&y>0.){vec2 g=vec2(atan(d.z,d.x)*40.,y*64.);vec2 i=floor(g),f=fract(g)-.5;float r=h(i);float tw=.6+.4*sin(uT*1.7+r*40.);' +
     'c+=vec3(1.,.96,.86)*step(.94,r)*smoothstep(.16,.0,length(f+vec2(r-.95,fract(r*7.)-.5)*.6))*tw*uStars*smoothstep(0.,.25,y);}' +
     'c+=(h(gl_FragCoord.xy)-.5)/255.;gl_FragColor=vec4(c,1.);}';
-  const VS_MESH = 'attribute vec3 aP;attribute vec4 aN;attribute vec4 aC;uniform mat4 uVP,uM;uniform vec3 uCam,uSun,uSunC,uSky,uGnd,uFog,uGlow;uniform float uFogD,uT,uWind;varying vec3 vC;' +
+  const VS_MESH = 'attribute vec3 aP;attribute vec4 aN;attribute vec4 aC;uniform mat4 uVP,uM;uniform vec3 uCam,uSun,uSunC,uSky,uGnd,uFog,uGlow,uEmK;uniform float uFogD,uT,uWind,uNight;varying vec3 vC;' +
     'void main(){vec4 w=uM*vec4(aP,1.);float sw=aN.w;if(sw>0.){float ph=uT*1.5-w.x*.22-w.z*.17;w.x+=sw*uWind*(sin(ph)+.35*sin(ph*2.7+1.3));w.z+=sw*uWind*.6*cos(ph*.8+.7);}vec3 n=normalize((uM*vec4(aN.xyz,0.)).xyz);float d=max(dot(n,uSun),0.);' +
-    'vec3 l=mix(uGnd,uSky,n.y*.5+.5)+uSunC*d;vec3 lit=aC.rgb*l;float e=aC.a;vec3 c=mix(lit,aC.rgb*(1.+.14*smoothstep(.9,1.,e)*sin(uT*2.3+w.x*1.7+w.z*1.9)),e);' +
+    'vec3 l=mix(uGnd,uSky,n.y*.5+.5)+uSunC*d;vec3 lit=aC.rgb*l;float e=aC.a;vec3 c=mix(lit,aC.rgb*mix(uEmK,vec3(1.),smoothstep(.7,.78,e))*(1.+.14*smoothstep(.9,1.,e)*sin(uT*2.3+w.x*1.7+w.z*1.9)),e);float nl=max(-sw,0.)*uNight;c=mix(c,vec3(1.,.8,.5),nl);e=max(e,nl);' +
     'vec3 v=w.xyz-uCam;float dist=length(v);float f=1.-exp(-dist*uFogD*(1.-e*.6));float g=pow(max(dot(v/dist,uSun),0.),6.);' +
     'vC=mix(c,mix(uFog,uGlow,g),f);gl_Position=uVP*w;}';
+  const ONE3 = [1, 1, 1];
   const FS_MESH = 'precision mediump float;varying vec3 vC;void main(){gl_FragColor=vec4(vC,1.);}';
   const VS_WATER = 'attribute vec3 aP;uniform mat4 uVP;varying vec3 vW;void main(){vW=aP;gl_Position=uVP*vec4(aP,1.);}';
   const FS_WATER = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n' +
@@ -388,7 +430,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     resize(w, h) { const c = this.canvas; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } this.gl.viewport(0, 0, w, h); }
     draw(cam, t) {
       const gl = this.gl, S = this.scene; if (!S) return 0;
-      const e = S.sc.env; let calls = 0;
+      const e = S.sc.now || S.sc.env; let calls = 0;
       // 天空：一個蓋滿畫面的三角形，不寫深度
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
       let p = this.sky; gl.useProgram(p.p);
@@ -404,7 +446,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       gl.bindBuffer(gl.ARRAY_BUFFER, S.N); gl.enableVertexAttribArray(p.a.aN); gl.vertexAttribPointer(p.a.aN, 4, gl.BYTE, true, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, S.C); gl.enableVertexAttribArray(p.a.aC); gl.vertexAttribPointer(p.a.aC, 4, gl.UNSIGNED_BYTE, true, 0, 0);
       gl.uniformMatrix4fv(p.u.uVP, false, cam.vp); gl.uniform3fv(p.u.uCam, cam.pos); gl.uniform3fv(p.u.uSun, e.sun); gl.uniform3fv(p.u.uSunC, e.sunC);
-      gl.uniform3fv(p.u.uSky, e.amb); gl.uniform3fv(p.u.uGnd, e.gnd); gl.uniform3fv(p.u.uFog, e.fog); gl.uniform3fv(p.u.uGlow, e.glow || e.fog); gl.uniform1f(p.u.uFogD, e.fogD); gl.uniform1f(p.u.uT, t); gl.uniform1f(p.u.uWind, e.wind == null ? 0.3 : e.wind);
+      gl.uniform3fv(p.u.uSky, e.amb); gl.uniform3fv(p.u.uGnd, e.gnd); gl.uniform3fv(p.u.uFog, e.fog); gl.uniform3fv(p.u.uGlow, e.glow || e.fog); gl.uniform1f(p.u.uFogD, e.fogD); gl.uniform1f(p.u.uT, t); gl.uniform1f(p.u.uWind, e.wind == null ? 0.3 : e.wind); gl.uniform3fv(p.u.uEmK, e.emK || ONE3); gl.uniform1f(p.u.uNight, e.night || 0);
       for (const part of S.sc.geo.parts) {
         if (!part.count) continue;
         const mv = S.sc.motion && S.sc.motion[part.name];
@@ -430,7 +472,9 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
         gl.uniformMatrix4fv(p.u.uVP, false, cam.vp); gl.uniform3fv(p.u.uR, cam.r); gl.uniform3fv(p.u.uU, cam.u); gl.uniform3fv(p.u.uCam, cam.pos); gl.uniform1f(p.u.uT, t); gl.uniform1f(p.u.uFogD, e.fogD);
         for (const m of em) {
           gl.blendFunc(gl.SRC_ALPHA, m.add ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
-          gl.uniform3fv(p.u.uO, m.o); gl.uniform3fv(p.u.uV, m.v || [0, 0, 0]); gl.uniform3fv(p.u.uSp, m.sp || [0, 0, 0]); gl.uniform4fv(p.u.uA, m.a); gl.uniform4fv(p.u.uB, m.b || m.a);
+          gl.uniform3fv(p.u.uO, m.o); gl.uniform3fv(p.u.uV, m.v || [0, 0, 0]); gl.uniform3fv(p.u.uSp, m.sp || [0, 0, 0]);
+          // 煙和蒸氣跟著天色變暗；會發光的（火花、燈火）不變
+          if (m.add || !e.emK) { gl.uniform4fv(p.u.uA, m.a); gl.uniform4fv(p.u.uB, m.b || m.a); } else { const k = e.emK, a = m.a, b = m.b || m.a; gl.uniform4f(p.u.uA, a[0] * k[0], a[1] * k[1], a[2] * k[2], a[3]); gl.uniform4f(p.u.uB, b[0] * k[0], b[1] * k[1], b[2] * k[2], b[3]); }
           gl.uniform2fv(p.u.uSz, m.sz); gl.uniform1f(p.u.uLife, m.life); gl.uniform1f(p.u.uTurb, m.turb || 0); gl.uniform1f(p.u.uSoft, m.soft == null ? 0.35 : m.soft);
           gl.drawArrays(gl.TRIANGLES, 0, Math.min(m.n, this.NP) * 6); calls++;
         }
@@ -444,12 +488,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   class Painter {
     constructor(canvas) { this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.scene = null; this.soft = true; }
     load(sc) {
-      const g = sc.geo, e = sc.env, nt = g.n / 3, col = new Float32Array(nt * 3), em = new Float32Array(nt);
-      for (let t = 0; t < nt; t++) {
-        const o = t * 3, nx = g.N[o * 4] / 127, ny = g.N[o * 4 + 1] / 127, nz = g.N[o * 4 + 2] / 127, d = Math.max(nx * e.sun[0] + ny * e.sun[1] + nz * e.sun[2], 0), k = ny * 0.5 + 0.5, a = g.C[o * 4 + 3] / 255;
-        for (let c = 0; c < 3; c++) { const base = g.C[o * 4 + c] / 255; col[t * 3 + c] = lerp(base * (lerp(e.gnd[c], e.amb[c], k) + e.sunC[c] * d), base, a); }
-        em[t] = a;
-      }
+      const g = sc.geo, nt = g.n / 3, col = new Float32Array(nt * 3), em = new Float32Array(nt);
       // 會動的部件固定在起始位置
       const P = g.P.slice(0, g.n * 3), N = g.N.slice(0, g.n * 4), M = new Float32Array(16);
       for (const part of g.parts) {
@@ -460,12 +499,21 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
           N[i * 4] = M[0] * a + M[4] * b + M[8] * c; N[i * 4 + 1] = M[1] * a + M[5] * b + M[9] * c; N[i * 4 + 2] = M[2] * a + M[6] * b + M[10] * c;
         }
       }
-      this.scene = { sc, P, N, col, em, nt, order: new Uint32Array(nt), key: new Float32Array(nt) };
+      this.scene = { sc, P, N, col, em, nt, order: new Uint32Array(nt), key: new Float32Array(nt) }; this.shade();
+    }
+    /* 照現在的光線替每個面上色（換景、時間變了的時候算一次） */
+    shade() {
+      const S = this.scene; if (!S) return; const g = S.sc.geo, e = S.sc.now || S.sc.env, N = S.N, col = S.col, em = S.em, K = e.emK || ONE3, ni = e.night || 0, LAMP = [1, 0.8, 0.5];
+      for (let t = 0; t < S.nt; t++) {
+        const o = t * 3, nx = N[o * 4] / 127, ny = N[o * 4 + 1] / 127, nz = N[o * 4 + 2] / 127, d = Math.max(nx * e.sun[0] + ny * e.sun[1] + nz * e.sun[2], 0), k = ny * 0.5 + 0.5, a = g.C[o * 4 + 3] / 255, w = g.N[o * 4 + 3], nl = w < 0 ? -w / 127 * ni : 0;
+        for (let c = 0; c < 3; c++) { const base = g.C[o * 4 + c] / 255; col[t * 3 + c] = lerp(lerp(base * (lerp(e.gnd[c], e.amb[c], k) + e.sunC[c] * d), base * (a < 0.74 ? K[c] : 1), a), LAMP[c], nl); }
+        em[t] = Math.max(a, nl);
+      }
     }
     resize(w, h) { const c = this.canvas; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } }
     draw(cam) {
       const S = this.scene; if (!S) return 0;
-      const ctx = this.ctx, W = this.canvas.width, H = this.canvas.height, e = S.sc.env, P = S.P, N = S.N, vp = cam.vp, near = 0.4;
+      const ctx = this.ctx, W = this.canvas.width, H = this.canvas.height, e = S.sc.now || S.sc.env, P = S.P, N = S.N, vp = cam.vp, near = 0.4;
       // 天空與地平線以下（水或地面霧色）
       const hy = H / 2 + Math.tan(cam.pitch) / cam.ty * H / 2, gr = ctx.createLinearGradient(0, hy - H * 0.9, 0, hy);
       gr.addColorStop(0, css3(e.zen)); gr.addColorStop(1, css3(e.hor)); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
@@ -622,7 +670,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   function lantern(g, x, y, z, s, lit) {
     g.at(x, y, z, 0, s, () => {
       g.box(0, 0, 0, 0.7, 0.18, 0.7, K.rock); g.cyl(0, 0.18, 0, 0.14, 0.12, 0.9, 6, K.rock, { top: false });
-      g.box(0, 1.08, 0, 0.56, 0.1, 0.56, K.rock2); g.box(0, 1.18, 0, 0.36, 0.34, 0.36, lit ? K.lit : K.rockhi, { em: lit ? 1 : 0 });
+      g.box(0, 1.08, 0, 0.56, 0.1, 0.56, K.rock2); if (!lit) g.nightOn(1); g.box(0, 1.18, 0, 0.36, 0.34, 0.36, lit ? K.lit : K.rockhi, { em: lit ? 1 : 0 }); g.nightOff();
       g.loft([g.rect(0, 1.52, 0, 0.84, 0.84), g.rect(0, 1.74, 0, 0.2, 0.2)], K.rock2); g.blob(0, 1.82, 0, 0.09, 0.1, 0.09, K.rock, { seg: 5, rings: 3, jit: 0 });
     });
   }
@@ -661,7 +709,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
 
   /* ================= 1 城山展望台：夕陽下的櫻島和鹿兒島市區（東邊是海） ================= */
   SCENES.push({
-    id: 'shiroyama', name: '城山展望台', short: '城山', jp: '城山展望台', when: 'D1・12/26 傍晚', place: '鹿兒島市',
+    id: 'shiroyama', hour: 16.5, name: '城山展望台', short: '城山', jp: '城山展望台', when: 'D1・12/26 傍晚', place: '鹿兒島市',
     eye: [7.2, 35.68, 0], start: { yaw: 92, pitch: -5, fov: 62 }, pitch: [-34, 42], sky: ['#6D97C8', '#F3D2A8'],
     env: {
       zen: hex('#4C84C8'), hor: hex('#F7D3A6'), low: hex('#D9C4B4'), fog: hex('#E3CDBF'), glow: hex('#FFCF8E'), fogD: 0.00072,
@@ -724,11 +772,12 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       for (const [a, r, h] of [[8, 11.5, 10], [-4, 13, 12], [176, 11.5, 10], [187, 13.5, 12], [197, 11, 9]]) { const [x, z] = polar(a, r); broad(g, x, H(x, z) - 0.3, z, h, 4, greens[0], greens[1]); }
       // 腳下的市區：一格一格的房子，偶爾一棟高樓
       const tones = [hex('#F2EEE6'), hex('#E4DFD6'), hex('#D6D8DA'), hex('#F5E9D8'), hex('#C9CED4'), hex('#E9D5C4'), hex('#B9C4CC')];
+      const blds = [];
       for (let gz = -300; gz <= 330; gz += 8.5) for (let gx = 58; gx < 200; gx += 8.5) {
         if (rnd() < 0.2) continue;
         const x = gx + (rnd() - 0.5) * 2, z = gz + (rnd() - 0.5) * 2; if (H(x, z) > 2.4 || x > shore(z) - 7) continue;
         const tall = rnd() < 0.07, w = 3.6 + rnd() * 3, d = 3.6 + rnd() * 3, h = tall ? 9 + rnd() * 9 : 1.8 + rnd() * 4.2;
-        g.box(x, 1, z, w, h, d, tones[(rnd() * tones.length) | 0], { topCol: rnd() < 0.3 ? hex('#8C9198') : hex('#CFCBC2') });
+        g.box(x, 1, z, w, h, d, tones[(rnd() * tones.length) | 0], { topCol: rnd() < 0.3 ? hex('#8C9198') : hex('#CFCBC2') }); blds.push([x, z, w, h, d]);
       }
       // 鹿兒島港的碼頭
       g.box(shore(-18) + 2, 0.2, -18, 14, 0.9, 5, hex('#B8B4AA'));
@@ -740,12 +789,20 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       g.loft([g.rect(0, 0, 0, 12, 3.6), g.rect(0, 1.3, 0, 13, 4)], K.white); g.box(0, 1.3, 0, 9.5, 1.3, 3.4, hex('#EDEFF2')); g.box(0, 2.6, 0, 5, 1, 2.6, K.white);
       g.box(0, 0.5, 0, 13.1, 0.3, 4.05, hex('#2F6FB0')); g.cyl(1.5, 3.6, 0, 0.5, 0.4, 1.3, 6, hex('#D9442A'));
       // 中央站的摩天輪 AMURAN
-      g.part('wheel');
+      g.part('wheel'); g.nightOn(0.8);
       { const R = 7; for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, b = (i + 1) / 16 * TAU; g.quad([Math.cos(a) * R, Math.sin(a) * R, -0.2], [Math.cos(b) * R, Math.sin(b) * R, -0.2], [Math.cos(b) * (R - 0.4), Math.sin(b) * (R - 0.4), -0.2], [Math.cos(a) * (R - 0.4), Math.sin(a) * (R - 0.4), -0.2], K.white, 0.5); g.quad([Math.cos(b) * R, Math.sin(b) * R, 0.2], [Math.cos(a) * R, Math.sin(a) * R, 0.2], [Math.cos(a) * (R - 0.4), Math.sin(a) * (R - 0.4), 0.2], [Math.cos(b) * (R - 0.4), Math.sin(b) * (R - 0.4), 0.2], K.white, 0.5);
         if (i % 2 === 0) { const c = Math.cos(a), s = Math.sin(a); g.quad([-s * 0.12, c * 0.12, 0], [c * R - s * 0.12, s * R + c * 0.12, 0], [c * R + s * 0.12, s * R - c * 0.12, 0], [s * 0.12, -c * 0.12, 0], K.white, 0.5); g.quad([s * 0.12, -c * 0.12, 0], [c * R + s * 0.12, s * R - c * 0.12, 0], [c * R - s * 0.12, s * R + c * 0.12, 0], [-s * 0.12, c * 0.12, 0], K.white, 0.5); }
         g.box(Math.cos(a) * R, Math.sin(a) * R - 0.5, 0, 0.9, 0.9, 0.9, i % 4 === 0 ? K.white : K.c1, { bot: true, em: 0.4 }); } }
-      g.part('static2');
+      g.nightOff(); g.part('static2');
       { const [x, z] = this.wheelAt; g.box(x, 1, z, 16, 9, 12, hex('#D9D4CC')); g.box(x - 2, 10, z + 2.5, 0.6, 8, 0.6, K.white); g.box(x + 2, 10, z + 2.5, 0.6, 8, 0.6, K.white); }
+      // 市區的窗戶：白天是一小塊玻璃色，天黑後一扇一扇亮起來，就是城山有名的夜景。朝山上這一面（西面）和屋頂邊各貼幾塊
+      { const r2 = RNG(2026), glass = hex('#8C9BAA'); g.nightOn(0.95);
+        for (const [x, z, w, h, d] of blds) {
+          if (r2() < 0.22) continue; const n = h > 8 ? 3 + ((r2() * 4) | 0) : 1 + ((r2() * 2) | 0), xw = x - w / 2 - 0.12;
+          for (let i = 0; i < n; i++) { const zz = z + (r2() - 0.5) * (d - 1.4), yy = 1 + 0.5 + r2() * Math.max(0.2, h - 1.8), s = 0.55 + r2() * 0.35; g.quad([xw, yy, zz - s], [xw, yy, zz + s], [xw, yy + s * 1.3, zz + s], [xw, yy + s * 1.3, zz - s], glass); }
+          if (r2() < 0.5) { const zs = z + (r2() < 0.5 ? -1 : 1) * (d / 2 + 0.12), xx = x + (r2() - 0.5) * (w - 1.4), yy = 1.4 + r2() * Math.max(0.2, h - 1.8), s = 0.6, sg = zs > z ? 1 : -1; g.quad([xx - s * sg, yy, zs], [xx + s * sg, yy, zs], [xx + s * sg, yy + s * 1.3, zs], [xx - s * sg, yy + s * 1.3, zs], glass); }
+        }
+        g.nightOff(); }
     },
     wheelAt: polar(203, 150),
     here: '東側欄杆邊', ground: () => 34.05,
@@ -776,7 +833,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
 
   /* ================= 2 長崎鼻：薩摩半島最南端，燈塔、龍宮神社、海對面的開聞岳 ================= */
   SCENES.push({
-    id: 'nagasakibana', name: '長崎鼻', short: '長崎鼻', jp: '長崎鼻', when: 'D3・12/28 中午', place: '指宿市',
+    id: 'nagasakibana', hour: 12.75, name: '長崎鼻', short: '長崎鼻', jp: '長崎鼻', when: 'D3・12/28 中午', place: '指宿市',
     eye: [0, 10.9, 0], start: { yaw: 196, pitch: -4, fov: 64 }, pitch: [-36, 44], sky: ['#2F7FD0', '#CFE8F5'],
     env: {
       zen: hex('#2C7BD0'), hor: hex('#CDE7F4'), low: hex('#9CC6DE'), fog: hex('#C4E0EE'), glow: hex('#F4F6EA'), fogD: 0.0011,
@@ -887,7 +944,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
 
   /* ================= 3 霧島神宮：杉林裡的朱紅社殿（社殿在北邊） ================= */
   SCENES.push({
-    id: 'kirishima', name: '霧島神宮', short: '霧島', jp: '霧島神宮', when: '霧島・神水峽旁', place: '霧島市',
+    id: 'kirishima', hour: 14.5, name: '霧島神宮', short: '霧島', jp: '霧島神宮', when: '霧島・神水峽旁', place: '霧島市',
     eye: [0, 1.62, 0], start: { yaw: 0, pitch: 5, fov: 64 }, pitch: [-30, 58], sky: ['#6FA6D6', '#C9DDC9'], seed: 23,
     env: {
       zen: hex('#6AA2D6'), hor: hex('#DCEADF'), low: hex('#AFC4AE'), fog: hex('#C4D6C6'), glow: hex('#F3EBC8'), fogD: 0.0052,
@@ -967,7 +1024,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
 
   /* ================= 4 青島：鬼之洗衣板圍著的小島（島在東邊，橋通往西邊的本島） ================= */
   SCENES.push({
-    id: 'aoshima', name: '青島・鬼之洗衣板', short: '青島', jp: '青島神社・鬼の洗濯板', when: 'D6・12/31 下午', place: '宮崎市',
+    id: 'aoshima', hour: 15.25, name: '青島・鬼之洗衣板', short: '青島', jp: '青島神社・鬼の洗濯板', when: 'D6・12/31 下午', place: '宮崎市',
     eye: [0, 3.98, 0], start: { yaw: 104, pitch: -6, fov: 64 }, pitch: [-36, 44], sky: ['#2E7BD3', '#F2DDB8'], seed: 31,
     env: {
       zen: hex('#2E7BD3'), hor: hex('#D6E6EC'), low: hex('#9CC6DE'), fog: hex('#CDE2EA'), glow: hex('#FFE2B4'), fogD: 0.0012,
@@ -1023,7 +1080,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       for (let i = 0; i < 26; i++) { const a = rnd() * TAU, x = IX + Math.cos(a) * 74 * 0.8, z = IZ + Math.sin(a) * 50 * 0.8; if (Math.hypot(x - TX, z - TZ) < 8) continue; bush(g, x, offWalk(this, x, z, 3, H(x, z) - 0.2), z, 1.4 + rnd() * 1.4, mix3(p1, p2, rnd())); }
       // 本島：沙灘、椰子樹、飯店
       for (let z = -220; z < 260; z += 17) { const x = coast(z) - 16 - rnd() * 6; palm(g, x, H(x, z) - 0.2, z, 8 + rnd() * 4, { lean: 0.08, fronds: 9, c1: p1, c2: p2 }); }
-      for (let i = 0; i < 26; i++) { const z = -260 + rnd() * 560, x = coast(z) - 34 - rnd() * 70, w = 8 + rnd() * 12; g.box(x, H(x, z) - 0.5, z, w, 5 + rnd() * rnd() * 26, 10 + rnd() * 10, [K.wall, hex('#E9DCC8'), hex('#D5DBE0'), hex('#F0E6D6')][(rnd() * 4) | 0], { topCol: hex('#B9B4AA') }); }
+      for (let i = 0; i < 26; i++) { const z = -260 + rnd() * 560, x = coast(z) - 34 - rnd() * 70, w = 8 + rnd() * 12; g.nightOn(0.3 + (i % 4) * 0.15); g.box(x, H(x, z) - 0.5, z, w, 5 + rnd() * rnd() * 26, 10 + rnd() * 10, [K.wall, hex('#E9DCC8'), hex('#D5DBE0'), hex('#F0E6D6')][(rnd() * 4) | 0], { topCol: hex('#B9B4AA') }); } g.nightOff();
       g.part('clouds'); for (const [a, e, s] of [[20, 13, 0.9], [80, 9, 0.8], [140, 17, 0.7], [200, 12, 1], [262, 22, 0.8], [318, 26, 0.7]]) cloud(g, a, e, 780, s, hex('#FFF3E2'));
       g.part('birds'); for (let i = 0; i < 4; i++) { const a = i * 1.3, x = Math.cos(a) * (34 + i * 5), z = Math.sin(a) * (34 + i * 5), y = i * 2.2, c = K.white, tx = -Math.sin(a), tz = Math.cos(a); g.leaf([x, y, z], [x + tx * 0.5, y, z + tz * 0.5], [x + Math.cos(a) * 1.5 + tx * 0.2, y + 0.5, z + Math.sin(a) * 1.5 + tz * 0.2], [x + Math.cos(a) * 0.7, y + 0.1, z + Math.sin(a) * 0.7], c, 0.6); g.leaf([x, y, z], [x - Math.cos(a) * 0.7, y + 0.1, z - Math.sin(a) * 0.7], [x - Math.cos(a) * 1.5 + tx * 0.2, y + 0.5, z - Math.sin(a) * 1.5 + tz * 0.2], [x + tx * 0.5, y, z + tz * 0.5], c, 0.6); }
     },
@@ -1053,7 +1110,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
 
   /* ================= 5 日南太陽花園：面向太平洋的七尊摩艾（海在東邊） ================= */
   SCENES.push({
-    id: 'sunmesse', name: '日南太陽花園', short: '摩艾', jp: 'サンメッセ日南', when: 'D6・12/31 中午', place: '日南市',
+    id: 'sunmesse', hour: 11.6, name: '日南太陽花園', short: '摩艾', jp: 'サンメッセ日南', when: 'D6・12/31 中午', place: '日南市',
     eye: [0, 41.62, 0], start: { yaw: 90, pitch: 5, fov: 66 }, pitch: [-34, 44], sky: ['#2B78CF', '#BFE0F2'], seed: 47,
     env: {
       zen: hex('#2670CC'), hor: hex('#BEDFF2'), low: hex('#8FBEDD'), fog: hex('#B9D8EA'), glow: hex('#F2F3E6'), fogD: 0.00085,
@@ -1124,7 +1181,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   // 市電：進站減速、在站上停 16 秒、再加速離開（40 秒一輪）。停著的時候熱點才好點
   const tramP = (t, off) => { const u = (t + off) % 40, s0 = -16; if (u < 11) { const k = 1 - u / 11; return -112 + (s0 + 112) * (1 - k * k); } if (u < 27) return s0; const k = (u - 27) / 13; return s0 + (112 - s0) * k * k; };
   SCENES.push({
-    id: 'tenmonkan', name: '天文館', short: '天文館', jp: '天文館通', when: 'D1・12/26 晚上', place: '鹿兒島市',
+    id: 'tenmonkan', hour: 18.75, name: '天文館', short: '天文館', jp: '天文館通', when: 'D1・12/26 晚上', place: '鹿兒島市',
     eye: [0, 1.62, 0], start: { yaw: 0, pitch: 7, fov: 66 }, pitch: [-26, 56], sky: ['#0B1631', '#3B3F78'], seed: 59,
     env: {
       zen: hex('#060A1C'), hor: hex('#232C55'), low: hex('#141A2C'), fog: hex('#161D38'), glow: hex('#2A3562'), fogD: 0.0042,
@@ -1309,7 +1366,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   /* ================= 櫻島熔岩海濱公園足湯：背後是火山，面前是錦江灣和鹿兒島市區（海在西邊） ================= */
   const ashiFerry = (t) => { const k = 0.5 - 0.5 * Math.cos(t * TAU / 150); return [lerp(-96, -640, k), 7, lerp(-205, -80, k)]; };
   SCENES.push({
-    id: 'ashiyu', name: '櫻島・海濱足湯', short: '足湯', jp: '桜島溶岩なぎさ公園 足湯', when: 'D2・12/27 上午', place: '櫻島',
+    id: 'ashiyu', hour: 10, name: '櫻島・海濱足湯', short: '足湯', jp: '桜島溶岩なぎさ公園 足湯', when: 'D2・12/27 上午', place: '櫻島',
     eye: [-9.6, 3.26, 1], start: { yaw: 80, pitch: 6, fov: 66 }, pitch: [-32, 52], sky: ['#3F86D2', '#D5E6EE'], seed: 71,
     env: {
       zen: hex('#3B82D0'), hor: hex('#D3E5EE'), low: hex('#A9CBDD'), fog: hex('#C9DDE8'), glow: hex('#FFF1D2'), fogD: 0.00085,
@@ -1353,7 +1410,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       // 櫻島港的碼頭，和對岸的鹿兒島市區
       g.box(-52, 0.2, -214, 40, 1.4, 9, hex('#B8B4AA')); g.box(-36, 1.6, -226, 22, 7, 12, hex('#E6E2DA'));
       { const tones = [hex('#F2EEE6'), hex('#E4DFD6'), hex('#D6D8DA'), hex('#F5E9D8'), hex('#C9CED4')];
-        for (let i = 0; i < 150; i++) { const x = -706 - rnd() * 44, z = -540 + rnd() * 1080, tall = rnd() < 0.12; g.box(x, 2, z, 12 + rnd() * 20, tall ? 26 + rnd() * 26 : 6 + rnd() * 12, 12 + rnd() * 20, tones[(rnd() * 5) | 0]); } }
+        for (let i = 0; i < 150; i++) { const x = -706 - rnd() * 44, z = -540 + rnd() * 1080, tall = rnd() < 0.12; g.nightOn(0.25 + (i % 5) * 0.12); g.box(x, 2, z, 12 + rnd() * 20, tall ? 26 + rnd() * 26 : 6 + rnd() * 12, 12 + rnd() * 20, tones[(rnd() * 5) | 0]); } g.nightOff(); }   // 天黑後對岸一整排燈火
       g.part('clouds'); for (const [a, e, s] of [[20, 16, 0.8], [130, 30, 0.7], [205, 14, 0.9], [262, 20, 1], [300, 11, 0.8], [338, 24, 0.7]]) cloud(g, a, e, 780, s);
       g.part('ferry'); g.at(0, 0, 0, 0, 2.6, () => ferryHull(g));
     },
@@ -1389,7 +1446,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
 
   /* ================= 仙巖園：島津家的庭園，把櫻島當假山（櫻島在東南東，御殿在西邊） ================= */
   SCENES.push({
-    id: 'senganen', name: '仙巖園', short: '仙巖園', jp: '仙巌園', when: 'D2・12/27 下午', place: '鹿兒島市・磯',
+    id: 'senganen', hour: 15, name: '仙巖園', short: '仙巖園', jp: '仙巌園', when: 'D2・12/27 下午', place: '鹿兒島市・磯',
     eye: [0, 7.66, 0], start: { yaw: 104, pitch: 4, fov: 64 }, pitch: [-30, 46], sky: ['#3C84D4', '#E6E2CE'], seed: 83,
     env: {
       zen: hex('#3A80D0'), hor: hex('#E3E4D6'), low: hex('#B4CFDD'), fog: hex('#CFDDE2'), glow: hex('#FFE9BD'), fogD: 0.0008,
@@ -1420,7 +1477,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       // 御殿：長長的木造平房，緣側面向庭園
       g.at(-27, G, -4, Math.PI / 2, 1, () => {
         g.box(0, 0, 0, 42, 0.7, 13, hex('#6B5544')); g.box(0, 0.7, -0.6, 40, 3.1, 10.6, K.wall);
-        for (let i = 0; i < 16; i++) { const x = -19 + i * 2.53; g.box(x, 0.7, 4.72, 2.2, 2.5, 0.08, hex('#EFE6CF'), { em: 0.2 }); g.box(x - 1.27, 0.7, 4.75, 0.16, 3.1, 0.16, hex('#4E3B30')); }
+        for (let i = 0; i < 16; i++) { const x = -19 + i * 2.53; g.nightOn(0.85); g.box(x, 0.7, 4.72, 2.2, 2.5, 0.08, hex('#EFE6CF'), { em: 0.2 }); g.nightOff(); g.box(x - 1.27, 0.7, 4.75, 0.16, 3.1, 0.16, hex('#4E3B30')); }   // 紙門：天黑後透出屋裡的燈
         g.box(0, 0.7, 5.7, 41, 0.12, 1.7, hex('#8A6A4E'));
         roof(g, 0, 3.8, 0, 46, 17.5, 3.7, hex('#565C66'), 30);
       });
@@ -1494,7 +1551,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   const KAI_A = [-6, -7], KAI_B = [86, -98];
   const kaiCar = (t) => { const k = clamp(0.5 - 0.62 * Math.cos(t * TAU / 70), 0, 1), x = lerp(KAI_A[0], KAI_B[0], k), z = lerp(KAI_A[1], KAI_B[1], k); return [x, kaiH(x, z) + 1.05, z]; };
   SCENES.push({
-    id: 'kai', name: '界 霧島', short: '界霧島', jp: '界 霧島', when: 'D4・12/29 傍晚', place: '霧島市',
+    id: 'kai', hour: 17, name: '界 霧島', short: '界霧島', jp: '界 霧島', when: 'D4・12/29 傍晚', place: '霧島市',
     eye: [0, KAI_Y + 2, 0], start: { yaw: 222, pitch: -3, fov: 66 }, pitch: [-36, 46], sky: ['#55729F', '#F4B98C'], seed: 61,
     env: {
       zen: hex('#4A6CAE'), hor: hex('#F7BC8C'), low: hex('#E0B7A6'), fog: hex('#E4BCA6'), glow: hex('#FFC27A'), fogD: 0.00046,
@@ -1587,7 +1644,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   /* ================= 高千穗牧場：高千穗峰腳下的牧場（山在西北，都城盆地在東南） ================= */
   const bokuH = (x, z) => { const u = 0.707 * x + 0.707 * z, r = Math.hypot(x, z); return Math.max(u > 0 ? -0.16 * u * ss(6, 40, r) : -0.055 * u * ss(20, 120, r), -90) + (fbm(x * 0.009 + 4, z * 0.009, 3) - 0.5) * 22 * ss(18, 110, r) * lerp(0.2, 1, ss(40, -40, u)); };
   SCENES.push({
-    id: 'bokujo', name: '高千穗牧場', short: '牧場', jp: '高千穂牧場', when: 'D5・12/30 上午', place: '都城市',
+    id: 'bokujo', hour: 10, name: '高千穗牧場', short: '牧場', jp: '高千穂牧場', when: 'D5・12/30 上午', place: '都城市',
     eye: [0, 1.82, 0], start: { yaw: 322, pitch: 8, fov: 66 }, pitch: [-30, 50], sky: ['#3A86D8', '#D9E8D8'], seed: 37,
     env: {
       zen: hex('#3783D6'), hor: hex('#D5E7DE'), low: hex('#B5CDB6'), fog: hex('#CADDD2'), glow: hex('#FFF3D0'), fogD: 0.0006,
@@ -1628,7 +1685,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       g.at(24.5, H(24.5, 6.5), 6.5, faceTo(24.5, 6.5), 1, () => { g.cyl(0, 0, 0, 0.14, 0.14, 2.2, 6, K.white); g.cyl(0, 2.2, 0, 0.1, 0.62, 1.5, 8, hex('#D9A860'), { top: false, bot: true }); g.blob(0, 3.95, 0, 0.72, 0.42, 0.72, K.white, { seg: 8, rings: 3, jit: 0.1, em: 0.3 }); g.blob(0, 4.5, 0, 0.52, 0.36, 0.52, K.white, { seg: 8, rings: 3, jit: 0.1, em: 0.3 }); g.cyl(0, 4.75, 0, 0.3, 0, 0.6, 7, K.white, { top: false, em: 0.3 }); });
       person(g, 26, H(26, 8), 8, -1.9, K.c5); person(g, 26.3, H(26.3, 9), 9, -1.7, K.c4, 0.74);
       // 盆地裡的都城市區
-      { const tones = [hex('#F2EEE6'), hex('#E4DFD6'), hex('#D6D8DA'), hex('#C9CED4')]; for (let i = 0; i < 44; i++) { const [x, z] = polar(118 + rnd() * 84, 640 + rnd() * 230); g.box(x, H(x, z) - 0.5, z, 9 + rnd() * 12, 4 + rnd() * 7, 9 + rnd() * 12, tones[(rnd() * 4) | 0]); } }
+      { const tones = [hex('#F2EEE6'), hex('#E4DFD6'), hex('#D6D8DA'), hex('#C9CED4')]; for (let i = 0; i < 44; i++) { const [x, z] = polar(118 + rnd() * 84, 640 + rnd() * 230); g.nightOn(0.3 + (i % 4) * 0.15); g.box(x, H(x, z) - 0.5, z, 9 + rnd() * 12, 4 + rnd() * 7, 9 + rnd() * 12, tones[(rnd() * 4) | 0]); } g.nightOff(); }
       // 牧草捲、防風林
       for (const [x, z] of [[-10, 20], [-13, 23], [-8, 25], [8, -34], [11, -37], [42, -12], [-52, 4]]) g.cyl(x, H(x, z), z, 0.85, 0.85, 1.3, 10, hex('#F1EEE4'));
       for (let i = 0; i < 46; i++) { const t = i / 45, x = -130 + t * 260 + rnd() * 6, z = -96 - Math.sin(t * 3) * 26 + rnd() * 8; cedar(g, x, H(x, z) - 0.5, z, 13 + rnd() * 6, 3.2 + rnd(), K.cedar, hex('#3F6B3F')); }
@@ -1657,7 +1714,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
 
   /* ================= 鵜戶神宮：太平洋邊懸崖洞窟裡的朱紅社殿（洞窟在西邊，海在東邊） ================= */
   SCENES.push({
-    id: 'udo', name: '鵜戶神宮', short: '鵜戶', jp: '鵜戸神宮', when: 'D6・12/31 上午', place: '日南市',
+    id: 'udo', hour: 9, name: '鵜戶神宮', short: '鵜戶', jp: '鵜戸神宮', when: 'D6・12/31 上午', place: '日南市',
     eye: [5.3, 12.06, 1.5], start: { yaw: 268, pitch: 5, fov: 68 }, pitch: [-42, 58], sky: ['#2D7BD2', '#CFE4EE'], seed: 97,
     env: {
       zen: hex('#2B77CF'), hor: hex('#CDE3EE'), low: hex('#8DBBD8'), fog: hex('#BFD9E8'), glow: hex('#FFF0CC'), fogD: 0.001,
@@ -1746,7 +1803,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
 
   /* ================= 飫肥城：大手門、石牆和飫肥杉（城門在北邊，城下町在背後） ================= */
   SCENES.push({
-    id: 'obi', name: '飫肥城', short: '飫肥城', jp: '飫肥城', when: 'D7・1/1 元旦', place: '日南市',
+    id: 'obi', hour: 13.3, name: '飫肥城', short: '飫肥城', jp: '飫肥城', when: 'D7・1/1 元旦', place: '日南市',
     eye: [0, 1.62, 2], start: { yaw: 0, pitch: 9, fov: 66 }, pitch: [-28, 56], sky: ['#3E88D6', '#DCE8D6'], seed: 53,
     env: {
       zen: hex('#3A84D4'), hor: hex('#DAE8DA'), low: hex('#B9CDB4'), fog: hex('#CDDCCF'), glow: hex('#FFF2CE'), fogD: 0.0016,
@@ -1825,12 +1882,85 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   /* 依旅程先後排列 */
   { const order = ['shiroyama', 'tenmonkan', 'ashiyu', 'senganen', 'nagasakibana', 'kai', 'kirishima', 'bokujo', 'udo', 'sunmesse', 'aoshima', 'obi']; SCENES.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)); }
 
+  /* ================= 光線跟著時間走 =================
+     每一景的 env 是照行程表到訪的那個時刻（hour）手調的。拉時間條時：
+     先用鹿兒島 12 月底的太陽位置算出「通用的天色」，再把這一景手調的差異疊回去，
+     所以回到行程時刻時和原本的畫面一模一樣，換到別的時刻也保有這一景自己的味道。 */
+  const LAT = 31.6 * DEG, DEC = -23.2 * DEG, NOON = 12.33;   // 緯度、冬至前後的太陽赤緯、太陽最高的時刻（約 12:20）
+  const DAY0 = 6, DAY1 = 20;                                  // 時間條的範圍
+  function sunPos(h) {
+    const H = (h - NOON) * 15 * DEG, sl = Math.sin(LAT), cl = Math.cos(LAT);
+    return [(Math.atan2(Math.sin(H), Math.cos(H) * sl - Math.tan(DEC) * cl) + Math.PI) / DEG, Math.asin(sl * Math.sin(DEC) + cl * Math.cos(DEC) * Math.cos(H)) / DEG];
+  }
+  const MOON = [128, 44];
+  /* 天色表：照太陽仰角由高到低。em 是「被天光照亮的東西」（雲、遠山、水池）的亮度，wk 是水面有多少比例改映天色 */
+  const SKY = [
+    { el: 35, zen: '#2E7BD3', hor: '#CDE4EE', low: '#9CC6DE', fog: '#C6DDE8', glow: '#FFF1D2', sunC: [0.84, 0.76, 0.6], sunDisc: [1, 0.97, 0.86], amb: [0.58, 0.68, 0.84], gnd: [0.43, 0.43, 0.38], stars: 0, em: [1, 1, 1], wk: 0, wN: '#2C7FAE', wF: '#5E9CC4' },
+    { el: 18, zen: '#3A80D0', hor: '#E0E4D8', low: '#B4CFDD', fog: '#CFDDE2', glow: '#FFE9BD', sunC: [0.9, 0.74, 0.52], sunDisc: [1, 0.95, 0.8], amb: [0.58, 0.67, 0.82], gnd: [0.42, 0.42, 0.36], stars: 0, em: [1, 0.99, 0.96], wk: 0, wN: '#3C86B4', wF: '#74A9CC' },
+    { el: 9, zen: '#4C84C8', hor: '#F7D3A6', low: '#D9C4B4', fog: '#E3CDBF', glow: '#FFCF8E', sunC: [0.95, 0.62, 0.36], sunDisc: [1, 0.82, 0.55], amb: [0.6, 0.66, 0.8], gnd: [0.44, 0.38, 0.38], stars: 0, em: [1, 0.92, 0.82], wk: 0.5, wN: '#6E8E9E', wF: '#D8C2B4' },
+    { el: 4, zen: '#4A6CAE', hor: '#F7BC8C', low: '#E0B7A6', fog: '#E4BCA6', glow: '#FFC27A', sunC: [1, 0.56, 0.3], sunDisc: [1, 0.78, 0.5], amb: [0.56, 0.56, 0.74], gnd: [0.44, 0.35, 0.34], stars: 0, em: [1, 0.84, 0.72], wk: 0.85, wN: '#C88E7C', wF: '#E9B796' },
+    { el: -1, zen: '#34508E', hor: '#EE9A6C', low: '#B88E8C', fog: '#BE9A98', glow: '#FF9C5C', sunC: [0.5, 0.24, 0.12], sunDisc: [1, 0.55, 0.28], amb: [0.46, 0.45, 0.64], gnd: [0.36, 0.29, 0.3], stars: 0, em: [0.8, 0.62, 0.6], wk: 0.95, wN: '#8A6C78', wF: '#D8997A' },
+    { el: -6, zen: '#18244E', hor: '#8E6470', low: '#4A4664', fog: '#50496A', glow: '#50496A', sunC: [0, 0, 0], sunDisc: [0, 0, 0], amb: [0.32, 0.33, 0.5], gnd: [0.26, 0.24, 0.3], stars: 0.25, em: [0.4, 0.37, 0.47], wk: 1, wN: '#2A2C4A', wF: '#5E4C64' },
+    { el: -12, zen: '#060A1C', hor: '#232C55', low: '#141A2C', fog: '#161D38', glow: '#2A3562', sunC: [0.1, 0.13, 0.22], sunDisc: [0.95, 0.93, 0.8], amb: [0.22, 0.25, 0.4], gnd: [0.2, 0.2, 0.27], stars: 1, em: [0.17, 0.19, 0.3], wk: 1, wN: '#0C1428', wF: '#1A2346' },
+  ];
+  const SKYK = ['zen', 'hor', 'low', 'fog', 'glow', 'sunC', 'sunDisc', 'amb', 'gnd', 'em', 'wN', 'wF'];
+  for (const r of SKY) for (const k of SKYK) if (typeof r[k] === 'string') r[k] = hex(r[k]);
+  function skyAt(el) {
+    let i = 0; while (i < SKY.length - 2 && el < SKY[i + 1].el) i++;
+    const a = SKY[i], b = SKY[i + 1], t = clamp((a.el - el) / (a.el - b.el), 0, 1), o = { stars: lerp(a.stars, b.stars, t), wk: lerp(a.wk, b.wk, t) };
+    for (const k of SKYK) o[k] = mix3(a[k], b[k], t);
+    return o;
+  }
+  const lum3 = (c) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
+  /* 這一景在 h 點鐘的光線 */
+  function envAt(sc, h) {
+    const e = sc.env, h0 = sc.hour == null ? 12 : sc.hour;
+    let L = sc._lt;
+    if (!L) {
+      const p0 = sunPos(h0), g0 = skyAt(p0[1]), w = e.water, s = e.sun, dark = p0[1] < -6;
+      L = sc._lt = {
+        g0, el0: p0[1], b0: lum3(g0.amb), dark,
+        dAz: dark ? 0 : wrapPi(Math.atan2(s[0], -s[2]) - p0[0] * DEG) / DEG, dEl: dark ? 0 : Math.asin(clamp(s[1], -1, 1)) / DEG - p0[1],
+        base: { zen: e.zen, hor: e.hor, low: e.low || e.fog, fog: e.fog, glow: e.glow || e.fog, sunC: e.sunC, sunDisc: e.sunDisc || e.sunC, amb: e.amb, gnd: e.gnd },
+        // 水色：白天到訪的景用它自己的水色當白天的底，傍晚或晚上到訪的景用通用的白天水色
+        dayN: w ? (p0[1] > 14 ? w.near : w.dayNear || SKY[0].wN) : null, dayF: w ? (p0[1] > 14 ? w.far : w.dayFar || SKY[0].wF) : null,
+      };
+      if (w) { L.wN0 = mix3(L.dayN, g0.wN, g0.wk); L.wF0 = mix3(L.dayF, g0.wF, g0.wk); L.gl0 = g0.sunDisc; L.glint = w.glint || e.sunC; }
+    }
+    const p = sunPos(h), el = p[1], g = skyAt(el), b = lum3(g.amb), f = Math.pow(Math.min(b, L.b0) / Math.max(b, L.b0), 2), g0 = L.g0;
+    const sw = clamp(Math.abs(el + 6) / 1.5, 0, 1);   // 太陽下山、換成月光的那一刻，直射光先收到零，才看不出光源換了方向
+    const add = (k, G, E0, G0) => [Math.max(0, G[0] + (E0[0] - G0[0]) * f), Math.max(0, G[1] + (E0[1] - G0[1]) * f), Math.max(0, G[2] + (E0[2] - G0[2]) * f)];
+    const o = { fogD: e.fogD, wind: e.wind, hour: h, el };
+    for (const k of ['zen', 'hor', 'low', 'fog', 'glow', 'sunC', 'sunDisc', 'amb', 'gnd']) o[k] = add(k, g[k], L.base[k], g0[k]);
+    o.sunC = mul3(o.sunC, sw); o.sunDisc = mul3(o.sunDisc, sw); o.glow = mix3(o.fog, o.glow, sw);
+    o.stars = clamp(g.stars + ((e.stars || 0) - g0.stars) * f, 0, 1);
+    if (el > -6) { const k = 1 - ss(0.5, 3, Math.abs(h - h0)); o.sun = dirOf(p[0] + L.dAz * k, el + L.dEl * k); } else o.sun = L.dark ? e.sun : dirOf(MOON[0], MOON[1]);
+    if (e.water) {
+      const w = e.water, gl = mul3(add('', g.sunDisc, L.glint, L.gl0), sw * (el > -6 ? 1 : 0.6));
+      o.water = { y: w.y, rip: w.rip, near: add('', mix3(L.dayN, g.wN, g.wk), w.near, L.wN0), far: add('', mix3(L.dayF, g.wF, g.wk), w.far, L.wF0), glint: gl };
+    }
+    // 雲、遠山這些「被天光照亮」的顏色跟著天色變暗變暖；本來就是夜景的場景（霓虹、路燈）不動
+    o.emK = L.dark ? [1, 1, 1] : [Math.min(1.4, g.em[0] / g0.em[0]), Math.min(1.4, g.em[1] / g0.em[1]), Math.min(1.4, g.em[2] / g0.em[2])];
+    o.night = 1 - ss(-5, 2, el);   // 天快黑時燈一盞一盞亮起來
+    return o;
+  }
+  /* 這個時刻怎麼稱呼 */
+  function hourName(h) {
+    const el = sunPos(h)[1], am = h < NOON;
+    if (el < -6) return am ? '天亮前' : '夜晚';
+    if (el < -0.5) return am ? '黎明' : '黃昏';
+    if (el < 5) return am ? '日出' : '夕陽';
+    if (el < 12) return am ? '清晨' : '傍晚';
+    return h < 11 ? '上午' : h < 13.5 ? '中午' : '下午';
+  }
+  const hourText = (h) => { const m = Math.round(h * 60); return Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2); };
+
   /* ================= 現場聲音：全部用 Web Audio 現場合成，不下載任何音檔 =================
      每一景在 sound 裡寫：beds（一直在的底噪：風、海、水聲…）、ev（隨機出現：鳥叫、汽笛）、cues（跟著場景時鐘：電車鈴）
      有 at 的聲音會照距離變小、照方位分左右聲道；有 dir 的（整片海）只分方位。 */
   const Snd = (() => {
     const AC = window.AudioContext || window.webkitAudioContext;
-    let ctx = null, master = null, tap = null, on = false, G = null, scene = null, buf = {}, lastUp = 0, cueT = -1;
+    let ctx = null, master = null, tap = null, on = false, G = null, scene = null, buf = {}, lastUp = 0, cueT = -1, dark = false;
     const out2 = [0, 0];
     function noise(pink) {
       // 多做一小段，把尾巴疊回開頭，循環播放時接縫才不會「答」一聲
@@ -1898,7 +2028,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     function build(sc) {
       const def = sc.sound || {}, g0 = { g: gain(0), keep: [], bl: [], def, sc, timers: [], fired: {}, dead: false }; g0.g.connect(master);
       for (const o of def.beds || []) { const dg = gain(0), p = panner(); BED[o.k](o, dg, g0.keep); if (p) chain(dg, p, g0.g); else dg.connect(g0.g); g0.bl.push({ o, dg, p }); }
-      (def.ev || []).forEach((e, i) => { const next = () => { g0.timers[i] = setTimeout(() => { if (g0.dead) return; if (on && ctx.state === 'running' && !document.hidden) fire(g0, e); next(); }, (e.every[0] + Math.random() * (e.every[1] - e.every[0])) * 1000); }; next(); });
+      (def.ev || []).forEach((e, i) => { const next = () => { g0.timers[i] = setTimeout(() => { if (g0.dead) return; if (on && ctx.state === 'running' && !document.hidden && !(dark && e.k === 'bird')) fire(g0, e); next(); }, (e.every[0] + Math.random() * (e.every[1] - e.every[0])) * 1000); }; next(); });
       g0.g.gain.setTargetAtTime(1, ctx.currentTime, 0.4); cueT = -1; lastUp = 0;
       return g0;
     }
@@ -1919,7 +2049,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (on) ctx.resume(); });
     const STEP = { stone: ['bandpass', 1500, 0.9, 0.055, 0.42, 0.2], grass: ['lowpass', 700, 0.5, 0.09, 0.3, 0.1], gravel: ['bandpass', 3200, 0.7, 0.07, 0.34, 0.14], wood: ['bandpass', 330, 2.5, 0.08, 0.5, 0.24], sand: ['lowpass', 480, 0.4, 0.12, 0.28, 0.08] };
     return {
-      ok: !!AC, get on() { return on; }, set,
+      ok: !!AC, get on() { return on; }, set, set dark(v) { dark = !!v; },
       scene(sc) { scene = sc; if (on && ctx) { drop(G); G = build(sc); } },
       // 每格畫面呼叫；自己節流，大約一秒十次
       update(eye, yaw, t) {
@@ -1962,7 +2092,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   const stats = { frames: 0, calls: 0, tris: 0, scale: 1, ms: 16.7, buildMs: 0, soft: false };
   let W = 1, H = 1, scale = 1, cur = null, curI = -1, focus = null, clock = 0, dirty = true, raf = 0, last = 0, lastDraw = 0, slow = 0;
   let tw = null, vel = null, spring = false, follow = false, aim = [0, 0], drift = 0, hsEls = [], cmpW = 0, cmpKey = '';
-  let stops = [], at = 0, walk = null, spEls = [], hintT = 0, hitD = 1e9, bobX = 0, bobY = 0;
+  let stops = [], at = 0, walk = null, spEls = [], hintT = 0, hitD = 1e9, bobX = 0, bobY = 0, hour = 12, hAnim = null, shadeT = 0;
   const FOV_MIN = 20;
   const th = (fovDeg) => Math.tan(fovDeg * DEG / 2);
   const fovMax = () => Math.min(84, 2 * Math.atan(Math.tan(59 * DEG) * Math.min(W / H, H / W)) / DEG);
@@ -2181,7 +2311,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   }
   function focusHS(i) {
     if (walk) return;
-    const h = cur.hotspots[i]; focus = i; markSeen(cur, h); openCard(h, i); markHS(); markRail(); hideHint(); drift = 0;
+    const h = cur.hotspots[i]; focus = i; showTime(false); markSeen(cur, h); openCard(h, i); markHS(); markRail(); hideHint(); drift = 0;
     const fovT = clamp(h.fov, FOV_MIN, fovMax()); aim = freeOffset();
     const a = aimAt(h, fovT); view.dir = a.dir; follow = typeof h.pos === 'function';
     fly({ yaw: a.yaw, pitch: a.pitch, fov: fovT, dolly: Math.min(h.dolly || 0, a.d * 0.4) }, 900);
@@ -2206,6 +2336,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   function step(dt, now) {
     let active = false;
     if (walk) { stepWalk(now); active = true; }
+    if (hAnim) { const q = Math.min(1, (now - hAnim.t0) / hAnim.dur); hour = lerp(hAnim.a, hAnim.b, ease(q)); if (q >= 1) hAnim = null; applyHour(); active = true; }
     if (tw) {
       const q = Math.min(1, (now - tw.t0) / tw.dur), k = ease(q), a = tw.a, b = tw.b;
       view.yaw = lerp(a.yaw, b.yaw, k); view.pitch = lerp(a.pitch, b.pitch, k); view.fov = lerp(a.fov, b.fov, k); view.dolly = lerp(a.dolly, b.dolly, k);
@@ -2429,6 +2560,57 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     let pref = null; try { pref = localStorage.getItem('tour.sound'); } catch (e) { /* 無痕模式 */ }
     if (pref === '1') { const first = (e) => { window.removeEventListener('touchend', first, true); window.removeEventListener('click', first, true); if (!Snd.on && !(e.target && e.target.closest && e.target.closest('#b-sound'))) setSound(true, true); }; window.addEventListener('touchend', first, true); window.addEventListener('click', first, true); }
   }
+  /* ---------- 時間：預設是行程表上到訪的時刻；按太陽鈕拉時間條，看同一個地方早上、傍晚、晚上的樣子 ---------- */
+  const tbtn = $('b-time'), tbar = $('tbar'), ttrack = $('t-track'), treset = $('t-reset');
+  const atPlan = () => Math.abs(hour - cur.hour) < 0.02;
+  function applyHour() {
+    cur.now = envAt(cur, hour); dirty = true;
+    document.documentElement.classList.toggle('night', lum3(cur.now.fog) < 0.22); Snd.dark = cur.now.night > 0.6;
+    if (soft) { clearTimeout(shadeT); shadeT = setTimeout(() => { R.shade(); dirty = true; kick(); }, hAnim ? 0 : 140); }
+    const k = (hour - DAY0) / (DAY1 - DAY0), w = ttrack.clientWidth || 200, x = (v) => (14 + clamp(v, 0, 1) * (w - 28)).toFixed(1) + 'px', nm = hourName(hour), plan = atPlan();
+    $('t-knob').style.left = x(k); $('t-mark').style.left = x((cur.hour - DAY0) / (DAY1 - DAY0));
+    const txt = hourText(hour) + '<small>' + nm + '</small>'; if (txt !== tbar._t) { tbar._t = txt; $('t-now').innerHTML = txt; ttrack.setAttribute('aria-valuenow', hour.toFixed(2)); ttrack.setAttribute('aria-valuetext', hourText(hour) + ' ' + nm + (plan ? '（行程時刻）' : '')); }
+    treset.disabled = plan; treset.setAttribute('aria-label', plan ? '現在就是行程表的時刻 ' + hourText(cur.hour) : '回到行程表的時刻 ' + hourText(cur.hour));
+    if (plan) tbtn.removeAttribute('data-mod'); else tbtn.dataset.mod = '1';
+  }
+  function setHour(h, ms) {
+    h = clamp(h, DAY0, DAY1); if (Math.abs(h - cur.hour) < 0.09) h = cur.hour;   // 靠近行程時刻時吸過去
+    if (ms && !reduced()) hAnim = { a: hour, b: h, t0: performance.now(), dur: ms }; else { hAnim = null; hour = h; applyHour(); }
+    kick();
+  }
+  function showTime(v) {
+    if (v === !tbar.hidden) return;
+    if (v && focus != null) unfocus();
+    tbar.hidden = !v; tbtn.setAttribute('aria-expanded', v ? 'true' : 'false'); tbtn.setAttribute('aria-pressed', v ? 'true' : 'false');
+    if (v) { applyHour(); say('拉動時間條看其他時段<small>紅線是行程時刻</small>', 3600); }
+  }
+  tbtn.addEventListener('click', () => showTime(tbar.hidden));
+  treset.addEventListener('click', () => setHour(cur.hour, 900));
+  {
+    let on = false; const snap = (h) => Math.round(h * 6) / 6;   // 十分鐘一格
+    const pick = (e) => { const r = ttrack.getBoundingClientRect(); setHour(snap(DAY0 + clamp((e.clientX - r.left - 14) / Math.max(1, r.width - 28), 0, 1) * (DAY1 - DAY0))); };
+    ttrack.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button !== 0) return; on = true; try { ttrack.setPointerCapture(e.pointerId); } catch (err) { /* 舊瀏覽器 */ } hideHint(); pick(e); e.preventDefault(); });
+    ttrack.addEventListener('pointermove', (e) => { if (on) pick(e); });
+    const up = () => { on = false; }; ttrack.addEventListener('pointerup', up); ttrack.addEventListener('pointercancel', up);
+    ttrack.addEventListener('keydown', (e) => {
+      const k = e.key, d = k === 'ArrowRight' || k === 'ArrowUp' ? 1 : k === 'ArrowLeft' || k === 'ArrowDown' ? -1 : 0;
+      if (d) setHour(snap(hour) + d / 6); else if (k === 'PageUp') setHour(snap(hour) + 1); else if (k === 'PageDown') setHour(snap(hour) - 1); else if (k === 'Home') setHour(cur.hour, 600); else return;
+      e.preventDefault();
+    });
+  }
+
+  /* ---------- 全螢幕：Android、iPad、電腦可以用；iPhone 的 Safari 不支援，改成「加入主畫面」後從主畫面開就是全螢幕 ---------- */
+  {
+    const fbtn = $('b-full'), el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen, exit = document.exitFullscreen || document.webkitExitFullscreen;
+    const isOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+    const alone = navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
+    if (req && exit && (document.fullscreenEnabled || document.webkitFullscreenEnabled) && !alone) {
+      fbtn.hidden = false;
+      fbtn.addEventListener('click', () => { try { const r = isOn() ? exit.call(document) : req.call(el); if (r && r.catch) r.catch(() => {}); } catch (e) { /* 被瀏覽器擋下就算了 */ } });
+      const sync = () => { const o = isOn(); fbtn.setAttribute('aria-pressed', o ? 'true' : 'false'); fbtn.setAttribute('aria-label', o ? '離開全螢幕' : '全螢幕'); setTimeout(resize, 60); };
+      document.addEventListener('fullscreenchange', sync); document.addEventListener('webkitfullscreenchange', sync);
+    }
+  }
   // 說明卡打開時工具列改成兩排，小螢幕才不會頂到上面
   if ('MutationObserver' in window) new MutationObserver(() => card.parentNode.classList.toggle('has-card', !card.hidden)).observe(card, { attributes: true, attributeFilter: ['hidden'] });
 
@@ -2444,11 +2626,10 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     if (i === curI || !SCENES[i]) return; const sc = SCENES[i];
     const swap = () => {
       if (cur) cur.geo = null;   // 一次只留一個場景
-      stopsOf(sc); build(sc); R.load(sc); cur = sc; curI = i; focus = null; follow = false; card.hidden = true; tw = null; vel = null; bobX = bobY = 0; initStops(sc); Snd.scene(sc);
+      stopsOf(sc); build(sc); R.load(sc); cur = sc; curI = i; focus = null; follow = false; card.hidden = true; tw = null; vel = null; bobX = bobY = 0; initStops(sc); Snd.scene(sc); hAnim = null; hour = sc.hour; applyHour();
       view.yaw = sc.start.yaw * DEG; view.pitch = sc.start.pitch * DEG; view.dolly = 0; view.fov = startFov();
       if (!reduced()) { view.fov = Math.min(startFov() + 10, fovMax() + 6); fly({ yaw: view.yaw, pitch: view.pitch, fov: startFov(), dolly: 0 }, 1300); }
       buildHS(); renderTitle(); markRail(); dirty = true; kick();
-      { const f = sc.env.fog; document.documentElement.classList.toggle('night', f[0] * 0.3 + f[1] * 0.59 + f[2] * 0.11 < 0.22); }
       try { history.replaceState(null, '', '#' + sc.id); } catch (e) { /* file:// */ }
       centerChip(first || reduced());
       requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.add('off')));
@@ -2462,7 +2643,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     const s = stage.getBoundingClientRect(); W = Math.max(1, s.width); H = Math.max(1, s.height);
     const cap = Math.sqrt(3.4e6 / (W * H)); stats.scale = Math.min(scale, cap); R.resize(Math.round(W * stats.scale), Math.round(H * stats.scale));
     cmpW = cmp.clientWidth; cmpKey = '';
-    if (cur) { if (!tw) view.fov = Math.min(view.fov, fovMax()); if (focus != null) { aim = freeOffset(); } centerChip(true); }
+    if (cur) { if (!tw) view.fov = Math.min(view.fov, fovMax()); if (focus != null) { aim = freeOffset(); } centerChip(true); if (!tbar.hidden) applyHour(); }
     dirty = true; kick();
   }
 
@@ -2478,10 +2659,11 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   const want = SCENES.findIndex((s) => s.id === location.hash.slice(1));
   last = lastDraw = performance.now();
   go(want >= 0 ? want : 0, true);
+  if (params.get('h')) setHour(parseFloat(params.get('h')) || cur.hour);
   if (!reduced()) drift = 7;
   hintT = setTimeout(hideHint, 10000);
   if (soft) { const n = document.createElement('p'); n.className = 'note'; n.textContent = '這台裝置不支援 3D 加速，改用簡化畫面。'; $('app').appendChild(n); setTimeout(() => n.remove(), 4000); }
-  window.__tour = { redraw() { dirty = true; kick(); }, stop: grab, view, cam, stats, gyro, SCENES, go, focusHS, unfocus, walkTo, get cur() { return cur; }, get size() { return [W, H]; }, get stops() { return stops; }, get at() { return at; }, get walking() { return !!walk; }, get clock() { return clock; }, gnd, mkPath, pathAt, project, hpos, snd: Snd, setGyro };
+  window.__tour = { redraw() { dirty = true; kick(); }, stop: grab, view, cam, stats, gyro, SCENES, go, focusHS, unfocus, walkTo, get cur() { return cur; }, get size() { return [W, H]; }, get stops() { return stops; }, get at() { return at; }, get walking() { return !!walk; }, get clock() { return clock; }, gnd, mkPath, pathAt, project, hpos, snd: Snd, setGyro, setHour, showTime, get hour() { return hour; }, envAt, sunPos };
 })();
 </script>
 </body>
