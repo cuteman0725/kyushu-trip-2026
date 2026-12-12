@@ -230,6 +230,40 @@ nav button,nav .round,.place button,.actions button,.actions button:first-child{
 }
 
 
+/* The move and jump controls sit on opposite sides for two thumbs. */
+#perspective{position:absolute;bottom:calc(5% + 57px);right:3%;display:flex;align-items:center;gap:8px}
+#perspective button{border-radius:40px;height:39px;background:var(--glass);color:var(--egg);border:1px solid #ffffff70;font-size:14px;padding:0 13px;box-shadow:0 3px 10px #071b2526}
+#perspective #align{width:39px;padding:0}
+#perspective button:hover{background:#1c5763}
+#perspective svg{width:18px;height:18px}
+#jump{display:none;position:absolute;right:6%;bottom:14%;background:linear-gradient(#ffd570,#f89931);box-shadow:0 4px 0 #9f4c1e,0 6px 14px #41231066,inset 0 3px 1px #ffedbd;color:#542b15;width:77px;height:77px;border-radius:50%;border:2px solid #fff2ce;touch-action:none;flex-direction:column;gap:1px;font-weight:800;font-size:14px}
+#jump:active{transform:translateY(3px);box-shadow:0 2px 0 #9f4c1e}
+#jump svg{height:29px;width:29px;stroke-width:2.7}
+.chase #aim,.riding #jump,.riding #perspective,.inspecting #jump,.inspecting #perspective{display:none}
+@media(pointer:coarse),(max-width:900px){
+ #walk:not(.riding,.inspecting,.shooting) #jump{display:flex}
+ #perspective{bottom:calc(5% + 60px);right:calc(6% + 91px)}
+}
+@media(max-width:760px) and (orientation:portrait){
+ #perspective{left:4%;right:auto;bottom:4%;gap:5px}
+ #perspective button{font-size:12px;gap:5px;padding:0 10px;height:38px}
+ #perspective #align{width:38px}
+ #jump{bottom:calc(10% + 12px)}
+ #walk:not(.shooting) #stick{bottom:max(11%,76px)}
+ .actions{right:4%}
+}
+@media(max-width:405px) and (orientation:portrait){
+ #perspective #viewMode{width:38px;font-size:0;gap:0;padding:0}
+}
+@media(max-height:630px) and (orientation:landscape){
+ #perspective{right:3%;bottom:calc(5% + 43px)}
+ #perspective button{height:33px;font-size:12px}
+ #perspective #align{width:33px}
+ #jump{right:4%;bottom:calc(5% + 86px);width:61px;height:61px;font-size:12px}
+ #jump svg{width:22px;height:22px}
+}
+
+
 #route-home{display:inline-flex;gap:6px;align-items:center;pointer-events:auto;text-decoration:none;
  font-size:14px;font-weight:700;line-height:1;background:var(--glass);border:1px solid #ffffff70;
  border-radius:25px;padding:11px 14px;margin-top:17px;box-shadow:0 2px 10px #1234}
@@ -266,7 +300,9 @@ body:has(#loading:not([hidden])) #route-home{position:relative;z-index:11}
  <header class="place"><button data-go="map" data-i="map">回地圖</button><div><div id="eyebrow"></div><h1 id="spot"></h1></div></header>
  <div id="tip"></div><button id="ride" data-go="ride"></button><div id="returnWalk" hidden>拖曳環顧，輕點結束體驗</div>
  <div id="stick"><i></i></div>
- <div class="keys"><kbd>W A S D</kbd> 移動　<kbd>拖曳</kbd> 環顧　<kbd>Shift</kbd> 跑步</div>
+ <div class="keys"><kbd>WASD</kbd> 移動　<kbd>Shift</kbd> 跑　<kbd>空白</kbd> 跳躍 × 2　<kbd>拖曳</kbd> 環顧</div>
+ <div id="perspective"><button id="align" data-i="align" aria-label="鏡頭回正" title="鏡頭回正（R）"></button><button id="viewMode"></button></div>
+ <button id="jump" aria-label="跳躍，空中再按一次二段跳"><svg viewBox="0 0 24 24"><path d="M5 12l7-7 7 7M5 19l7-7 7 7"/></svg><span>跳躍</span></button>
  <div class="actions"><button data-go="prev" data-i="left" title="上一站" aria-label="上一站"></button><button data-go="info" data-i="image">景點手記</button><button data-go="next" class="orange" id="next"></button></div>
  <div id="aim">✦</div><div id="toast" aria-live="polite"></div>
 </div>
@@ -394,4 +430,4 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 </pre></template>
-<script src="./game.js?v=photo1"></script></body></html>
+<script src="./game.js?v=roam1"></script></body></html>
