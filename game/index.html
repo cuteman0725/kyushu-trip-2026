@@ -111,7 +111,7 @@ nav button,nav .round,.place button,.actions button,.actions button:first-child{
 
 #findMenu{position:absolute;right:3.1%;top:calc(4.5% + 85px);display:grid;justify-items:end;gap:9px;z-index:2}
 #explore{font-size:14px;background:#123847ed;color:var(--egg);padding:0 14px;height:40px;border-radius:24px;box-shadow:0 3px 14px #08213144;border:1px solid #fff8}
-#explore b,#explore span{color:#ffd362}
+#explore svg,#explore span{color:#ffd362}#explore svg{height:17px;width:17px}
 #explore.complete{background:#066451}#explore.complete span{color:white}
 #findList{border-radius:19px;padding:6px;background:var(--egg);box-shadow:0 8px 30px #0b273f50;pointer-events:auto;max-height:58vh;overflow-y:auto;touch-action:pan-y}
 #findList button{display:flex;gap:11px;color:var(--ink);padding:8px 10px;font-size:15px;border-radius:13px;min-height:44px;width:100%}
@@ -264,6 +264,55 @@ nav button,nav .round,.place button,.actions button,.actions button:first-child{
 }
 
 
+/* Object interaction, shared between the walk and the detail camera. */
+#nearPlay,#playDock{position:absolute;left:50%;translate:-50% 0;color:var(--egg);background:#103243ec;border:1px solid #fff8;box-shadow:0 7px 28px #001b343b}
+#nearPlay{bottom:14%;padding:0 17px;height:47px;border-radius:25px;background:#fff2be;color:#5c3018;border:2px solid #fff9e6;max-width:88%;z-index:1}
+#nearPlay kbd{font:800 15px Arial;background:#733c22;color:#fff6d1;padding:4px 8px}
+#nearPlay span{overflow:hidden;text-overflow:ellipsis}
+#nearPlay:hover{background:#ffe08a}
+#nearPlay svg{flex-shrink:0;width:22px;color:#b04018}
+.inspecting #nearPlay,.riding #nearPlay,.shooting #nearPlay{display:none}
+#playDock{top:3%;padding:10px 14px 12px;display:grid;justify-items:center;gap:9px;max-width:96%;width:max-content;border-radius:21px;pointer-events:auto}
+#playText{font-weight:700;font-size:15px;text-align:center;min-width:224px;line-height:1.46}
+#playText.tryAgain{color:#ffdb95}
+.playChoices{display:flex;justify-content:center;gap:8px}
+.playChoices button{border-radius:25px;height:43px;padding:0 18px;background:#fff8e7;color:var(--ink);font-size:15px;box-shadow:0 2px 0 #090f1a37}
+.playChoices button i{width:15px;height:15px;border-radius:50%;box-shadow:inset 0 2px 3px #4d1b275e}
+.playChoices button:hover,.playChoices button.chosen,.playChoices button:only-child{background:#ffd46a;color:#562905}
+.playChoices button:only-child{min-width:166px}
+.playChoices button:active{background:#ffab38}
+.playHint{font-weight:bold;color:#28776b;font-size:13px;margin-top:6px}
+.throwTrack{height:11px;width:92%;background:linear-gradient(to right,#93acc3 36%,#ffd75b 36% 64%,#93acc3 64%);border-radius:9px;position:relative}
+.throwTrack i{position:absolute;width:17px;height:17px;top:50%;translate:-50% -50%;background:#eb602b;border:2px solid white;border-radius:50%;box-shadow:0 2px 4px #0005}
+#findList span{text-align:left}
+#findList small{display:block;font-size:12px;font-weight:600;color:#8a481b;margin-top:2px}
+#findList .played small{color:#067060}
+#finds .played b{box-shadow:0 0 0 2px #ffd15d,0 2px 9px #06232dcc}
+@media(pointer:coarse),(max-width:900px){
+ #nearPlay kbd{display:none}
+ #nearPlay{font-size:14px}
+}
+@media(max-width:760px){
+ #playDock{font-size:14px;padding:10px;top:3%}
+ .playChoices button{height:42px;padding:0 13px;font-size:14px;gap:6px}
+ #playText{font-size:14px;min-width:204px}
+ #nearPlay{bottom:calc(12% + 101px);height:42px}
+ .playHint{font-size:12px}
+}
+@media(max-width:365px){
+ .playChoices button{padding:0 9px;font-size:13px}
+ #playText{font-size:13px;max-width:86vw}
+}
+@media(max-height:630px) and (orientation:landscape){
+ #playDock{top:2%;padding:6px 12px;gap:5px 10px;border-radius:16px;display:flex;flex-wrap:wrap;justify-content:center}
+ #playText{font-size:13px;min-width:0}
+ .playChoices button{height:36px;padding:0 11px;font-size:13px}
+ .playHint{display:none}
+ #nearPlay{bottom:20%;height:37px;font-size:13px;max-width:44%}
+ .throwTrack{width:126px}
+}
+
+
 #route-home{display:inline-flex;gap:6px;align-items:center;pointer-events:auto;text-decoration:none;
  font-size:14px;font-weight:700;line-height:1;background:var(--glass);border:1px solid #ffffff70;
  border-radius:25px;padding:11px 14px;margin-top:17px;box-shadow:0 2px 10px #1234}
@@ -296,6 +345,8 @@ body:has(#loading:not([hidden])) #route-home{position:relative;z-index:11}
  <div id="finds"></div>
  <aside id="findMenu"><button id="explore" aria-expanded="false" aria-controls="findList"></button><div id="findList" hidden></div><button id="photoOpen"></button></aside>
  <div id="capture" hidden></div><div id="print" hidden></div>
+ <button id="nearPlay" hidden></button>
+ <section id="playDock" hidden></section>
  <section id="inspect" hidden aria-live="polite"></section>
  <header class="place"><button data-go="map" data-i="map">回地圖</button><div><div id="eyebrow"></div><h1 id="spot"></h1></div></header>
  <div id="tip"></div><button id="ride" data-go="ride"></button><div id="returnWalk" hidden>拖曳環顧，輕點結束體驗</div>
@@ -430,4 +481,4 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 </pre></template>
-<script src="./game.js?v=roam1"></script></body></html>
+<script src="./game.js?v=play1"></script></body></html>
