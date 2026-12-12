@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#173e50">
+<meta name="robots" content="noindex, nofollow">
+<title>南九州漫遊記 ｜ 鹿兒島與宮崎的八日旅程</title><style>@font-face{font-family:Brush;src:url("./kyushu-title.ttf")}*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#164760;font:16px "Noto Sans TC","Microsoft JhengHei",sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+:root{--ink:#143441;--red:#ef572d;--egg:#fffbee;--glass:#102f43d4;--pad:clamp(25px,3.7vw,88px)}
+[hidden]{display:none!important}button,a{color:inherit;font:inherit}button{cursor:pointer;outline-offset:4px;border:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;white-space:nowrap;transition:background .18s,box-shadow .18s,transform .18s;touch-action:manipulation;pointer-events:auto;background:none;padding:0;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.96)}button:disabled{opacity:.45;cursor:default}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+#stage,.hud,.shade,.spotshade,#loading,#veil{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#stage{touch-action:none;pointer-events:auto;outline:none;cursor:grab}#stage:active{cursor:grabbing}
+.shade{background:radial-gradient(ellipse 43% 60% at 4% 9%,#083049ac,transparent 92%),linear-gradient(0deg,#062937ef 0%,#0629378c 11%,transparent 25%),linear-gradient(180deg,#133a532e,transparent 30%)}
+#logo{position:absolute;top:6%;left:var(--pad);color:var(--egg);text-shadow:0 3px 16px #0f374696}
+.cap,.date,.sub{display:flex;align-items:center}
+.cap{font:700 12px Arial;letter-spacing:4.1px;gap:14px}
+.cap span{position:relative;width:29px;height:21px;background:linear-gradient(transparent 0 79%,var(--egg) 79% 85%,transparent 85% 94%,var(--egg) 94%);overflow:hidden}
+.cap span:before{content:'';display:block;position:absolute;background:#ff7144;width:25px;height:25px;border-radius:50%;left:2px;top:1px;clip-path:inset(0 0 11px)}
+.brush{font:clamp(80px,min(8.1vw,13.8vh),164px)/1.14 Brush;letter-spacing:-.09em;margin:4px 0 6px -.071em;transform:rotate(-4deg);width:max-content}
+.brush b{display:inline-block;background:#eb492d;font:500 .191em/1.03 Brush;letter-spacing:0;writing-mode:vertical-lr;vertical-align:middle;border-radius:4px;transform:rotate(6deg) translate(.61em,-.17em);box-shadow:inset 0 0 0 2px #e64b29,inset 0 0 0 3px #fff7d4;padding:.31em .17em}
+.sub{font-weight:800;font-size:clamp(15px,1.33vw,28px);letter-spacing:.15em;gap:14px}.sub i{height:14px;width:1px;background:#fff9}
+.date{font:500 clamp(11px,.88vw,16px) Arial;letter-spacing:2.15px;margin-top:12px;opacity:.88;gap:12px}.date em{width:31px;height:1px;background:currentColor}
+nav,.tools,.place,.actions,.keys,#tip,#toast,#stick{position:absolute;display:flex;align-items:center;gap:10px}
+nav{right:3.1%;top:4.5%;z-index:3}
+nav button,.tools section,.place button,.actions button,#tip button,.north{border-radius:40px;background:var(--glass);border:1px solid #ffffff54;box-shadow:0 3px 12px #0b233729;backdrop-filter:blur(12px);height:45px;padding:0 17px;font-size:15px;letter-spacing:.045em}
+.round,.actions button:first-child{width:45px;padding:0}nav svg{width:20px}nav button:nth-child(2) svg{color:#ffd36f}
+.tools{right:3.1%;top:44%;flex-direction:column;gap:16px}
+.tools section{height:auto;padding:0;overflow:hidden;border-radius:25px}.tools section button{width:44px;height:44px;display:flex}.tools section button+button{border-top:1px solid #ffffff44}
+.north{height:54px;width:54px;padding:0;flex-direction:column;gap:1px;transform:rotate(-8deg)}.north svg{stroke:none;width:32px;height:31px}.north span{font:bold 10px Arial}
+#pins{position:absolute;inset:0;overflow:hidden}.pin{position:absolute;left:0;top:0;transition:none;will-change:transform}
+.pin span{position:absolute;display:flex;align-items:center;gap:7px;background:#113446ec;color:#fffbea;border:1px solid #fff9;padding:7px 13px 7px 8px;white-space:nowrap;border-radius:24px;font-size:clamp(13px,1.04vw,21px);letter-spacing:.06em;box-shadow:0 3px 9px #112b3687;transition:background .2s,scale .2s}
+.pin i{height:21px;width:21px;border-radius:100%;font:700 12px/21px Arial;letter-spacing:0;background:#ffffff29}
+.pin.active{z-index:2}.pin.active span,.pin:hover span{background:var(--red);border:2px solid white;scale:1.09}.pin.active i{color:#c84622;background:var(--egg)}
+.pin:before{content:'';position:absolute;bottom:0;width:2px;left:0;background:#fffbdf;height:var(--len);transform-origin:bottom;transform:rotate(var(--angle));box-shadow:0 1px 3px #264052}
+.pin:after{content:'';width:9px;height:9px;background:#ffaf31;box-shadow:0 1px 4px #42391a88;border:2px solid white;border-radius:50%;position:absolute}
+.pin.active:after{animation:pulse 1.8s infinite;background:var(--red);width:13px;height:13px}
+@keyframes pulse{0%{box-shadow:0 0 0 2px #fff9}100%{box-shadow:0 0 0 18px #fff0}}
+.ticket{position:absolute;left:var(--pad);bottom:clamp(133px,18vh,236px);width:clamp(344px,28vw,488px);border-radius:21px;padding:15px;background:var(--egg);display:grid;grid-template-columns:35% 1fr;gap:18px;color:var(--ink);box-shadow:0 10px 30px #0f2c415c;pointer-events:auto}
+.photo{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.thumb{border-radius:12px;overflow:hidden;position:relative}.thumb:after{content:'⌕';position:absolute;bottom:6px;right:6px;border-radius:40px;color:white;font:bold 21px/25px Arial;width:25px;background:#142e42b0}
+.ticket small,.kicker{font:800 12px Arial;color:#e85025;letter-spacing:.1em;display:flex;gap:11px;align-items:center;margin:4px 0 0}
+.ticket small span{color:#576d71;letter-spacing:.05em;font-size:12px}.ticket h2{margin:4px 0;font-size:clamp(23px,1.85vw,34px);letter-spacing:.045em;line-height:1.3}
+.ticket .minor{font-size:13px;color:#53656b;line-height:1.55;font-weight:600}.ticket main{display:flex;flex-direction:column}
+.orange,.actions .orange{background:#f45b2a;color:white;box-shadow:inset 0 -3px 0 #99280833,0 3px 10px #c7432424;padding:0 20px;border:0;height:44px;border-radius:40px;letter-spacing:.06em;font-size:15px}
+.ticket .orange{margin:14px 0 1px;justify-content:space-between}
+#rail{position:absolute;bottom:max(3.8%,21px);left:var(--pad);right:var(--pad);display:grid;grid-template-columns:repeat(8,1fr)}
+.day{position:relative;flex-direction:column;gap:9px;text-shadow:0 2px 4px #03294199;font-size:clamp(14px,1.12vw,23px);letter-spacing:.09em}
+.day i{width:11px;height:11px;background:#244b59;border:2px solid var(--egg);border-radius:50%;z-index:1}
+.day:before,.day:after{position:absolute;content:'';top:32px;background:#fff9;height:2px;left:0;right:50%}.day:after{left:50%;right:0}.day:first-child:before,.day:last-child:after{display:none}
+.day small{font:700 12px/19px Arial;letter-spacing:.16em;padding:0 10px;border-radius:25px}
+.day.active small{background:#ff6836;color:#fff;text-shadow:none}.day.active i{background:#ff6836;box-shadow:0 0 0 4px #ff6b2b99;transform:scale(1.3)}.day.done i{background:#ffcc53}.day.done small:after{content:' ✓'}
+.spotshade{background:linear-gradient(#09183a77,transparent 21%,transparent 78%,#0417298a)}
+.place{top:4.5%;left:3%;gap:20px;text-shadow:0 2px 10px #08263398}.place h1{font-size:clamp(22px,2vw,32px);margin:3px 0;letter-spacing:.05em}#eyebrow{font:bold 13px Arial;letter-spacing:.125em}
+.actions{bottom:5%;right:3%}.keys{left:3%;bottom:5.7%;font-size:14px;font-weight:600;text-shadow:0 2px 5px #0522399e}
+kbd{border-radius:8px;background:#172c3994;border:1px solid #fffa;padding:5px 10px}
+#tip{left:3%;top:calc(4.5% + 85px)}
+#tip button{height:39px;color:#ffedbe;font-size:14px;background:#132b37cf}
+#tip b{color:#ffcf48}#tip em{font-size:12px;font-style:normal;background:#fffcde27;padding:3px 8px;border-radius:20px}
+#stick{display:none;width:119px;height:119px;background:#16394952;border:2px solid #fffd;border-radius:60%;bottom:6%;left:5%;justify-content:center;pointer-events:auto;touch-action:none}
+#stick i{background:#fffce6e3;width:48px;height:48px;border-radius:50%;box-shadow:0 3px 8px #0004}
+#aim{position:absolute;top:48%;left:50%;font-size:16px;color:#fff8;text-shadow:0 0 4px #0007}
+#toast{top:22%;left:50%;transform:translate(-50%,-20px);opacity:0;background:#133846ee;border:1px solid #fffa;border-radius:25px;padding:10px 22px;color:#fff3c3;font-weight:bold;text-align:center;transition:all .3s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+dialog{border:0;padding:0;width:min(550px,93vw);background:transparent;color:var(--ink);overflow:visible;outline:none;touch-action:auto}
+dialog::backdrop{background:#081f32a6;backdrop-filter:blur(6px)}.sheet{border-radius:24px;background:var(--egg);overflow:hidden;box-shadow:0 20px 80px #0819275c}
+#paper{max-height:88dvh;padding:32px;overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+#paper p{font-size:15px;line-height:1.85;margin:10px 0 20px}#paper h2{margin:8px 0 10px;letter-spacing:.04em;padding-right:28px}#paper h3{font-size:17px;margin:22px 0 8px}
+#paper a{color:#216d76;text-decoration-thickness:1px;text-underline-offset:3px}
+#paper img{display:block;max-width:100%;max-height:45vh;border-radius:14px;margin:16px auto 8px}
+#paper small{line-height:1.7;display:block;color:#4b6667;user-select:text}
+.close{position:absolute;right:17px;top:17px;height:38px;width:38px;background:#e8e8da;z-index:4}
+#paper .orange{width:100%;margin-top:17px}
+.row{display:flex;width:100%;text-align:left;white-space:normal;padding:13px 5px;gap:16px;justify-content:start;border-bottom:1px solid #dcded1}
+.row svg{margin-left:auto}.row span{font:700 13px Arial;color:#d7582e}.row.active{color:#d74c20}
+.tabs{display:flex;gap:5px;margin:17px 0;justify-content:space-between}.tabs button,.soft{background:#e9eadd;border-radius:11px;min-width:0;flex:1;height:40px;font:bold 14px Arial}.tabs button.active,.soft.active{background:var(--ink);color:white}
+.soft{padding:0 12px;margin-top:12px;flex:auto}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.stamp{aspect-ratio:1;display:flex;flex-direction:column;background:#e6e9db;border-radius:50%;font-size:12px;gap:1px;color:#708184;outline:1px dashed currentColor;outline-offset:-5px}.stamp b{font:25px Brush}.stamp.got{color:#e1532f;outline:3px double currentColor;transform:rotate(-8deg);background:#f7ebda}.gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gallery button{position:relative;aspect-ratio:1.7;overflow:hidden;border-radius:12px}.gallery img{height:100%;width:100%;object-fit:cover;margin:0!important}.gallery span{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#000a);color:#fff;padding:14px 6px 6px;font-size:13px}
+#paper pre{white-space:pre-wrap;font-size:11px}
+#loading,#veil{background:#0c5363;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;z-index:10;transition:opacity .48s}
+#loading strong{font:72px Brush}#loading span{letter-spacing:.14em}#veil{opacity:0;background:#fff9e9;transition:opacity .32s}
+@media(hover:hover){nav button:hover,.actions button:hover,.place button:hover,.tools button:hover,#tip button:hover{background:#21596b}.orange:hover,.actions .orange:hover{background:#ff7338}.day:hover{color:#ffdf88}.row:hover{background:#eaecdf}.thumb:hover img{scale:1.06}}
+@media(pointer:coarse),(max-width:900px){#stick{display:flex}.keys{display:none}}
+@media(max-width:1000px){:root{--pad:22px}.day{font-size:13px}.ticket{width:325px;gap:13px;padding:12px}.tools{right:2%}nav{gap:6px}nav button{padding:0 12px}.place{gap:10px}}
+@media(max-width:760px) and (orientation:portrait){
+:root{--pad:17px}#logo{top:4.4%}.cap{font-size:8px;letter-spacing:2px;gap:5px}.cap span{scale:.68;margin:-4px}.brush{font-size:59px;margin:1px 0 6px -4px}.sub{font-size:11px;gap:6px;letter-spacing:.09em}.date{font-size:8px;letter-spacing:1px;gap:4px;margin-top:6px}
+nav{right:12px;gap:6px;top:3%;flex-wrap:wrap;justify-content:end;max-width:177px}
+nav button,nav .round,.place button,.actions button,.actions button:first-child{height:38px;font-size:12px;padding:0 10px;gap:5px}.round,nav .round,.actions button:first-child{width:38px}nav svg{width:17px}#full{display:none}nav button:last-child{position:absolute;top:45px}
+.tools{top:23%;right:11px;gap:7px}.north{width:38px;height:38px;gap:0}.north svg{height:23px}.north span{font-size:8px}.tools section button{width:36px;height:36px}
+.shade{background:radial-gradient(ellipse 68% 24% at 16% 8%,#0b3045c9,transparent),linear-gradient(0deg,#062937 0%,transparent 27%)}
+.pin span{font-size:11px;gap:3px;padding:4px 8px 4px 4px}.pin i{font:700 10px/16px Arial;width:16px;height:16px}.pin:after{scale:.74}
+#rail{left:7px;right:7px;bottom:calc(2.3% + env(safe-area-inset-bottom))}.day{gap:5px;font-size:10px;letter-spacing:0}.day small{font-size:9px;line-height:16px;letter-spacing:.03em;padding:0 3px}.day i{height:8px;width:8px}.day:before,.day:after{top:24px}
+.ticket{bottom:calc(10.5% + env(safe-area-inset-bottom));width:calc(100% - 34px);grid-template-columns:27% 1fr;gap:12px;padding:10px;border-radius:17px}
+.ticket main{position:relative}.ticket h2{font-size:20px;margin:5px 0}.ticket small,.ticket small span{font-size:10px}.ticket .minor{font-size:11px}.ticket .orange{position:absolute;right:0;top:9px;padding:0 13px;font-size:13px;height:37px;gap:2px}.ticket .orange svg{width:16px}
+.place{flex-direction:column;align-items:start;top:3%;gap:12px}.place h1{font-size:21px}#eyebrow{font-size:11px}#tip{top:calc(3% + 106px)}#tip button{font-size:12px;height:34px}.actions{bottom:4%;gap:6px}.actions button:first-child{display:none}.actions .orange{font-size:13px;height:40px;padding:0 12px}#stick{bottom:10%;width:102px;height:102px}.stamp{font-size:10px}.stamp b{font-size:19px}#paper{padding:22px}.close{top:10px;right:10px}#toast{top:29%;width:max-content;max-width:90%;font-size:13px}
+}
+@media(max-height:630px) and (orientation:landscape){.cap,.date,.keys{display:none}.brush{font-size:54px}.sub{font-size:12px}#logo{top:4%}.ticket{width:270px;bottom:20%;padding:9px}.ticket h2{font-size:18px}.ticket .minor{display:none}.ticket .orange{height:32px;margin-top:4px}.ticket small{margin:0;font-size:10px}.day{gap:5px;font-size:11px}.day:before,.day:after{top:28px}#rail{bottom:3%}.pin span{font-size:11px;padding:3px 7px}.pin i{scale:.8}.tools{top:26%;scale:.83}nav{scale:.85;transform-origin:right top}.place{scale:.8;transform-origin:left top}#tip{top:24%;scale:.85;transform-origin:left top}#stick{scale:.76;transform-origin:left bottom}.actions{scale:.85;transform-origin:right bottom}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.round{border-radius:50%}
+.minor{justify-content:flex-start;gap:4px}.minor svg{height:16px;width:16px}
+#ride{position:absolute;top:calc(4.5% + 135px);left:3%;padding:10px 16px;background:#fffbee;color:#153843;font-size:14px;box-shadow:0 2px 10px #1728383d;border-radius:30px;letter-spacing:.04em}
+#ride span{color:var(--red);font-size:11px}#ride:hover{background:#ffdfa3}
+#returnWalk{position:absolute;bottom:6%;text-align:center;left:0;right:0;font-size:14px;font-weight:600;text-shadow:0 2px 4px #000}
+.riding .actions,.riding #aim,.riding .place,.riding .keys,.riding #tip,.riding #stick,.riding~nav{display:none}
+.riding #ride{top:4.5%;background:var(--glass);color:white}
+#boarding{position:absolute;left:50%;transform:translateX(-50%);bottom:21%;z-index:5;border:1px solid #fffa}
+@media(max-width:760px) and (orientation:portrait){
+ #ride{top:calc(3% + 147px);font-size:12px;padding:8px 12px}
+ .ticket .minor{font-size:10px}.ticket small{gap:7px}.ticket h2{font-size:18px}.ticket .orange{height:36px;font-size:12px;padding:0 9px}
+ .ticket{bottom:calc(max(70px,10.5%) + env(safe-area-inset-bottom))}
+ .riding #ride{top:4.5%}#boarding{bottom:29%}
+}
+@media(max-width:365px) and (orientation:portrait){.ticket{grid-template-columns:23% 1fr}.ticket .orange svg{display:none}.ticket h2{font-size:16px}.ticket .orange{font-size:11px}.tools{top:19%}}
+@media(max-height:630px) and (orientation:landscape){#ride{top:calc(24% + 43px);font-size:12px}.riding #ride{top:5%}}
+
+
+#route-home{display:inline-flex;gap:6px;align-items:center;pointer-events:auto;text-decoration:none;
+ font-size:14px;font-weight:700;line-height:1;background:var(--glass);border:1px solid #ffffff70;
+ border-radius:25px;padding:11px 14px;margin-top:17px;box-shadow:0 2px 10px #1234}
+#route-home:hover{background:#21596b}
+#route-home svg{width:15px;height:15px}
+@media(max-width:760px),(max-height:630px){#route-home{margin-top:9px;font-size:12px;padding:8px 10px}}
+body:has(#loading:not([hidden])) #route-home{position:relative;z-index:11}
+#loading{padding:24px;text-align:center}
+</style></head>
+<body>
+<canvas id="stage" tabindex="0" aria-label="南九州 3D 世界"></canvas>
+<div class="hud" id="map">
+  <div class="shade"></div>
+  <header id="logo">
+  <div class="cap"><span></span>KYUSHU &nbsp;·&nbsp; JAPAN</div>
+  <div class="brush">南九州<b>冬旅</b></div>
+  <div class="sub">鹿兒島・宮崎 <i></i> 八日漫遊</div>
+  <div class="date">2026.12.26 <em></em> 2027.01.02</div>
+  <a id="route-home" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3M10 5L3 12L10 19"/></svg>回行程首頁</a></header>
+  <div id="pins"></div>
+  <div class="tools">
+   <button data-go="reset" class="north" title="地圖回正" aria-label="地圖回正"><span>N</span><svg viewBox="0 0 36 42"><path fill="#fc6741" d="M18 1 31 34 18 27Z"/><path fill="#fff5d6" d="M18 1 5 34 18 27Z"/></svg></button>
+   <section><button data-go="in" data-i="plus" aria-label="放大"></button><button data-go="out" data-i="minus" aria-label="縮小"></button></section>
+  </div>
+  <div class="ticket" id="ticket"></div>
+  <div id="rail"></div>
+</div>
+<div class="hud" id="walk" hidden>
+ <div class="spotshade"></div>
+ <header class="place"><button data-go="map" data-i="map">回地圖</button><div><div id="eyebrow"></div><h1 id="spot"></h1></div></header>
+ <div id="tip"></div><button id="ride" data-go="ride"></button><div id="returnWalk" hidden>拖曳環顧，輕點結束體驗</div>
+ <div id="stick"><i></i></div>
+ <div class="keys"><kbd>W A S D</kbd> 移動　<kbd>拖曳</kbd> 環顧　<kbd>Shift</kbd> 跑步</div>
+ <div class="actions"><button data-go="prev" data-i="left" title="上一站" aria-label="上一站"></button><button data-go="info" data-i="image">景點手記</button><button data-go="next" class="orange" id="next"></button></div>
+ <div id="aim">✦</div><div id="toast" aria-live="polite"></div>
+</div>
+<nav>
+<button data-go="journal" data-i="book">行程</button>
+<button data-go="passport" data-i="stamp"><span id="score"></span></button>
+<button data-go="audio" aria-label="開啟聲音" title="開啟聲音" id="audio" class="round"></button>
+<button data-go="full" data-i="full" aria-label="全螢幕" title="全螢幕" class="round" id="full"></button>
+<button data-go="help" data-i="help" aria-label="玩法與設定" title="玩法與設定" class="round"></button>
+</nav>
+<button id="boarding" class="orange" data-go="skip" hidden></button><dialog id="panel"><div class="sheet"><button data-go="close" data-i="close" aria-label="關閉" class="round close"></button><div id="paper"></div></div></dialog>
+<div id="veil"></div><div id="loading"><strong>南九州</strong><span>正在準備旅程…</span></div>
+<template id="licenses"><pre>Copyright 2018 The Ma Shan Zheng Project Authors (https://github.com/googlefonts/mashanzheng)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+</pre><pre>The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+</pre></template>
+<script src="./game.js"></script></body></html>
