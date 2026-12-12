@@ -434,6 +434,23 @@ nav button,nav .round,.place button,.actions button,.actions button:first-child{
 @media(max-width:420px){.foil{width:34px;height:43px}.foil svg{width:19px;height:19px}.questRow>div>b{font-size:15px}.questRow button{font-size:12px;padding:0 8px}}
 
 
+#scenic{position:absolute;top:calc(4.5% + 186px);left:3%;font-size:14px;letter-spacing:.04em;background:#113d3ccc;color:white;padding:0 15px;height:38px;box-shadow:0 3px 12px #1234;border-radius:23px;border:1px solid #c7f5e788;gap:6px}
+#scenic svg{width:17px;height:17px}
+.riding #scenic,.inspecting #scenic,.scenic #findMenu,.scenic~nav,.scenic #tip,.scenic #finds,.scenic #ride,.scenic #nearPlay,.scenic #aim,.scenic #jump,.scenic #perspective,.scenic .keys,.scenic .spotshade,.scenic .place div,.scenic #toast{display:none!important}
+.scenic #scenic{top:4.5%;left:auto;right:3%}
+.scenic #stick{opacity:.52}
+.scenic .actions{bottom:3%;gap:6px;opacity:.81}
+@media(max-width:760px) and (orientation:portrait){
+ #scenic{top:calc(3% + 193px);font-size:12px;height:34px;padding:0 11px}
+ .scenic #scenic{top:3%}
+ .scenic .actions{right:3%}
+}
+@media(max-height:630px) and (orientation:landscape){
+ #scenic{top:calc(24% + 86px);font-size:12px;height:32px}
+ .scenic #scenic{top:3%}
+}
+
+
 #route-home{display:inline-flex;gap:6px;align-items:center;pointer-events:auto;text-decoration:none;
  font-size:14px;font-weight:700;line-height:1;background:var(--glass);border:1px solid #ffffff70;
  border-radius:25px;padding:11px 14px;margin-top:17px;box-shadow:0 2px 10px #1234}
@@ -470,7 +487,7 @@ body:has(#loading:not([hidden])) #route-home{position:relative;z-index:11}
  <section id="playDock" hidden></section>
  <section id="inspect" hidden aria-live="polite"></section>
  <header class="place"><button data-go="map" data-i="map">回地圖</button><div><div id="eyebrow"></div><h1 id="spot"></h1></div></header>
- <div id="tip"></div><button id="ride" data-go="ride"></button><div id="returnWalk" hidden>拖曳環顧，輕點結束體驗</div>
+ <button id="scenic" data-go="scenic">純景漫步</button><div id="tip"></div><button id="ride" data-go="ride"></button><div id="returnWalk" hidden>拖曳環顧，輕點結束體驗</div>
  <div id="stick"><i></i></div>
  <div class="keys"><kbd>WASD</kbd> 移動　<kbd>Shift</kbd> 跑　<kbd>空白</kbd> 跳躍 × 2　<kbd>拖曳</kbd> 環顧</div>
  <div id="perspective"><button id="align" data-i="align" aria-label="鏡頭回正" title="鏡頭回正（R）"></button><button id="viewMode"></button></div>
@@ -603,4 +620,4 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 </pre></template>
-<script src="./game.js?v=journey1"></script></body></html>
+<script src="./game.js?v=scenery2"></script></body></html>
