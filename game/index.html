@@ -152,6 +152,84 @@ nav button,nav .round,.place button,.actions button,.actions button:first-child{
  .turnpage button{height:38px}
 }
 
+/* The optional viewfinder has its own controls and leaves the walk intact. */
+#photoOpen{height:39px;background:#fffbee;color:#183745;border-radius:24px;box-shadow:0 3px 12px #0b233739;padding:0 15px;gap:7px;font-size:14px;letter-spacing:.05em}
+#photoOpen svg{width:19px;color:#cd471e}
+#photoOpen strong{color:#b33d18;letter-spacing:0;font-size:13px}
+#photoOpen:hover{background:#ffebba}
+#findList:not([hidden])+#photoOpen,.shooting>:not(#capture,#print,#stick),.shooting~nav,.shooting.reviewing #stick{display:none}
+.findScore svg{width:15px;height:15px;vertical-align:-3px;margin-right:2px}
+#capture,#print{position:absolute;inset:0}
+#capture{background:linear-gradient(#082433ab,transparent 25% 70%,#071c349e)}
+.lensTop{display:flex;align-items:start;justify-content:space-between;gap:12px;position:absolute;z-index:1;left:3%;width:94%;top:max(4%,env(safe-area-inset-top))}
+.lensTop button{height:44px;min-width:44px;box-shadow:0 3px 10px #081b2a35;color:white;border-radius:40px;background:var(--glass);border:1px solid #fff6;font-size:14px}
+#reveal{padding:0 16px}
+#reveal[aria-pressed=true]{background:#ffdc7d;color:#143441;border-color:#ffdc7d}
+.mission{position:absolute;left:50%;translate:-50% 0;text-align:center;width:max-content;max-width:70%;padding:13px 23px 15px;background:#0c283be6;color:var(--egg);border-radius:20px;border:1px solid #fff4;box-shadow:0 4px 20px #08243430}
+.mission small{color:#ffe09c;font-size:13px;font-weight:bold;letter-spacing:.08em}
+.mission strong{display:block;font-size:19px;margin-top:5px;line-height:1.45;text-wrap:balance}
+.gridLines{position:absolute;inset:33.333%;border:1px solid #ffffff47}
+.gridLines:before,.gridLines:after{content:'';position:absolute;inset:-100% -1px;border-inline:1px solid #ffffff47}
+.gridLines:after{inset:-1px -100%;border-inline:0;border-block:1px solid #ffffff47}
+.reticle{position:absolute;left:50%;top:50%;translate:-50% -50%;width:clamp(74px,16vmin,140px);aspect-ratio:1;display:grid;place-items:center;filter:drop-shadow(0 1px 2px #001c34a8)}
+.reticle:before{content:'';position:absolute;inset:0;border:2px solid #fffdeb;border-radius:10px;clip-path:polygon(0 0,20% 0,20% 20%,80% 20%,80% 0,100% 0,100% 20%,80% 20%,80% 80%,100% 80%,100% 100%,80% 100%,80% 80%,20% 80%,20% 100%,0 100%,0 80%,20% 80%,20% 20%,0 20%)}
+.reticle i{width:6px;height:6px;border-radius:100%;background:#fff}
+#guideArrow{position:absolute;top:-44px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#ffdb72;color:#132738;font:800 24px Arial}
+.shutter{position:absolute;display:grid;justify-items:center;gap:13px;left:50%;translate:-50% 0;bottom:max(4%,env(safe-area-inset-bottom))}
+.zoomRow{display:flex;gap:3px;padding:4px;background:var(--glass);border-radius:30px;border:1px solid #fffcf24a}
+.zoomRow button{border-radius:50%;font:700 14px Arial;width:38px;height:38px;color:#fff}
+.zoomRow button[aria-pressed=true]{color:#173549;background:#ffdc7d}
+#snap{background:white;border-radius:50%;border:5px solid #10243491;width:68px;height:68px;background-clip:padding-box;outline:3px solid white;outline-offset:0;box-shadow:0 3px 24px #08213155}
+#snap:active{background:#ffdc7d;scale:.95}
+#snap:focus-visible{outline-color:#ffdc7d}
+#snapHelp{font-weight:700;color:white;text-shadow:0 1px 5px #061629;font-size:13px}
+#print{display:flex;background:#0c2136d9;backdrop-filter:blur(12px);align-items:center;justify-content:center;gap:4vw;padding:4vh 4vw;pointer-events:auto}
+#postcard{max-width:calc(87vw - 330px);max-height:84vh;border-radius:3px;box-shadow:0 16px 64px #0007;object-fit:contain;touch-action:auto;-webkit-touch-callout:default;user-select:auto}
+.reviewCard{width:min(330px,94vw);color:#fffcee}
+.reviewCard small{letter-spacing:.08em;font-weight:700;color:#fddca5}
+.reviewCard h2{font-size:25px;margin:10px 0}
+.reviewCard h2 span{color:#ffd271;font-size:.84em;letter-spacing:.03em}
+.reviewCard p{font-size:16px;line-height:1.5;margin:6px 0 20px;text-wrap:pretty}
+.looks,.printActions{display:flex;gap:8px}
+.looks{border-radius:25px;background:#092239ac;padding:4px}
+.reviewCard button,#savePrint{border-radius:30px;height:44px;font-weight:700;flex:1;font-size:15px}
+.looks button{height:36px;font-size:14px}
+.looks button[aria-pressed=true]{background:#fff9e8;color:var(--ink)}
+.printActions button{border:1px solid #fff6}
+#savePrint{display:flex;align-items:center;justify-content:center;background:#e94e24;text-decoration:none;margin:18px 0 10px;gap:7px;color:white;touch-action:manipulation}
+#savePrint:hover{background:#fc6532}
+.bestCaption{text-align:center;margin-top:17px;color:#ffdf97;font-size:13px}
+@media(max-width:760px) and (orientation:portrait){
+ #photoOpen{height:34px;padding:0 10px;font-size:12px;gap:4px}#photoOpen svg{width:16px}
+ .mission{padding:10px 9px;max-width:calc(100% - 110px);left:48%;border-radius:16px}
+ .mission small{font-size:10px;letter-spacing:0}
+ .mission strong{font-size:15px}
+ .lensTop button{height:41px;font-size:12px;min-width:41px}
+ #reveal{padding:0 10px;max-width:52px;white-space:normal}
+ .shutter{bottom:4%;gap:11px}
+ .shooting #stick{bottom:6.7%;left:3%;width:88px;height:88px}
+ #snapHelp{font-size:11px}
+ #print{flex-direction:column;gap:2.3vh;padding:2vh 4vw}
+ #postcard{max-width:87vw;max-height:min(55vh,calc(94vh - 272px))}
+ .reviewCard{width:min(93vw,400px)}
+ .reviewCard h2{font-size:20px;margin:4px 0}
+ .reviewCard p{font-size:14px;margin:4px 0 10px}
+ #savePrint{margin:9px 0}
+ .bestCaption{margin-top:8px}
+}
+@media(max-height:630px) and (orientation:landscape){
+ #photoOpen{height:32px;font-size:12px}
+ .shutter{left:auto;right:4%;translate:0 0;bottom:13%;gap:16px}
+ .mission{padding:7px 13px}.mission strong{font-size:14px;margin-top:2px}.mission small{font-size:10px}
+ #snapHelp{display:none}
+ .reviewCard{width:256px}
+ .reviewCard h2{font-size:18px;margin:4px 0}.reviewCard p{font-size:13px;margin:4px 0 10px}
+ #postcard{max-width:calc(88vw - 256px)}
+ #savePrint{margin:9px 0}
+ .bestCaption{margin-top:8px}
+}
+
+
 #route-home{display:inline-flex;gap:6px;align-items:center;pointer-events:auto;text-decoration:none;
  font-size:14px;font-weight:700;line-height:1;background:var(--glass);border:1px solid #ffffff70;
  border-radius:25px;padding:11px 14px;margin-top:17px;box-shadow:0 2px 10px #1234}
@@ -182,7 +260,8 @@ body:has(#loading:not([hidden])) #route-home{position:relative;z-index:11}
 <div class="hud" id="walk" hidden>
  <div class="spotshade"></div>
  <div id="finds"></div>
- <aside id="findMenu"><button id="explore" aria-expanded="false" aria-controls="findList"></button><div id="findList" hidden></div></aside>
+ <aside id="findMenu"><button id="explore" aria-expanded="false" aria-controls="findList"></button><div id="findList" hidden></div><button id="photoOpen"></button></aside>
+ <div id="capture" hidden></div><div id="print" hidden></div>
  <section id="inspect" hidden aria-live="polite"></section>
  <header class="place"><button data-go="map" data-i="map">回地圖</button><div><div id="eyebrow"></div><h1 id="spot"></h1></div></header>
  <div id="tip"></div><button id="ride" data-go="ride"></button><div id="returnWalk" hidden>拖曳環顧，輕點結束體驗</div>
@@ -315,4 +394,4 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 </pre></template>
-<script src="./game.js?v=195"></script></body></html>
+<script src="./game.js?v=photo1"></script></body></html>
