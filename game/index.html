@@ -78,8 +78,8 @@ dialog::backdrop{background:#081f32a6;backdrop-filter:blur(6px)}.sheet{border-ra
 @media(max-width:1000px){:root{--pad:22px}.day{font-size:13px}.ticket{width:325px;gap:13px;padding:12px}.tools{right:2%}nav{gap:6px}nav button{padding:0 12px}.place{gap:10px}}
 @media(max-width:760px) and (orientation:portrait){
 :root{--pad:17px}#logo{top:4.4%}.cap{font-size:8px;letter-spacing:2px;gap:5px}.cap span{scale:.68;margin:-4px}.brush{font-size:59px;margin:1px 0 6px -4px}.sub{font-size:11px;gap:6px;letter-spacing:.09em}.date{font-size:8px;letter-spacing:1px;gap:4px;margin-top:6px}
-nav{right:12px;gap:6px;top:3%;flex-wrap:wrap;justify-content:end;max-width:177px}
-nav button,nav .round,.place button,.actions button,.actions button:first-child{height:38px;font-size:12px;padding:0 10px;gap:5px}.round,nav .round,.actions button:first-child{width:38px}nav svg{width:17px}#full{display:none}nav button:last-child{position:absolute;top:45px}
+nav{right:12px;gap:6px;top:3%;flex-wrap:wrap;justify-content:end;max-width:209px}
+nav button,nav .round,.place button,.actions button,.actions button:first-child{height:38px;font-size:12px;padding:0 10px;gap:5px}.round,nav .round,.actions button:first-child{width:38px}nav svg{width:17px}#full{display:none}nav button:last-child{position:absolute;top:45px;right:0}
 .tools{top:23%;right:11px;gap:7px}.north{width:38px;height:38px;gap:0}.north svg{height:23px}.north span{font-size:8px}.tools section button{width:36px;height:36px}
 .shade{background:radial-gradient(ellipse 68% 24% at 16% 8%,#0b3045c9,transparent),linear-gradient(0deg,#062937 0%,transparent 27%)}
 .pin span{font-size:11px;gap:3px;padding:4px 8px 4px 4px}.pin i{font:700 10px/16px Arial;width:16px;height:16px}.pin:after{scale:.74}
@@ -108,6 +108,49 @@ nav button,nav .round,.place button,.actions button,.actions button:first-child{
 @media(max-width:365px) and (orientation:portrait){.ticket{grid-template-columns:23% 1fr}.ticket .orange svg{display:none}.ticket h2{font-size:16px}.ticket .orange{font-size:11px}.tools{top:19%}}
 @media(max-height:630px) and (orientation:landscape){#ride{top:calc(24% + 43px);font-size:12px}.riding #ride{top:5%}}
 
+
+#findMenu{position:absolute;right:3.1%;top:calc(4.5% + 85px);display:grid;justify-items:end;gap:9px;z-index:2}
+#explore{font-size:14px;background:#123847ed;color:var(--egg);padding:0 14px;height:40px;border-radius:24px;box-shadow:0 3px 14px #08213144;border:1px solid #fff8}
+#explore b,#explore span{color:#ffd362}
+#explore.complete{background:#066451}#explore.complete span{color:white}
+#findList{border-radius:19px;padding:6px;background:var(--egg);box-shadow:0 8px 30px #0b273f50;pointer-events:auto;max-height:58vh;overflow-y:auto;touch-action:pan-y}
+#findList button{display:flex;gap:11px;color:var(--ink);padding:8px 10px;font-size:15px;border-radius:13px;min-height:44px;width:100%}
+#findList svg{margin-left:auto;width:16px;height:16px}
+#findList button:hover{background:#ede8d7}
+#finds button{position:absolute;top:0;left:0;width:44px;height:44px;transition:none;will-change:transform}
+#finds b,#findList b{display:grid;place-items:center;background:#cf461c;color:white;width:27px;height:27px;font:800 15px Arial;border-radius:50%}
+#finds b{border:2px solid #fffdeb;box-shadow:0 3px 9px #0a344780;transition:scale .16s}
+#finds b:after{content:'';position:absolute;height:8px;width:2px;top:34px;background:#fffceb;box-shadow:0 1px 5px #16273566}
+#finds .seen b,#findList .seen b{background:#087765}
+#finds button:hover b,#finds button:focus-visible b{scale:1.24}
+#inspect{position:absolute;bottom:4%;left:50%;translate:-50% 0;display:flex;gap:19px;align-items:center;justify-content:space-between;max-width:94%;width:690px;padding:17px 21px;background:#fffbeeF7;color:var(--ink);border-radius:21px;box-shadow:0 8px 32px #1326384d;pointer-events:auto}
+#inspect small{font-size:12px;color:#a23a16;font-weight:800;letter-spacing:.06em}
+#inspect h2{font-size:22px;margin:4px 0}
+#inspect p{margin:0;text-wrap:pretty;line-height:1.5;font-size:15px}
+.turnpage{display:flex;gap:8px}
+.turnpage button{font-size:14px;padding:0 16px;height:42px;border-radius:30px}
+#backWalk{background:#e6e8dd}#moreFind{color:white}
+.turnpage svg{width:15px}
+.inspecting .actions,.inspecting .place,.inspecting #tip,.inspecting .keys,.inspecting #stick,.inspecting #ride,.inspecting #aim,.inspecting #findMenu,.inspecting #finds,.inspecting #toast,.inspecting~nav,.riding #finds,.riding #findMenu{display:none}
+.row .findScore{margin-left:auto;font-size:12px;color:#326a63;white-space:nowrap}
+.row .findScore+svg{margin-left:2px}
+@media(max-width:760px) and (orientation:portrait){
+ #findMenu{top:calc(3% + 106px);right:12px}#explore{height:34px;padding:0 10px;font-size:12px;gap:4px}
+ #inspect{bottom:3%;flex-direction:column;gap:12px;align-items:stretch;padding:16px}
+ #inspect h2{font-size:20px}#inspect p{font-size:14px}.turnpage button{flex:1}
+}
+@media(max-height:630px) and (orientation:landscape){
+ #findMenu{top:24%}#explore{height:33px;font-size:12px}
+ #inspect{bottom:2%;gap:8px;padding:8px 14px}#inspect h2{font-size:16px;display:inline-block;margin:0 4px}#inspect p{font-size:12px}#inspect small{font-size:10px}.turnpage button{height:36px;font-size:12px;padding:0 10px}
+ #findList{max-height:60vh}#findList button{min-height:33px;font-size:13px;padding:4px 8px}
+}
+@media(max-width:365px) and (orientation:portrait){
+ nav button{padding:0 6px}
+ nav{max-width:186px;gap:4px}
+ #tip button{padding:0 8px;gap:4px}#explore{padding:0 8px}
+ #inspect{gap:6px;padding:10px 13px}#inspect p{font-size:13px}
+ .turnpage button{height:38px}
+}
 
 #route-home{display:inline-flex;gap:6px;align-items:center;pointer-events:auto;text-decoration:none;
  font-size:14px;font-weight:700;line-height:1;background:var(--glass);border:1px solid #ffffff70;
@@ -138,6 +181,9 @@ body:has(#loading:not([hidden])) #route-home{position:relative;z-index:11}
 </div>
 <div class="hud" id="walk" hidden>
  <div class="spotshade"></div>
+ <div id="finds"></div>
+ <aside id="findMenu"><button id="explore" aria-expanded="false" aria-controls="findList"></button><div id="findList" hidden></div></aside>
+ <section id="inspect" hidden aria-live="polite"></section>
  <header class="place"><button data-go="map" data-i="map">回地圖</button><div><div id="eyebrow"></div><h1 id="spot"></h1></div></header>
  <div id="tip"></div><button id="ride" data-go="ride"></button><div id="returnWalk" hidden>拖曳環顧，輕點結束體驗</div>
  <div id="stick"><i></i></div>
@@ -269,4 +315,4 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 </pre></template>
-<script src="./game.js"></script></body></html>
+<script src="./game.js?v=195"></script></body></html>
