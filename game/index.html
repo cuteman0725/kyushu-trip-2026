@@ -450,6 +450,96 @@ nav button,nav .round,.place button,.actions button,.actions button:first-child{
  .scenic #scenic{top:3%}
 }
 
+/* Illustrated field guide */
+.nearStory{border-radius:9px;background:#f8e8be;color:#87401e;padding:5px 10px;font-size:13px;margin:5px 0 0 6px;line-height:1.45}
+.fieldGuide{font-size:15px;line-height:1.6}
+.fieldGuide button,.gDetails button{white-space:normal;line-height:1.45}
+.fieldGuide svg,.gDetails svg{width:18px;height:18px;flex:none}
+.fieldGuide button:focus-visible,#fieldVoice button:focus-visible,.gDetails summary:focus-visible{outline:3px solid #dd7835;outline-offset:2px}
+.l0{--wash:#f8e7d2;--full:#984624;--light:#efc498}
+.l1{--wash:#ddedf5;--full:#185679;--light:#b5d3e7}
+.l2{--wash:#dcefe4;--full:#09634f;--light:#a6d5bd}
+.gLenses{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0 10px}
+.gLenses button{height:42px;color:var(--full);border:1px solid var(--light);border-radius:13px;gap:6px}
+.gLenses button[aria-pressed=true]{color:white;background:var(--full);border-color:var(--full)}
+.gLenses em{font:8px Arial}
+.reading{position:relative;overflow:hidden;background:var(--wash);padding:13px 19px 17px;border-radius:18px}
+.reading:before{position:absolute;content:"";pointer-events:none;width:108px;height:108px;border-radius:100%;right:-33px;top:-35px;box-shadow:0 0 0 6px var(--light),0 0 0 12px var(--wash),0 0 0 18px var(--light),0 0 0 24px var(--wash),0 0 0 30px var(--light);opacity:.35}
+.readHead,.sources,.gShelf,.gSlide div{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative}
+.readHead span,.keepStory,.gObserve b,.seek,.gShelf{display:flex;align-items:center;color:var(--full);gap:6px;font-weight:800;font-size:13px}
+.readHead span{letter-spacing:.11em}
+.keepStory{border-radius:13px;height:36px;padding:0 10px;background:#fffff58f}
+.keepStory[aria-pressed=true] svg{fill:currentColor}
+#paper .reading h3{position:relative;font-size:clamp(18px,4.9vw,22px);letter-spacing:.018em;margin:4px 0 7px;line-height:1.4}
+#paper .reading p{font-size:16px;line-height:1.82;margin:7px 0 14px;user-select:text;-webkit-user-select:text}
+.readOn{background:var(--full);color:white;min-height:42px;padding:8px 12px;border-radius:12px;flex-shrink:0;gap:6px;font-size:14px}
+#paper .sources small{text-align:right;line-height:1.45;font-size:12px}
+#paper .sources a{color:var(--full);overflow-wrap:anywhere}
+.gTools{display:flex;gap:5px 14px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:4px 0}
+.gTools button,.seek{color:#12645d;min-height:40px;font-size:14px;gap:5px;text-align:left}
+.gObserve{padding:12px 0 11px;border-block:1px dashed #c7c5b3}
+#paper .gObserve p{font-size:14px;line-height:1.56;margin:4px 0 0}
+.gObserve b{color:#9d4722}
+.gObserve .seek{min-height:36px}
+.gDetails{margin:14px 0 4px;background:#edeada;padding:10px 14px;border-radius:12px;font-size:14px}
+.gDetails summary{cursor:pointer;color:#395459;font-weight:bold;line-height:1.75}
+#paper .gDetails p{font-size:14px;line-height:1.6;margin:10px 0}
+#paper .gNotice{font-size:12px;color:#804419;margin:8px 0 0}
+.tRow,.dayTrial{display:flex;text-align:left;justify-content:space-between;gap:9px;width:100%;font-size:15px;padding:12px 3px;border-bottom:1px dashed #cecebb}
+.tRow span,.dayTrial span:nth-child(2){flex:1}
+.tRow strong{display:block}
+#paper .tRow small{display:flex;align-items:center;font-size:13px;color:var(--full,#4b6f68);gap:5px;margin-top:3px}
+#paper .tRow small svg{width:15px;height:15px}
+.tRow>svg{width:18px}
+.dayTrial{margin:15px 0 4px;background:#184352;color:white;border:0;border-radius:14px;padding:11px 14px;gap:13px}
+#paper .dayTrial small{color:#ffe1a0;font-size:12px}
+.guideSeal{height:40px;width:40px;border:1px dashed #ffdf96;border-radius:50%;display:grid;place-items:center;color:#ffd888;font:700 17px Georgia,serif}
+.guideSeal.stamped{transform:rotate(-9deg);font-size:21px;background:#b54428;border:3px double currentColor;border-radius:11px}
+.gShelf{color:#146858;justify-content:space-between;font-size:14px}
+.gShelf button{min-height:40px;padding:0 11px}
+.gDays{display:flex;gap:4px;margin:12px 0}
+.gDays button,.gShelf button{border-radius:10px;background:#e6eade;font-weight:bold}
+.gDays button{flex:1;height:38px;font-size:13px}
+.gDays .selected,.gShelf .selected{background:#126b63;color:white}
+.gScene{isolation:isolate;aspect-ratio:360 / 128;overflow:hidden;border-radius:17px;position:relative;touch-action:pan-y;cursor:ew-resize;user-select:none}
+.gScene .fieldArt{position:absolute;inset:0;width:100%;height:100%;stroke:none}
+.gScene .fieldArt:nth-child(2){clip-path:inset(0 0 0 var(--slice))}
+.gScene i{position:absolute;border-left:2px solid #fffbf1;box-shadow:0 0 6px #152e4a;inset:0 auto 0 var(--slice)}
+.gSlide input{accent-color:#116f66;width:100%;margin:0;height:35px;touch-action:pan-y;cursor:ew-resize}
+.gSlide div{margin-top:-6px;font-size:13px}.gSlide span{color:#626856;font-size:12px}
+#paper .gTrial h3{margin:17px 0 8px}
+.gChoices{display:grid;gap:7px}
+.gChoices button{background:#e8ebdd;color:#183b42;justify-content:flex-start;text-align:left;border-radius:14px;min-height:44px;font-size:14px;padding:8px 13px}
+.gChoices span{font-weight:800;display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:100%;background:#fff9}
+.gChoices .good,.gChoices .good:disabled{background:#146957;color:white;opacity:1}
+.gChoices .good span{color:#164a43}
+.gChoices .retry{background:#ffdaac;color:#7e310a}
+.gFact,.gTry,.gGraduated{padding:12px 15px;border-radius:15px;margin:12px 0;background:#fbebcc;color:#773810}
+.gFact{color:#124c44;background:#dfefe5}
+#paper .gFact p,#paper .gTry{font-size:14px;line-height:1.65;margin:6px 0}
+#fieldVoice{position:absolute;left:50%;bottom:max(15%,96px);transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:9px 10px 10px 16px;background:#102f43ed;color:white;border:1px solid #ffffff7d;box-shadow:0 5px 16px #10251a40;max-width:560px;width:55%;border-radius:17px;line-height:1.5;z-index:3;pointer-events:none}
+#fieldVoice div{flex:1}#fieldVoice b{display:block;color:#ffdc90;font-size:12px;letter-spacing:.03em}
+#fieldVoice span{font-size:15px}
+#fieldVoice button{border-radius:50%;width:37px;height:37px;flex:none;background:#ffffff26;pointer-events:auto}
+#fieldVoice svg{width:18px;height:18px}
+@media (hover:hover){.gTools button:hover,.seek:hover,.tRow:hover,.gLenses button:hover,.gChoices button:not(:disabled):hover{box-shadow:inset 0 -2px currentColor}.dayTrial:hover,.readOn:hover{filter:brightness(1.18)}}
+@media(max-width:760px){
+ .reading{padding:11px 14px 15px}
+ #paper .reading p{font-size:15px;line-height:1.72}
+ .readOn{padding:7px 11px;font-size:13px}
+ .gTools button,.seek{font-size:13px}.gLenses button{font-size:14px}
+ .nearStory{font-size:12px}
+ .gDays button{font-size:12px}
+ #fieldVoice{width:92%;bottom:max(26%,200px);max-width:435px;padding:8px 9px 9px 13px}
+ #fieldVoice b{font-size:11px}
+ #fieldVoice span{font-size:14px}
+ .scenic #fieldVoice{bottom:auto;top:calc(4% + 52px)}
+}
+@media(max-height:630px) and (orientation:landscape){
+ #fieldVoice,.scenic #fieldVoice{top:auto;bottom:23%;width:55%;padding:6px 8px 6px 10px}
+ #fieldVoice b{font-size:10px}#fieldVoice span{font-size:12px}
+ .nearStory{font-size:11px;margin-top:2px;padding:2px 6px}
+}
 
 #route-home{display:inline-flex;gap:6px;align-items:center;pointer-events:auto;text-decoration:none;
  font-size:14px;font-weight:700;line-height:1;background:var(--glass);border:1px solid #ffffff70;
@@ -492,7 +582,7 @@ body:has(#loading:not([hidden])) #route-home{position:relative;z-index:11}
  <div class="keys"><kbd>WASD</kbd> 移動　<kbd>Shift</kbd> 跑　<kbd>空白</kbd> 跳躍 × 2　<kbd>拖曳</kbd> 環顧</div>
  <div id="perspective"><button id="align" data-i="align" aria-label="鏡頭回正" title="鏡頭回正（R）"></button><button id="viewMode"></button></div>
  <button id="jump" aria-label="跳躍，空中再按一次二段跳"><svg viewBox="0 0 24 24"><path d="M5 12l7-7 7 7M5 19l7-7 7 7"/></svg><span>跳躍</span></button>
- <div class="actions"><button data-go="prev" data-i="left" title="上一站" aria-label="上一站"></button><button data-go="info" data-i="image">景點手記</button><button data-go="next" class="orange" id="next"></button></div>
+ <div class="actions"><button data-go="prev" data-i="left" title="上一站" aria-label="上一站"></button><button data-go="info" data-i="book" title="景點手記與在地故事">景點故事</button><button data-go="next" class="orange" id="next"></button></div>
  <div id="aim">✦</div><div id="toast" aria-live="polite"></div>
 </div>
 <nav>
@@ -620,4 +710,4 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 </pre></template>
-<script src="./game.js?v=relief1"></script></body></html>
+<script src="./game.js?v=voices1"></script></body></html>
