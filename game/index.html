@@ -541,6 +541,67 @@ nav button,nav .round,.place button,.actions button,.actions button:first-child{
  .nearStory{font-size:11px;margin-top:2px;padding:2px 6px}
 }
 
+/* Station-to-station travel. The open centre remains draggable. */
+#passage{z-index:2;background:linear-gradient(0deg,#071e32ef 0%,#06192799 12%,transparent 29%,transparent 80%,#06192b47);--margin:max(4vw,env(safe-area-inset-left),18px)}
+#pMask{position:absolute;inset:0;background:#0d2331;opacity:0}
+#passage:not([hidden])~nav button:not(#audio):not(#full){display:none}
+#passage:not([hidden])~nav{top:max(4.3%,env(safe-area-inset-top),16px);right:var(--pad);display:flex}
+#passage:not([hidden])~nav #audio{width:46px;height:46px}
+#pLabel,#pLook{position:absolute;display:flex;align-items:center;border-radius:18px;background:#08263bd6;border:1px solid #ffffff47;gap:13px;padding:10px 19px 10px 14px;top:max(4.3%,env(safe-area-inset-top),16px);left:var(--margin);box-shadow:0 6px 21px #14385620}
+#pLabel svg{flex-shrink:0;width:31px;height:31px;color:#ffcf78;stroke-width:1.55}
+#pLabel span{font:700 11px Arial,sans-serif;letter-spacing:.13em;color:#ffe3b0}
+#pLabel b{display:block;color:white;font:700 17px/1.42 "Microsoft JhengHei",sans-serif;letter-spacing:.02em;margin-top:2px}
+#pLook{left:50%;transform:translateX(-50%);padding:8px 15px;font-size:13px;font-weight:700;top:6%;background:#092634a6}
+#pFoot{position:absolute;left:var(--margin);right:var(--margin);bottom:max(4.2%,env(safe-area-inset-bottom),22px);display:grid;grid-template-columns:1fr auto;align-items:center;gap:22px 14px}
+#pText{text-shadow:0 2px 9px #06293e}
+#pText>div:first-child{display:flex;gap:15px;align-items:center;font-weight:700;font-size:clamp(22px,2.3vw,35px);line-height:1.35}
+#pText svg{color:#ffc06b;width:34px;height:23px;flex-shrink:0}
+#pText strong{color:#ffdb92}
+#pHint{font-size:clamp(15px,1.3vw,19px);margin-top:6px;line-height:1.5;font-weight:600}
+#pRoute{display:flex;grid-column:1/-1;gap:6px}
+#pRoute div{border-radius:6px;height:5px;overflow:hidden;background:#ffffff59}
+#pRoute i{display:block;background:#ffbe61;width:100%;height:100%;transform:scaleX(0);transform-origin:left center}
+#pActions{display:flex;gap:12px}
+#pActions button{min-height:49px;min-width:112px;gap:9px;font-size:16px;border-radius:30px;padding:0 20px;box-shadow:0 4px 15px #05243847;border:1px solid #ffffff8c;background:#082739d9}
+#pActions #skipTrip,#passage.still #pauseTrip{background:#fff6de;color:#113445}
+#passage.still #skipTrip{background:#10283ace;color:white}
+#pActions button:hover{box-shadow:0 0 0 3px #ffcb77}
+#paper .filmRow{width:100%;color:#143744;font-size:16px;line-height:1.4;white-space:normal;text-align:left;padding:15px 0;justify-content:start;border-bottom:1px dashed #a4b3ae;gap:14px}
+#paper .filmRow svg{width:26px;height:26px;flex-shrink:0;color:#157266}
+#paper .filmRow svg:last-child{margin-left:auto;width:20px}
+#paper .filmRow small{display:block;color:#54665e;margin-top:3px}
+@media(max-width:780px),(max-height:540px){
+ #pLabel{padding:8px 12px;gap:10px;border-radius:15px}
+ #pLabel span{font-size:10px}#pLabel b{font-size:15px}#pLabel svg{width:26px}
+ #pText>div:first-child{font-size:clamp(16px,4.8vw,22px);gap:8px}#pText svg{width:23px}
+ #pHint{font-size:14px;line-height:1.5}
+ #pFoot{gap:14px}
+ #pActions{gap:8px}#pActions button{min-width:90px;min-height:46px;padding:0 13px;font-size:15px}
+}
+@media(max-width:740px) and (orientation:portrait){
+ #passage{background:linear-gradient(0deg,#061c2efa,#051c2cab 17%,transparent 36%,transparent 80%,#06192b4d)}
+ #pLook{top:calc(max(4.3%,env(safe-area-inset-top),16px) + 64px);left:var(--margin);font-size:12px;padding:6px 11px;transform:none}
+ #pFoot{grid-template-columns:1fr}#pActions{gap:12px}#pActions button{flex:1;min-height:48px}
+ #pHint{font-size:15px;margin-top:5px}
+ #pText>div:first-child{font-size:clamp(16px,5.3vw,24px)}
+ #pText span,#pText strong{text-wrap:balance}
+}
+@media(max-height:540px){
+ #pFoot{bottom:max(12px,env(safe-area-inset-bottom));gap:10px}
+ #pHint{font-size:13px;margin-top:3px}
+ #pLook{font-size:12px}#pLabel{padding:6px 12px}
+ #pText>div:first-child{font-size:18px}
+ #passage{background:linear-gradient(0deg,#061927df,transparent 35%)}
+}
+
+#pLook:has(button:not([hidden])){padding:0;border:0}
+#resetTrip{height:45px;padding:0 17px;color:#16364b;border-radius:26px;background:#ffe7a2;box-shadow:0 2px 12px #0c22374a;font-size:15px}
+#passage button{touch-action:none}
+#pHint{text-wrap:pretty}
+#pActions button:focus:not(:focus-visible){outline:none}
+@media(max-width:610px) and (orientation:landscape){#pLook{left:59%}}
+
+
 #route-home{display:inline-flex;gap:6px;align-items:center;pointer-events:auto;text-decoration:none;
  font-size:14px;font-weight:700;line-height:1;background:var(--glass);border:1px solid #ffffff70;
  border-radius:25px;padding:11px 14px;margin-top:17px;box-shadow:0 2px 10px #1234}
@@ -585,6 +646,15 @@ body:has(#loading:not([hidden])) #route-home{position:relative;z-index:11}
  <div class="actions"><button data-go="prev" data-i="left" title="上一站" aria-label="上一站"></button><button data-go="info" data-i="book" title="景點手記與在地故事">景點故事</button><button data-go="next" class="orange" id="next"></button></div>
  <div id="aim">✦</div><div id="toast" aria-live="polite"></div>
 </div>
+<section class="hud" id="passage" aria-label="沿途風景" hidden>
+ <div id="pMask"></div><div id="pLabel"></div>
+ <div id="pFoot">
+  <div id="pText" aria-live="polite"><div><span id="pFrom"></span><svg viewBox="0 0 32 16"><path d="M0 8h30m-7-7 7 7-7 7"/></svg><strong id="pTo"></strong></div><div id="pHint"></div></div>
+  <div id="pActions"><button id="pauseTrip" data-go="pauseTrip"></button><button id="skipTrip" data-go="skip"></button></div>
+  <div id="pRoute" role="progressbar" aria-label="移動進度" aria-valuemin="0" aria-valuemax="100"></div>
+ </div>
+ <div id="pLook"><span>↔　左右滑動看風景</span><button data-go="resetTrip" id="resetTrip" hidden>↶　視角回正</button></div>
+</section>
 <nav>
 <button data-go="journal" data-i="book">行程</button>
 <button data-go="passport" data-i="stamp"><span id="score"></span></button>
@@ -593,7 +663,7 @@ body:has(#loading:not([hidden])) #route-home{position:relative;z-index:11}
 <button data-go="bag" data-i="pack" id="bag">背包</button>
 <button data-go="help" data-i="help" aria-label="玩法與設定" title="玩法與設定" class="round"></button>
 </nav>
-<button id="boarding" class="orange" data-go="skip" hidden></button><dialog id="panel"><div class="sheet"><button data-go="close" data-i="close" aria-label="關閉" class="round close"></button><div id="paper"></div></div></dialog>
+<dialog id="panel"><div class="sheet"><button data-go="close" data-i="close" aria-label="關閉" class="round close"></button><div id="paper"></div></div></dialog>
 <div id="veil"></div><div id="loading"><strong>南九州</strong><span>正在準備旅程…</span></div>
 <template id="licenses"><pre>Copyright 2018 The Ma Shan Zheng Project Authors (https://github.com/googlefonts/mashanzheng)
 
@@ -710,4 +780,4 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 </pre></template>
-<script src="./game.js?v=voices1"></script></body></html>
+<script src="./game.js?v=tripfilm1"></script></body></html>
