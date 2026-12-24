@@ -35,6 +35,12 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
 #gl{position:absolute; inset:0; width:100%; height:100%; display:block}
 .veil{position:absolute; inset:0; background:#10161F; opacity:1; transition:opacity .38s ease; pointer-events:none}
 .veil.off{opacity:0}
+.arrive{position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:6px; padding:0 24px 6vh; text-align:center; pointer-events:none; opacity:0; transition:opacity .55s ease; color:#fff; text-shadow:0 1px 3px rgba(10,16,24,.72), 0 0 26px rgba(10,16,24,.58)}
+.arrive.on{opacity:1; transition-duration:.3s}
+#stage .hs-layer{transition:opacity .45s ease} #stage.arriving .hs-layer{opacity:0; transition-duration:.15s}
+.arrive small{font:700 13px/1 var(--f-num); letter-spacing:.2em; padding:0 0 10px .2em; border-bottom:1px solid rgba(255,255,255,.55)}
+.arrive b{margin-top:8px; font-size:clamp(28px,8.4vw,46px); line-height:1.2; font-weight:800; letter-spacing:.06em}
+.arrive i{font-style:normal; font-size:14px; line-height:1.4; letter-spacing:.12em; opacity:.92}
 
 /* 地標熱點：看起來是小圓點，可點範圍是 56px */
 .hs-layer{position:absolute; inset:0; overflow:hidden; pointer-events:none}
@@ -175,7 +181,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
 @media (orientation:portrait) and (max-width:699px) and (max-height:640px){ .ui.has-card .tools{grid-template-rows:repeat(2,48px)} }
 @media (max-width:379px) and (orientation:portrait){ .title h1{font-size:20px; letter-spacing:.02em} }
 @keyframes card-in-r{from{transform:translateX(18px); opacity:0}to{transform:none; opacity:1}}
-@media (prefers-reduced-motion:reduce){ .hs-dot::after{animation:none; opacity:.6; inset:-6px} .card{animation:none} .tbar{animation:none} .veil{transition:none} .btn,.chip{transition:none} }
+@media (prefers-reduced-motion:reduce){ .hs-dot::after{animation:none; opacity:.6; inset:-6px} .card{animation:none} .tbar{animation:none} .veil{transition:none} .arrive{transition:none} #stage .hs-layer{transition:none} .btn,.chip{transition:none} }
 </style>
 </head>
 <body>
@@ -185,6 +191,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     <div class="hs-layer" id="sp"></div>
     <div class="hs-layer" id="hs"></div>
     <div class="veil" id="veil"></div>
+    <div class="arrive" id="arrive" aria-hidden="true"></div>
   </div>
   <div class="ui">
     <header class="top">
@@ -335,6 +342,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
       const l = Math.hypot(nx, ny, nz); if (l < 1e-9) return;
       nx /= l; ny /= l; nz /= l;
+      if (this.up) { nx *= 0.28; nz *= 0.28; ny = 0.92; }   // 草葉、落葉：受光跟地面一樣，才不會一根亮一根黑
       if (this.n + 3 > this.cap) this.grow();
       const k = 1 + (this.rnd() - 0.5) * this.jit * (em ? 0.3 : 1);
       const r = clamp(col[0] * k, 0, 1) * 255, g = clamp(col[1] * k, 0, 1) * 255, bl = clamp(col[2] * k, 0, 1) * 255, e = (em || 0) * 255;
@@ -398,22 +406,27 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
 
   /* ================= WebGL 繪圖器：天空、平面著色網格、水面、粒子，共四支很短的 shader ================= */
   const VS_SKY = 'attribute vec2 aP;uniform vec3 uF,uR,uU;varying vec3 vD;void main(){vD=uF+aP.x*uR+aP.y*uU;gl_Position=vec4(aP,1.,1.);}';
-  const FS_SKY = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec3 vD;uniform vec3 uZen,uHor,uLow,uSun,uSunC;uniform float uStars,uT;' +
+  const FS_SKY = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec3 vD;uniform vec3 uZen,uHor,uLow,uSun,uSunC;uniform float uStars,uT,uE;' +
     'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}' +
     'void main(){vec3 d=normalize(vD);float y=d.y;vec3 c=y>0.?mix(uHor,uZen,pow(y,.55)):mix(uHor,uLow,clamp(-y*5.,0.,1.));' +
     'float s=max(dot(d,uSun),0.);c+=uSunC*(pow(s,8.)*.22+pow(s,90.)*.45+smoothstep(.9991,.9995,s)*1.2*smoothstep(-.012,.004,y));' +
     'if(uStars>0.&&y>0.){vec2 g=vec2(atan(d.z,d.x)*40.,y*64.);vec2 i=floor(g),f=fract(g)-.5;float r=h(i);float tw=.6+.4*sin(uT*1.7+r*40.);' +
     'c+=vec3(1.,.96,.86)*step(.94,r)*smoothstep(.16,.0,length(f+vec2(r-.95,fract(r*7.)-.5)*.6))*tw*uStars*smoothstep(0.,.25,y);}' +
-    'c+=(h(gl_FragCoord.xy)-.5)/255.;gl_FragColor=vec4(c,1.);}';
-  const VS_MESH = 'attribute vec3 aP;attribute vec4 aN;attribute vec4 aC;uniform mat4 uVP,uM;uniform vec3 uCam,uSun,uSunC,uSky,uGnd,uFog,uGlow,uEmK;uniform float uFogD,uT,uWind,uNight;varying vec3 vC;' +
+    'c+=(h(gl_FragCoord.xy)-.5)/255.;gl_FragColor=vec4(c*uE,1.);}';
+  const VS_MESH = 'attribute vec3 aP;attribute vec4 aN;attribute vec4 aC;uniform mat4 uVP,uM;uniform vec3 uCam,uSun,uSunC,uSky,uGnd,uFog,uGlow,uEmK;uniform float uFogD,uT,uWind,uNight,uDet,uE;varying vec3 vC;varying vec2 vU;varying float vK;' +
     'void main(){vec4 w=uM*vec4(aP,1.);float sw=aN.w;if(sw>0.){float ph=uT*1.5-w.x*.22-w.z*.17;w.x+=sw*uWind*(sin(ph)+.35*sin(ph*2.7+1.3));w.z+=sw*uWind*.6*cos(ph*.8+.7);}vec3 n=normalize((uM*vec4(aN.xyz,0.)).xyz);float d=max(dot(n,uSun),0.);' +
     'vec3 l=mix(uGnd,uSky,n.y*.5+.5)+uSunC*d;vec3 lit=aC.rgb*l;float e=aC.a;vec3 c=mix(lit,aC.rgb*mix(uEmK,vec3(1.),smoothstep(.7,.78,e))*(1.+.14*smoothstep(.9,1.,e)*sin(uT*2.3+w.x*1.7+w.z*1.9)),e);float nl=max(-sw,0.)*uNight;c=mix(c,vec3(1.,.8,.5),nl);e=max(e,nl);' +
     'vec3 v=w.xyz-uCam;float dist=length(v);float f=1.-exp(-dist*uFogD*(1.-e*.6));float g=pow(max(dot(v/dist,uSun),0.),6.);' +
-    'vC=mix(c,mix(uFog,uGlow,g),f);gl_Position=uVP*w;}';
+    'vC=mix(c,mix(uFog,uGlow,g),f)*uE;vU=(n.y>.5?w.xz:vec2(w.x+w.z,w.y*1.6))*.125;vK=uDet*(1.-e)*smoothstep(30.,10.,dist);gl_Position=uVP*w;}';
   const ONE3 = [1, 1, 1], SHC = [0.07, 0.09, 0.16];
-  const FS_MESH = 'precision mediump float;varying vec3 vC;void main(){gl_FragColor=vec4(vC,1.);}';
+  /* 近處的表面帶一點細紋（一張 128×128 的雜訊貼圖，裡面已經混好大色塊和細顆粒，每個像素只取一次），免得低頭看腳邊是一大片平色。遠了就淡掉 */
+  const FS_MESH = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec3 vC;varying vec2 vU;varying float vK;uniform sampler2D uN;' +
+    'void main(){vec3 c=vC;if(vK>.004)c*=1.+(texture2D(uN,vU).r-.5)*.44*vK;gl_FragColor=vec4(c,1.);}';
+  /* 逆光：太陽的位置疊一團光。只畫太陽周圍的一片扇形網格，亮度寫在頂點上，像素幾乎不用算 */
+  const VS_POST = 'attribute vec3 aQ;uniform vec3 uS;varying float vA;void main(){vA=aQ.z;gl_Position=vec4(uS.xy+aQ.xy*vec2(1./uS.z,1.),0.,1.);}';
+  const FS_POST = 'precision mediump float;varying float vA;uniform vec3 uC;uniform float uG;void main(){gl_FragColor=vec4(uC*(vA*vA*uG),1.);}';
   const VS_WATER = 'attribute vec3 aP;uniform mat4 uVP;varying vec3 vW;void main(){vW=aP;gl_Position=uVP*vec4(aP,1.);}';
-  const FS_WATER = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n' +
+  const FS_WATER = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nuniform float uE;' +
     'varying vec3 vW;uniform vec3 uCam,uSun,uSunC,uNear,uFar,uFog,uGlow;uniform float uFogD,uT,uCalm;' +
     'void main(){vec3 v=vW-uCam;float dist=length(v);vec3 d=v/dist;vec2 p=vW.xz;' +
     'float w1=sin(p.y*.55+sin(p.x*.21+uT*.6)*1.8+uT*.9),w2=sin(p.x*.37-p.y*.23+sin(p.y*.17-uT*.4)*2.2-uT*.7);' +
@@ -421,7 +434,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     'vec3 c=mix(uNear,uFar,1.-exp(-dist*.009));c+=vec3(.9,.97,1.)*rip*.16;' +
     'vec3 r=reflect(d,vec3(0.,1.,0.));float s=max(dot(normalize(r+vec3(w1,0.,w2)*.035),uSun),0.);' +
     'c+=uSunC*(pow(s,60.)*.5+pow(s,600.)*(.7+.6*w1*w2));' +
-    'float f=1.-exp(-dist*uFogD);float g=pow(max(dot(d,uSun),0.),6.);gl_FragColor=vec4(mix(c,mix(uFog,uGlow,g),f),1.);}';
+    'float f=1.-exp(-dist*uFogD);float g=pow(max(dot(d,uSun),0.),6.);gl_FragColor=vec4(mix(c,mix(uFog,uGlow,g),f)*uE,1.);}';
   /* 影子：aN.xz 是這個點相對腳印中心的方向，aC.a 是物體高度。背光那一側的點往影子方向推出去 */
   const VS_SHADOW = 'attribute vec3 aP;attribute vec4 aN;attribute vec4 aC;uniform mat4 uVP,uM;uniform vec3 uCam,uSun;uniform float uK,uFogD;varying float vA;' +
     'void main(){vec4 w=uM*vec4(aP,1.);vec2 sd=-normalize(uSun.xz+vec2(1e-4));vec2 o=(uM*vec4(aN.xyz,0.)).xz;float h=aC.a*40.;float L=h*min(sqrt(max(1.-uSun.y*uSun.y,0.))/max(uSun.y,.02),4.5);' +
@@ -431,13 +444,13 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   const VS_FOAM = 'attribute vec3 aP;attribute vec4 aN;attribute vec4 aC;uniform mat4 uVP;uniform vec3 uCam;uniform float uPh,uAmp,uY,uFogD;varying float vA;varying float vF;' +
     'void main(){float ph=(uPh+aC.g*.3)*6.2832;float s=.5+.5*sin(ph);vec3 w=aP;w.y=uY+.035+uAmp*s;w.xz+=aN.xz*aC.b*(s*1.6-.6)*1.3;float d=length(w-uCam);' +
     'vA=aC.r*mix(.3,.95,smoothstep(-.3,.9,sin(ph+.9)))*smoothstep(330.,200.,d);vF=1.-exp(-d*uFogD);gl_Position=uVP*vec4(w,1.);}';
-  const FS_FOAM = 'precision mediump float;varying float vA;varying float vF;uniform vec3 uCol,uFog;void main(){gl_FragColor=vec4(mix(uCol,uFog,vF),vA);}';
+  const FS_FOAM = 'precision mediump float;uniform float uE;varying float vA;varying float vF;uniform vec3 uCol,uFog;void main(){gl_FragColor=vec4(mix(uCol,uFog,vF)*uE,vA);}';
   const VS_PART = 'attribute vec2 aQ;attribute vec4 aS;uniform mat4 uVP;uniform vec3 uR,uU,uO,uV,uSp,uCam;uniform vec4 uA,uB;uniform vec2 uSz;uniform float uT,uLife,uTurb,uFogD;varying vec2 vQ;varying vec4 vC;' +
     'void main(){float age=fract(uT/uLife+aS.x);vec3 r=aS.yzw*2.-1.;' +
     'vec3 p=uO+uSp*r+uV*age*uLife+uTurb*age*vec3(sin(age*5.+r.x*9.),sin(age*4.+r.y*7.)*.5,cos(age*6.+r.z*8.));' +
     'float sz=mix(uSz.x,uSz.y,age)*(.75+.5*aS.y);p+=(uR*aQ.x+uU*aQ.y)*sz;vQ=aQ;vC=mix(uA,uB,age);' +
     'vC.a*=smoothstep(0.,.12,age)*smoothstep(1.,.55,age)*exp(-length(p-uCam)*uFogD*.5);gl_Position=uVP*vec4(p,1.);}';
-  const FS_PART = 'precision mediump float;varying vec2 vQ;varying vec4 vC;uniform float uSoft;void main(){float d=length(vQ);float a=smoothstep(1.,uSoft,d)*vC.a;if(a<.004)discard;gl_FragColor=vec4(vC.rgb,a);}';
+  const FS_PART = 'precision mediump float;uniform float uE;varying vec2 vQ;varying vec4 vC;uniform float uSoft;void main(){float d=length(vQ);float a=smoothstep(1.,uSoft,d)*vC.a;if(a<.004)discard;gl_FragColor=vec4(vC.rgb*uE,a);}';
 
   class Renderer {
     constructor(canvas) {
@@ -445,7 +458,17 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       const gl = canvas.getContext('webgl', opt) || canvas.getContext('experimental-webgl', opt);
       if (!gl) throw new Error('no webgl');
       this.gl = gl; this.canvas = canvas; this.sten = !!(gl.getContextAttributes() || {}).stencil;
-      this.sky = this.prog(VS_SKY, FS_SKY); this.mesh = this.prog(VS_MESH, FS_MESH); this.water = this.prog(VS_WATER, FS_WATER); this.partP = this.prog(VS_PART, FS_PART); this.shP = this.prog(VS_SHADOW, FS_SHADOW); this.foamP = this.prog(VS_FOAM, FS_FOAM);
+      this.sky = this.prog(VS_SKY, FS_SKY); this.mesh = this.prog(VS_MESH, FS_MESH); this.water = this.prog(VS_WATER, FS_WATER); this.partP = this.prog(VS_PART, FS_PART); this.shP = this.prog(VS_SHADOW, FS_SHADOW); this.foamP = this.prog(VS_FOAM, FS_FOAM); this.postP = this.prog(VS_POST, FS_POST);
+      { const R = [0, 0.06, 0.12, 0.2, 0.3, 0.42, 0.56, 0.72, 0.9, 1.1, 1.3, 1.5], SEG = 32, q = [], f = (r) => (r >= 1.5 ? 0 : Math.sqrt(Math.exp(-r * r * 2.2) * 0.36 + Math.exp(-r * r * 9) * 0.62)), pt = (r, k) => { const a = k / SEG * TAU; q.push(Math.cos(a) * r, Math.sin(a) * r, f(r)); };
+        for (let i = 1; i < R.length; i++) for (let k = 0; k < SEG; k++) { pt(R[i - 1], k); pt(R[i], k); pt(R[i], k + 1); pt(R[i - 1], k); pt(R[i], k + 1); pt(R[i - 1], k + 1); }
+        this.qbuf = this.buf(new Float32Array(q)); this.qn = q.length / 3; }
+      { // 雜訊貼圖：8×8 格的平滑大色塊（一格約 1 公尺，可以無縫重複）＋每個點各自的細顆粒
+        const N = 128, L = 8, d = new Uint8Array(N * N), r = RNG(7), lat = []; for (let i = 0; i < L * L; i++) lat.push(r());
+        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const fx = x / N * L, fy = y / N * L, x0 = Math.floor(fx), y0 = Math.floor(fy), u = fx - x0, v = fy - y0, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v), g = (a, b) => lat[(b % L) * L + (a % L)];
+          const c = lerp(lerp(g(x0, y0), g(x0 + 1, y0), su), lerp(g(x0, y0 + 1), g(x0 + 1, y0 + 1), su), sv); d[y * N + x] = clamp(0.5 + (c - 0.5) * 0.9 + (r() - 0.5) * 0.42, 0, 1) * 255; }
+        const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, N, N, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, d); gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); this.ntex = tx; }
+      { const hp = gl.getShaderPrecisionFormat && gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT); this.det = hp && hp.precision > 0 ? 1 : 0; this.fx = null; }
       this.tri = this.buf(new Float32Array([-1, -1, 3, -1, -1, 3]));
       // 粒子用的四邊形池：每顆 6 個頂點，帶四個固定亂數
       const NP = 96, q = new Float32Array(NP * 6 * 6), rnd = RNG(77), cs = [-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1];
@@ -479,7 +502,8 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       const e = S.sc.now || S.sc.env; let calls = 0;
       // 天空：一個蓋滿畫面的三角形，不寫深度
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
-      let p = this.sky; gl.useProgram(p.p);
+      const E = this.fx ? this.fx.E : 1;
+      let p = this.sky; gl.useProgram(p.p); gl.uniform1f(p.u.uE, E);
       gl.bindBuffer(gl.ARRAY_BUFFER, this.tri); gl.enableVertexAttribArray(p.a.aP); gl.vertexAttribPointer(p.a.aP, 2, gl.FLOAT, false, 0, 0);
       gl.uniform3fv(p.u.uF, cam.f); gl.uniform3f(p.u.uR, cam.r[0] * cam.tx, cam.r[1] * cam.tx, cam.r[2] * cam.tx); gl.uniform3f(p.u.uU, cam.u[0] * cam.ty, cam.u[1] * cam.ty, cam.u[2] * cam.ty);
       gl.uniform3fv(p.u.uZen, e.zen); gl.uniform3fv(p.u.uHor, e.hor); gl.uniform3fv(p.u.uLow, e.low || e.fog); gl.uniform3fv(p.u.uSun, e.sun); gl.uniform3fv(p.u.uSunC, e.sunDisc || e.sunC);
@@ -487,7 +511,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       gl.drawArrays(gl.TRIANGLES, 0, 3); calls++;
       // 網格
       gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); if (!window.__noCull) gl.enable(gl.CULL_FACE);
-      p = this.mesh; gl.useProgram(p.p);
+      p = this.mesh; gl.useProgram(p.p); gl.uniform1f(p.u.uE, E); gl.uniform1i(p.u.uN, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, S.P); gl.enableVertexAttribArray(p.a.aP); gl.vertexAttribPointer(p.a.aP, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, S.N); gl.enableVertexAttribArray(p.a.aN); gl.vertexAttribPointer(p.a.aN, 4, gl.BYTE, true, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, S.C); gl.enableVertexAttribArray(p.a.aC); gl.vertexAttribPointer(p.a.aC, 4, gl.UNSIGNED_BYTE, true, 0, 0);
@@ -496,7 +520,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       for (const part of S.sc.geo.parts) {
         if (!part.count || part.sh || part.fx) continue;
         const mv = S.sc.motion && S.sc.motion[part.name];
-        gl.uniformMatrix4fv(p.u.uM, false, mv ? mv(this.tmpM, t) : this.ident);
+        gl.uniformMatrix4fv(p.u.uM, false, mv ? mv(this.tmpM, t) : this.ident); gl.uniform1f(p.u.uDet, mv ? 0 : this.det);
         gl.drawArrays(gl.TRIANGLES, part.start, part.count); calls++;
       }
       // 影子：畫在地面之後、水面之前，疊一層半透明的暗色（不寫深度，稍微往鏡頭偏一點免得和地面打架）
@@ -519,7 +543,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       }
       // 水面
       if (S.W) {
-        const w = e.water; p = this.water; gl.useProgram(p.p); gl.disable(gl.CULL_FACE);
+        const w = e.water; p = this.water; gl.useProgram(p.p); gl.uniform1f(p.u.uE, E); gl.disable(gl.CULL_FACE);
         gl.bindBuffer(gl.ARRAY_BUFFER, S.W); gl.vertexAttribPointer(p.a.aP, 3, gl.FLOAT, false, 0, 0);
         gl.uniformMatrix4fv(p.u.uVP, false, cam.vp); gl.uniform3fv(p.u.uCam, cam.pos); gl.uniform3fv(p.u.uSun, e.sun); gl.uniform3fv(p.u.uSunC, w.glint || e.sunC);
         gl.uniform3fv(p.u.uNear, w.near); gl.uniform3fv(p.u.uFar, w.far); gl.uniform3fv(p.u.uFog, e.fog); gl.uniform3fv(p.u.uGlow, e.glow || e.fog);
@@ -529,7 +553,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       // 浪花：畫在水面之後
       const sf = S.sc.swash, fo = sf && S.sc.geo.parts.find((q) => q.fx && q.count);
       if (fo) {
-        p = this.foamP; gl.useProgram(p.p); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
+        p = this.foamP; gl.useProgram(p.p); gl.uniform1f(p.u.uE, E); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
         gl.bindBuffer(gl.ARRAY_BUFFER, S.P); gl.enableVertexAttribArray(p.a.aP); gl.vertexAttribPointer(p.a.aP, 3, gl.FLOAT, false, 0, 0);
         gl.bindBuffer(gl.ARRAY_BUFFER, S.N); gl.enableVertexAttribArray(p.a.aN); gl.vertexAttribPointer(p.a.aN, 4, gl.BYTE, true, 0, 0);
         gl.bindBuffer(gl.ARRAY_BUFFER, S.C); gl.enableVertexAttribArray(p.a.aC); gl.vertexAttribPointer(p.a.aC, 4, gl.UNSIGNED_BYTE, true, 0, 0);
@@ -542,7 +566,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       // 粒子（煙、霧、光點）：位置全在頂點 shader 裡用時間算，CPU 不用每格上傳資料
       const em = S.sc.emitters;
       if (em && em.length) {
-        p = this.partP; gl.useProgram(p.p); gl.enable(gl.BLEND); gl.depthMask(false); gl.disable(gl.CULL_FACE);
+        p = this.partP; gl.useProgram(p.p); gl.uniform1f(p.u.uE, E); gl.enable(gl.BLEND); gl.depthMask(false); gl.disable(gl.CULL_FACE);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.pbuf); gl.enableVertexAttribArray(p.a.aQ); gl.enableVertexAttribArray(p.a.aS);
         gl.vertexAttribPointer(p.a.aQ, 2, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(p.a.aS, 4, gl.FLOAT, false, 24, 8);
         gl.uniformMatrix4fv(p.u.uVP, false, cam.vp); gl.uniform3fv(p.u.uR, cam.r); gl.uniform3fv(p.u.uU, cam.u); gl.uniform3fv(p.u.uCam, cam.pos); gl.uniform1f(p.u.uT, t); gl.uniform1f(p.u.uFogD, e.fogD);
@@ -555,6 +579,14 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
           gl.drawArrays(gl.TRIANGLES, 0, Math.min(m.n, this.NP) * 6); calls++;
         }
         gl.disableVertexAttribArray(p.a.aQ); gl.disableVertexAttribArray(p.a.aS); gl.depthMask(true);
+      }
+      // 逆光的光暈（fx.g：強度，fx.s：太陽在畫面上的 x、y 和寬高比，fx.c：光的顏色）。用「濾色」疊上去，本來就亮的天空不會爆掉
+      const fx = this.fx;
+      if (fx && fx.g > 0.012) {
+        p = this.postP; gl.useProgram(p.p); gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE_MINUS_DST_COLOR, gl.ONE);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.qbuf); gl.enableVertexAttribArray(p.a.aQ); gl.vertexAttribPointer(p.a.aQ, 3, gl.FLOAT, false, 0, 0);
+        gl.uniform1f(p.u.uG, fx.g); gl.uniform3fv(p.u.uS, fx.s); gl.uniform3fv(p.u.uC, fx.c); gl.drawArrays(gl.TRIANGLES, 0, this.qn); calls++;
+        gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
       }
       return calls;
     }
@@ -733,6 +765,70 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
         return M4.pose(m, x, (sc.ground ? sc.ground(x, z) : 0) + Math.abs(Math.sin(st)) * 0.035 * bob, z, ry, Math.sin(st) * 0.045 * bob);
       };
     });
+  }
+  /* 腳邊的細節：站位和路線旁邊的地面上撒草叢、碎石、落葉、貝殼。
+     直接查已經建好的地形三角形：落在哪一片朝上的面、那片是什麼顏色，就長什麼（綠的長草、沙地放貝殼、石板落葉） */
+  function addDetail(sc, g) {
+    const o = sc.detail || {}; if (o.off) return;
+    g.close(); const P = g.P, N = g.N, C = g.C, nT = g.n / 3, st = stopsOf(sc), rnd = RNG(4242 + st.length * 7 + (sc.seed || 0)), mov = sc.motion || {};
+    nearWalk(sc, 0, 0, 0);
+    // 要撒的範圍：每個站位周圍 R 公尺，加上路線兩旁
+    const cen = st.map((s) => [s.at[0], s.at[1], o.R || 10]);
+    for (const s of sc._segs) { const L = Math.hypot(s[2] - s[0], s[3] - s[1]), n = Math.ceil(L / 3); for (let i = 1; i < n; i++) cen.push([lerp(s[0], s[2], i / n), lerp(s[1], s[3], i / n), 3.6]); }
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const c of cen) { x0 = Math.min(x0, c[0] - c[2]); x1 = Math.max(x1, c[0] + c[2]); z0 = Math.min(z0, c[1] - c[2]); z1 = Math.max(z1, c[1] + c[2]); }
+    const CS = 2.5, nx = Math.ceil((x1 - x0) / CS) + 1, nz = Math.ceil((z1 - z0) / CS) + 1; if (nx * nz > 40000) return; const grid = new Array(nx * nz);
+    // 朝上的、不會動的三角形，照格子收起來
+    for (const part of g.parts) {
+      if (part.sh || part.fx || mov[part.name]) continue;
+      for (let t = part.start / 3, te = (part.start + part.count) / 3; t < te; t++) {
+        const v = t * 3; if (N[v * 4 + 1] < 104) continue;
+        const ax = P[v * 3], az = P[v * 3 + 2], bx = P[v * 3 + 3], bz = P[v * 3 + 5], cx = P[v * 3 + 6], cz = P[v * 3 + 8];
+        const mx0 = Math.min(ax, bx, cx), mx1 = Math.max(ax, bx, cx), mz0 = Math.min(az, bz, cz), mz1 = Math.max(az, bz, cz); if (mx1 < x0 || mx0 > x1 || mz1 < z0 || mz0 > z1) continue;
+        for (let j = Math.max(0, Math.floor((mz0 - z0) / CS)), je = Math.min(nz - 1, Math.floor((mz1 - z0) / CS)); j <= je; j++) for (let i = Math.max(0, Math.floor((mx0 - x0) / CS)), ie = Math.min(nx - 1, Math.floor((mx1 - x0) / CS)); i <= ie; i++) (grid[j * nx + i] = grid[j * nx + i] || []).push(v);
+      }
+    }
+    const hit = [0, 0], at = (x, z, ref) => {   // 這個點正下方、最接近走路高度的那一片
+      const cell = grid[Math.floor((z - z0) / CS) * nx + Math.floor((x - x0) / CS)]; if (!cell) return false; let best = -1e9, bv = -1;
+      for (const v of cell) {
+        const ax = P[v * 3], az = P[v * 3 + 2], bx = P[v * 3 + 3], bz = P[v * 3 + 5], cx = P[v * 3 + 6], cz = P[v * 3 + 8], d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz); if (Math.abs(d) < 1e-9) continue;
+        const u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / d, w = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d; if (u < 0 || w < 0 || u + w > 1) continue;
+        const y = u * P[v * 3 + 1] + w * P[v * 3 + 4] + (1 - u - w) * P[v * 3 + 7]; if (Math.abs(y - ref) < 0.4 && y > best) { best = y; bv = v; }
+      }
+      if (bv < 0) return false; hit[0] = best; hit[1] = bv; return true;
+    };
+    const wy = (sc.env.water && sc.env.water.y) || 0, hasW = !!sc.env.water, LEAF = [hex('#B5651D'), hex('#C98A2B'), hex('#8A5A2B'), hex('#D9A441'), hex('#7A4A2A')], straw = hex('#C2B070'), leafK = o.leaves || 0, step = (sc.sound && sc.sound.step) || 'stone';
+    // 小石子：四片斜面的矮錐，頂點偏一邊
+    const peb = (x, y, z, a, s, c) => { const cx = Math.cos(a) * s, sx = Math.sin(a) * s, A = [x + cx, y, z + sx], B = [x - sx * 0.7, y, z + cx * 0.7], C2 = [x - cx, y, z - sx], D = [x + sx * 0.7, y, z - cx * 0.7], T = [x + cx * 0.2, y + s * 0.5, z + sx * 0.2]; g.tri(B, A, T, c); g.tri(C2, B, T, c); g.tri(D, C2, T, c); g.tri(A, D, T, c); };
+    g.part('detail'); g.up = true;
+    for (const c of cen) {
+      const n = Math.round((c[2] > 5 ? Math.min(300, 1150 / st.length) : 5) * (o.k == null ? 1 : o.k));
+      for (let q = 0; q < n; q++) {
+        const a = rnd() * TAU, r = c[2] > 5 ? 0.7 + (c[2] - 0.7) * Math.pow(rnd(), 1.25) : 0.4 + rnd() * (c[2] - 0.4), x = c[0] + Math.cos(a) * r, z = c[1] + Math.sin(a) * r, pick = rnd(), ang = rnd() * TAU, sz = rnd();
+        const ref = sc.ground ? sc.ground(x, z) : sc.eye0[1] - 1.62; if (!at(x, z, ref)) continue;
+        const y = hit[0], v = hit[1], col = [C[v * 4] / 255, C[v * 4 + 1] / 255, C[v * 4 + 2] / 255]; if ((hasW && y < wy + 0.25) || C[v * 4 + 3] > 40 || (col[2] > col[0] * 1.15 && col[2] > col[1])) continue;   // 水面、會發光的面上不長東西
+        const green = col[1] > col[0] * 1.05 && col[1] > col[2] * 1.12, kind = green ? 'grass' : sc.surf ? sc.surf(x, z) : step;
+        if (green) {
+          if (nearWalk(sc, x, z, 0.85, 1.0)) continue;
+          const nb = 3 + ((pick * 3) | 0), h0 = 0.07 + sz * sz * 0.17; g.windOn(0.08, y, 0.26);
+          for (let b = 0; b < nb; b++) {
+            const ba = ang + b * 2.4, h = h0 * (0.6 + 0.7 * ((b * 0.37 + pick) % 1)), bx = x + Math.cos(ba) * 0.04, bz = z + Math.sin(ba) * 0.04, px = -Math.sin(ba) * 0.02, pz = Math.cos(ba) * 0.02, tx = bx + Math.cos(ba) * h * 0.38, tz = bz + Math.sin(ba) * h * 0.38;
+            const bc = (b + q) % 5 === 0 ? mix3(col, straw, 0.4) : mul3(col, 0.84 + 0.3 * ((b * 0.61 + sz) % 1)), A = [bx - px, y, bz - pz], B = [bx + px, y, bz + pz], T = [tx, y + h, tz];
+            g.tri(A, B, T, bc); g.tri(B, A, T, bc);
+          }
+          g.windOff();
+        } else if (kind === 'gravel' || kind === 'sand' || (kind === 'grass' && pick < 0.5)) {
+          g.up = false;
+          if (kind === 'sand' && pick < 0.3) { const s = 0.035 + sz * 0.04, sx = Math.cos(ang) * s, sz2 = Math.sin(ang) * s; g.leaf([x - sx, y + 0.012, z - sz2], [x + sz2, y + 0.012, z - sx], [x + sx, y + 0.03, z + sz2], [x - sz2, y + 0.012, z + sx], K.white); }
+          else if (pick < (kind === 'gravel' ? 0.85 : 0.55)) { const s = 0.035 + sz * sz * 0.085, pc = mul3(mix3(col, hex('#8C8880'), 0.25), 0.94 + 0.26 * ((pick * 7.3) % 1)); peb(x, y, z, ang, s, pc); }
+          g.up = true;
+        } else if (pick > 0.9) { g.up = false; peb(x, y, z, ang, 0.02 + sz * 0.03, mul3(mix3(col, hex('#8C8880'), 0.25), 0.92 + 0.24 * ((pick * 7.3) % 1))); g.up = true;
+        } else if (pick < leafK) {
+          const s = 0.045 + sz * 0.05, sx = Math.cos(ang) * s, sz2 = Math.sin(ang) * s, lc = LEAF[(pick * 97 | 0) % LEAF.length];
+          g.leaf([x - sx, y + 0.012, z - sz2], [x + sz2 * 0.55, y + 0.012, z - sx * 0.55], [x + sx, y + 0.02, z + sz2], [x - sz2 * 0.55, y + 0.012, z + sx * 0.55], lc);
+        }
+      }
+    }
+    g.up = false;
   }
   /* 鳥居：原點在兩柱中間的地面，寬約 5、高約 5.6（再乘上 s） */
   function torii(g, x, y, z, ry, s) {
@@ -1147,7 +1243,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       for (let i = 0; i < 46; i++) { const a = rnd() * 360, r = 14 + rnd() * 40, [x, z] = polar(a, r); if ((Math.abs(x) < 9 && z > -22) || (Math.abs(x) < 28 && z < -17 && z > -60)) continue; bush(g, x, offWalk(this, x, z, 2.2, H(x, z) - 0.2), z, 0.7 + rnd() * 1.1, mix3(hex('#3F6B3F'), hex('#6B9457'), rnd())); }
       g.part('clouds'); for (const [a, e, s] of [[40, 38, 0.6], [150, 44, 0.7], [250, 36, 0.6], [330, 50, 0.5]]) cloud(g, a, e, 700, s);
     },
-    here: '社殿前廣場',
+    here: '社殿前廣場', detail: { leaves: 0.3 },
     ground: (x, z) => (Math.abs(x) < 6 ? clamp((-16.05 - z) / 4.2, 0, 1) * 1.8 : z < -21 ? 1.8 : 0),
     walk: [
       { name: '石階上・回望參道', at: [1.5, -20.3], yaw: 184, pitch: -5, via: [[1.5, -14.5]] },
@@ -1584,6 +1680,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       g.part('ferry'); g.at(0, 0, 0, 0, 2.6, () => ferryHull(g));
     },
     here: '足湯旁的草地', via: [[-5, 10], [-0.2, 10]],
+    dim: (x, z) => 0.4 * ss(-1, 1.2, Math.min(x + 5.5, 0.7 - x, z + 17.8, -4.2 - z)),   // 木棚下
     ground: (x, z) => 1.6 + (Math.abs(z - 10) < 1 ? 0.54 * ss(-4.7, -3.9, x) * ss(-0.1, -0.9, x) : 0),
     walk: [
       { name: '海邊的熔岩', at: [-20, 4], yaw: 242, pitch: -4, via: [[-5, 10], [-0.2, 10]] },
@@ -1687,7 +1784,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       koi(g, G + 0.09, [[6.3, 0.3, hex('#F07A2A')], [7.0, 1.4, K.white, 1.15, hex('#D8402A')], [7.6, 2.9, hex('#E8B33C')], [6.1, 3.6, hex('#D8402A'), 0.9], [7.3, 4.8, K.white, 1.1, hex('#F07A2A')], [6.7, 5.6, hex('#3A3432')], [6.5, 2.2, hex('#F07A2A'), 0.85], [7.7, 0.9, K.white, 1, hex('#D8402A')]]);
       g.part('clouds'); for (const [a, e, s] of [[60, 22, 0.8], [140, 16, 0.9], [196, 26, 0.7], [250, 14, 0.9], [318, 22, 0.8], [20, 30, 0.6]]) cloud(g, a, e, 780, s);
     },
-    here: '圓形廣場', ground: (x, z) => 6 + (x > 14.4 && x < 20.4 && Math.abs(z - 6.5) < 0.9 ? 0.35 * ss(14.4, 15.1, x) : 0),
+    here: '圓形廣場', detail: { leaves: 0.14 }, ground: (x, z) => 6 + (x > 14.4 && x < 20.4 && Math.abs(z - 6.5) < 0.9 ? 0.35 * ss(14.4, 15.1, x) : 0),
     walk: [
       { name: '御殿緣側前', at: [-16, 0.2], yaw: 104, pitch: 3 },
       { name: '池塘石橋上', at: [17.6, 6.5], yaw: 108, pitch: -5, via: [[13, 6.4], [9, 0.5]] },
@@ -1963,7 +2060,9 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
       kites(g, [[20, 32, 0.5, 2.2], [29, 40, 3.4, 2.2]]);
       g.part('clouds'); for (const [a, e, s] of [[40, 14, 0.9], [78, 22, 0.8], [112, 10, 1], [150, 18, 0.9], [18, 30, 0.6], [176, 30, 0.7]]) cloud(g, a, e, 800, s);
     },
-    here: '欄杆邊',
+    here: '欄杆邊', detail: { leaves: 0.08 },
+    // 洞窟裡比外面暗很多：走進去眼睛要適應一下
+    dim: (x, z) => ss(-3.2, -8.5, x) * ss(11.5, 9.2, Math.abs(z)),
     ground: (x, z) => Math.min(10.44 + clamp(-13 - z, 0, 45) * 0.31 + 0.12 * ss(-13, -14.5, z), 24.35),
     walk: [
       { name: '洞窟口・本殿前', at: [-6.9, 0.9], yaw: 270, pitch: 9 },
@@ -2053,7 +2152,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
         const P = (x, z, ry, c, s) => person(g, x, 0.03, z, ry, c, s); P(-1.6, -5.2, Math.PI, K.c5); P(-0.7, -4.9, Math.PI, K.c4, 0.72); P(1.9, 5.4, Math.PI, K.c3, 0.95); }
       g.part('clouds'); for (const [a, e, s] of [[30, 30, 0.7], [84, 20, 0.9], [140, 28, 0.7], [208, 18, 0.9], [270, 24, 0.8], [330, 34, 0.6]]) cloud(g, a, e, 780, s);
     },
-    here: '大手門前',
+    here: '大手門前', detail: { leaves: 0.28 },
     ground: (x, z) => (z > -20.45 ? 0.03 : Math.min(3, 0.3 + (-21 - z) * 0.2727)),
     walk: [
       { name: '城門下', at: [0, -11.5], yaw: 0, pitch: 16 },
@@ -2155,7 +2254,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
      有 at 的聲音會照距離變小、照方位分左右聲道；有 dir 的（整片海）只分方位。 */
   const Snd = (() => {
     const AC = window.AudioContext || window.webkitAudioContext;
-    let ctx = null, master = null, tap = null, on = false, G = null, scene = null, buf = {}, lastUp = 0, cueT = -1, dark = false, duck = 1;
+    let ctx = null, master = null, tap = null, on = false, G = null, scene = null, buf = {}, lastUp = 0, cueT = -1, dark = false, duck = 1, arrF = null, arrG = null;
     const out2 = [0, 0];
     function noise(pink) {
       // 多做一小段，把尾巴疊回開頭，循環播放時接縫才不會「答」一聲
@@ -2240,7 +2339,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     }
     function init() {
       ctx = new AC(); buf.pink = noise(true); buf.white = noise(false);
-      master = gain(0); const c = ctx.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 6; tap = ctx.createAnalyser(); tap.fftSize = 2048; chain(master, c, tap, ctx.destination);
+      master = gain(0); const c = ctx.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 6; tap = ctx.createAnalyser(); tap.fftSize = 2048; arrF = ctx.createBiquadFilter(); arrF.type = 'lowpass'; arrF.frequency.value = 18000; arrF.Q.value = 0.4; arrG = gain(1); chain(master, arrF, arrG, c, tap, ctx.destination);
     }
     function set(v) {
       if (!AC) return false;
@@ -2252,6 +2351,8 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     const STEP = { stone: ['bandpass', 1500, 0.9, 0.055, 0.42, 0.2], grass: ['lowpass', 700, 0.5, 0.09, 0.3, 0.1], gravel: ['bandpass', 3200, 0.7, 0.07, 0.34, 0.14], wood: ['bandpass', 330, 2.5, 0.08, 0.5, 0.24], sand: ['lowpass', 480, 0.4, 0.12, 0.28, 0.08] };
     return {
       ok: !!AC, get on() { return on; }, set, set dark(v) { dark = !!v; },
+      // 剛到一個地方：聲音先悶悶的、小小的，兩三秒內打開（像從遠處走近）
+      arrive() { if (!on || !ctx || ctx.state !== 'running') return; const t = ctx.currentTime; arrF.frequency.cancelScheduledValues(t); arrF.frequency.setValueAtTime(420, t); arrF.frequency.exponentialRampToValueAtTime(18000, t + 2.8); arrG.gain.cancelScheduledValues(t); arrG.gain.setValueAtTime(0.25, t); arrG.gain.linearRampToValueAtTime(1, t + 2.4); },
       // 語音導覽在唸的時候，把現場聲音壓低
       // 海浪聲現在唸到一個週期的哪裡（0–1）；畫面上的浪花照這個對拍
       get wave() { const b = on && ctx && ctx.state === 'running' && G && !G.dead && (G.def.beds || []).find((x) => x.k === 'sea'); return b ? (((ctx.currentTime - G.t0) * (b.rate || 0.12)) % 1 + 1) % 1 : null; },
@@ -2306,10 +2407,83 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   const clampP = (p) => clamp(p, cur.pitch[0] * DEG, cur.pitch[1] * DEG);
   const app = (fov) => 2 * th(fov == null ? view.fov : fov) / Math.min(W, H);   // 畫面中央每一像素對應的角度（弧度）
 
+  /* ---------- 眼睛適應光線、逆光 ----------
+     ad：眼睛現在適應到多暗（0 = 戶外，1 = 洞裡）。走進暗處畫面先暗下來再慢慢看清楚，走出來先一片亮再恢復。
+     看向太陽：太陽的位置疊一團光，其他地方壓暗一點（逆光時景物變成剪影）。太陽被山、樹、屋頂擋住就不刺眼。 */
+  let ad = 0, occV = 1, lightT = 0, lightBusy = false;
+  const fx = { E: 1, g: 0, s: new Float32Array(3), c: new Float32Array(3) }, occ = { key: '', geo: null, v: 1 }, sunPt = [0, 0, 0], sunPx = [0, 0];
+  const JIT = [[0, 0, 0.4], [0.022, 0, 0.15], [-0.022, 0, 0.15], [0, 0.022, 0.15], [0, -0.022, 0.15]];
+  function buildOcc(g) {
+    const P = g.P, CS = 8, R0 = 320, n = 80, cells = new Array(n * n), far = [], mov = g.moving || {};
+    for (const part of g.parts) {
+      if (part.sh || part.fx || mov[part.name] || part.name === 'detail' || part.name === 'clouds') continue;
+      for (let v = part.start, ve = part.start + part.count; v < ve; v += 3) {
+        const o = v * 3, x0 = Math.min(P[o], P[o + 3], P[o + 6]), x1 = Math.max(P[o], P[o + 3], P[o + 6]), z0 = Math.min(P[o + 2], P[o + 5], P[o + 8]), z1 = Math.max(P[o + 2], P[o + 5], P[o + 8]);
+        if (x0 < -R0 || x1 >= R0 || z0 < -R0 || z1 >= R0 || x1 - x0 > 64 || z1 - z0 > 64) { far.push(v); continue; }
+        for (let j = Math.floor((z0 + R0) / CS), je = Math.floor((z1 + R0) / CS); j <= je; j++) for (let i = Math.floor((x0 + R0) / CS), ie = Math.floor((x1 + R0) / CS); i <= ie; i++) (cells[j * n + i] = cells[j * n + i] || []).push(v);
+      }
+    }
+    g.occ = { cells, far, CS, R0, n };
+  }
+  function rayHit(g, p, dx, dy, dz) {
+    const oc = g.occ, P = g.P, px = p[0], py = p[1], pz = p[2];
+    const hit = (v) => {
+      const o = v * 3, ax = P[o], ay = P[o + 1], az = P[o + 2], e1x = P[o + 3] - ax, e1y = P[o + 4] - ay, e1z = P[o + 5] - az, e2x = P[o + 6] - ax, e2y = P[o + 7] - ay, e2z = P[o + 8] - az;
+      const hx = dy * e2z - dz * e2y, hy = dz * e2x - dx * e2z, hz = dx * e2y - dy * e2x, a = e1x * hx + e1y * hy + e1z * hz; if (a > -1e-7 && a < 1e-7) return false;
+      const f = 1 / a, sx = px - ax, sy = py - ay, sz = pz - az, u = f * (sx * hx + sy * hy + sz * hz); if (u < 0 || u > 1) return false;
+      const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, w = f * (dx * qx + dy * qy + dz * qz); if (w < 0 || u + w > 1) return false;
+      return f * (e2x * qx + e2y * qy + e2z * qz) > 0.4;
+    };
+    for (const v of oc.far) if (hit(v)) return true;
+    const n = oc.n, x = (px + oc.R0) / oc.CS, z = (pz + oc.R0) / oc.CS, si = dx > 0 ? 1 : -1, sj = dz > 0 ? 1 : -1, kx = Math.abs(dx) > 1e-6 ? Math.abs(1 / dx) : 1e9, kz = Math.abs(dz) > 1e-6 ? Math.abs(1 / dz) : 1e9;
+    let i = Math.floor(x), j = Math.floor(z), tx = (dx > 0 ? i + 1 - x : x - i) * kx, tz = (dz > 0 ? j + 1 - z : z - j) * kz;
+    while (i >= 0 && i < n && j >= 0 && j < n) {
+      const c = oc.cells[j * n + i]; if (c) for (let q = 0; q < c.length; q++) if (hit(c[q])) return true;
+      if (tx < tz) { i += si; tx += kx; } else { j += sj; tz += kz; }
+    }
+    return false;
+  }
+  function sunVis(S) {
+    const g = cur.geo, p = cam.pos, key = Math.round(p[0] * 4) + ',' + Math.round(p[1] * 4) + ',' + Math.round(p[2] * 4) + ',' + Math.round(S[0] * 600) + ',' + Math.round(S[1] * 600) + ',' + Math.round(S[2] * 600);
+    if (occ.key === key && occ.geo === g) return occ.v;
+    if (!g.occ) buildOcc(g);
+    const l = Math.hypot(S[2], S[0]) || 1, ax = S[2] / l, az = -S[0] / l, bx = S[1] * az, by = S[2] * ax - S[0] * az, bz = -S[1] * ax;   // 和太陽方向垂直的兩個軸
+    let v = 0;
+    for (const j of JIT) { const dx = S[0] + ax * j[0] + bx * j[1], dy = S[1] + by * j[1], dz = S[2] + az * j[0] + bz * j[1], k = 1 / Math.hypot(dx, dy, dz); if (!rayHit(g, p, dx * k, dy * k, dz * k)) v += j[2]; }
+    occ.key = key; occ.geo = g; return (occ.v = v);
+  }
+  function light(now) {
+    if (soft) return false;
+    const dt = Math.min(Math.max(now - lightT, 0) / 1000, 0.1), n = cur.now, e = cur.eye, still = reduced(); lightT = now; let busy = false;
+    const d = cur.dim ? cur.dim(e[0], e[2]) : 0;
+    if (still) ad = d; else { ad += (d - ad) * (1 - Math.exp(-dt / (d > ad ? 2.2 : 0.9))); if (Math.abs(d - ad) < 0.004) ad = d; else busy = true; }
+    let E = d > ad ? 1 - 0.85 * (d - ad) : 1 + 0.75 * (ad - d), g = 0;
+    const up = ss(-2, 3, n.el);
+    if (up > 0) {
+      const S = n.sun, dv = cam.f[0] * S[0] + cam.f[1] * S[1] + cam.f[2] * S[2];
+      if (dv > 0.05) {
+        const tv = sunVis(S); if (still || Math.abs(tv - occV) < 0.01) occV = tv; else { occV += (tv - occV) * Math.min(1, dt * 7); busy = true; }
+        const str = up * (0.62 + 0.38 * ss(30, 5, n.el)) * occV * (1 - 0.8 * d);
+        sunPt[0] = cam.pos[0] + S[0] * 1000; sunPt[1] = cam.pos[1] + S[1] * 1000; sunPt[2] = cam.pos[2] + S[2] * 1000;
+        if (project(sunPt, sunPx)) {
+          g = str * ss(0.05, 0.45, dv) * 0.8; fx.s[0] = sunPx[0] / W * 2 - 1; fx.s[1] = 1 - sunPx[1] / H * 2; fx.s[2] = W / H;
+          const c = n.sunDisc, m = Math.max(c[0], c[1], c[2], 0.01); fx.c[0] = lerp(c[0] / m, 1, 0.3); fx.c[1] = lerp(c[1] / m, 1, 0.3); fx.c[2] = lerp(c[2] / m, 1, 0.3);
+          E *= 1 - 0.3 * str * Math.pow(dv, 5);
+        }
+      }
+    }
+    fx.E = clamp(E, 0.4, 1.75); fx.g = g;
+    return busy;
+  }
+
+  /* ---------- 抵達：字幕、鏡頭從低頭慢慢抬起、聲音由遠而近 ---------- */
+  let arr = null, arrOff = 0, arrFov = 0, capT = 0;
+  const arrive = $('arrive');
+  const capOff = () => { clearTimeout(capT); arrive.classList.remove('on'); stage.classList.remove('arriving'); };   // 字幕在的時候地標標籤先藏起來，免得疊在一起
   function camUpdate() {
-    const t = th(view.fov), asp = W / H;
+    const t = th(view.fov + arrFov), asp = W / H;
     if (asp >= 1) { cam.ty = t; cam.tx = t * asp; } else { cam.tx = t; cam.ty = t / asp; }
-    const yaw = view.yaw - gyro.x * DEG, pitch = clamp(view.pitch + gyro.y * DEG, -1.5, 1.5), cp = Math.cos(pitch), sp = Math.sin(pitch), cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const yaw = view.yaw - gyro.x * DEG, pitch = clamp(view.pitch + gyro.y * DEG + arrOff, -1.5, 1.5), cp = Math.cos(pitch), sp = Math.sin(pitch), cy = Math.cos(yaw), sy = Math.sin(yaw);
     const f = cam.f, r = cam.r, u = cam.u, p = cam.pos, e = cur.eye;
     f[0] = sy * cp; f[1] = sp; f[2] = -cy * cp; r[0] = cy; r[1] = 0; r[2] = sy;
     u[0] = -r[2] * f[1]; u[1] = r[2] * f[0] - r[0] * f[2]; u[2] = r[0] * f[1];
@@ -2579,6 +2753,12 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   function step(dt, now) {
     let active = false;
     if (walk) { stepWalk(now); active = true; }
+    if (arr) {
+      // 抵達時的抬頭：加在視角上，手指照樣可以拖；一點地標或開始走路就趕快收掉
+      if (arr.fast || focus != null || walk || ptr.size > 1) { arr.fast = true; const d = Math.exp(-dt * 9); arrOff *= d; arrFov *= d; if (Math.abs(arrOff) < 0.003) arr = null; }
+      else if (arr.t0) { const q = clamp((now - arr.t0) / arr.dur, 0, 1), k = 1 - ease(q); arrOff = arr.p0 * k; arrFov = arr.f0 * k; if (q >= 1) arr = null; }
+      if (!arr) arrOff = arrFov = 0; active = true;
+    }
     if (hAnim) { const q = Math.min(1, (now - hAnim.t0) / hAnim.dur); hour = lerp(hAnim.a, hAnim.b, ease(q)); if (q >= 1) hAnim = null; applyHour(); active = true; }
     if (tw) {
       const q = Math.min(1, (now - tw.t0) / tw.dur), k = ease(q), a = tw.a, b = tw.b;
@@ -2612,15 +2792,15 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   function frame(now) {
     raf = 0; if (!cur) return;
     const gap = now - last, dt = Math.min(gap / 1000, 0.05); last = now;
-    const active = step(dt, now) || ptr.size > 0;
+    const active = step(dt, now) || ptr.size > 0 || lightBusy;
     if (dirty || active || (ambient() && now - lastDraw >= 31)) {
       if (ambient()) clock += Math.min((now - lastDraw) / 1000, 0.1);
-      camUpdate(); stats.calls = R.draw(cam, clock); stats.frames++; lastDraw = now; dirty = false;
+      camUpdate(); lightBusy = light(now); stats.calls = R.draw(cam, clock); stats.frames++; lastDraw = now; dirty = false;
       placeHS(); placeSP(); drawCompass(); Snd.update(cur.eye, view.yaw - gyro.x * DEG, clock);
       // 浪花的節拍：平常自己走；聲音開著就慢慢對到海浪聲上（浪聲最大之後一點點，浪花衝到最高）
       if (cur.swash) { const sf = cur.swash, a = Snd.wave; let ph = clock * sf.rate + (sf.off || 0); if (a != null) { const e = a - 0.1 - ph, d = (e - Math.round(e)) * 0.04; sf.off = (sf.off || 0) + d; ph += d; } sf.ph = ph - Math.floor(ph); }
-      // 連續掉幀就降低解析度（只降不升，避免忽大忽小）
-      if (active && gap < 200) { stats.ms = lerp(stats.ms, gap, 0.08); if (stats.ms > 23 && ++slow > 50 && scale > 1 && !qLock) { scale = Math.max(1, scale - 0.25); slow = 0; stats.ms = 16.7; resize(); } } else slow = 0;
+      // 連續掉幀：先關掉地面細紋，還是慢才降低解析度（只降不升，避免忽大忽小）
+      if (active && gap < 200) { stats.ms = lerp(stats.ms, gap, 0.08); if (stats.ms > 23 && ++slow > 50 && !qLock) { if (R.det) { R.det = 0; stats.det = 0; slow = 0; stats.ms = 16.7; dirty = true; } else if (scale > 1) { scale = Math.max(1, scale - 0.25); slow = 0; stats.ms = 16.7; resize(); } } } else slow = 0;
     }
     if (active || ambient()) kick();
   }
@@ -2860,7 +3040,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   if ('MutationObserver' in window) new MutationObserver(() => { card.parentNode.classList.toggle('has-card', !card.hidden); if (card.hidden) Voice.stop(); }).observe(card, { attributes: true, attributeFilter: ['hidden'] });
 
   /* ---------- 換景 ---------- */
-  function build(sc) { const t = performance.now(), g = new Geo(sc.seed || 11); sc.build(g); addWalkers(sc, g); g.moving = sc.motion || {}; g.finish(); sc.geo = g; stats.buildMs = performance.now() - t; stats.tris = g.n / 3; }
+  function build(sc) { const t = performance.now(), g = new Geo(sc.seed || 11); sc.build(g); addWalkers(sc, g); if (!soft) addDetail(sc, g); g.moving = sc.motion || {}; g.finish(); sc.geo = g; stats.buildMs = performance.now() - t; stats.tris = g.n / 3; }
   /* 只捲景點列本身，把目前這站置中 */
   function centerChip(instant) {
     const chip = rail.children[curI]; if (!chip || !rail.scrollTo) return;
@@ -2868,18 +3048,22 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     rail.scrollTo({ left: rail.scrollLeft + c.left - r.left - (r.width - c.width) / 2, top: rail.scrollTop + c.top - r.top - (r.height - c.height) / 2, behavior: instant ? 'auto' : 'smooth' });
   }
   function go(i, first) {
-    if (i === curI || !SCENES[i]) return; const sc = SCENES[i];
+    if (i === curI || !SCENES[i]) return; const sc = SCENES[i], t0 = performance.now(), hold = reduced() ? 0 : first ? 520 : 780;
     const swap = () => {
       if (cur) cur.geo = null;   // 一次只留一個場景
       stopsOf(sc); if (sc.swash && !sc.swash.rate) sc.swash.rate = surfOf(sc); build(sc); R.load(sc); cur = sc; curI = i; focus = null; follow = false; card.hidden = true; tw = null; vel = null; bobX = bobY = 0; initStops(sc); Snd.scene(sc); hAnim = null; hour = sc.hour; applyHour();
       view.yaw = sc.start.yaw * DEG; view.pitch = sc.start.pitch * DEG; view.dolly = 0; view.fov = startFov();
-      if (!reduced()) { view.fov = Math.min(startFov() + 10, fovMax() + 6); fly({ yaw: view.yaw, pitch: view.pitch, fov: startFov(), dolly: 0 }, 1300); }
+      arr = null; arrOff = arrFov = 0; ad = sc.dim ? sc.dim(sc.eye[0], sc.eye[2]) : 0; occ.key = ''; occV = 1;
+      if (!reduced()) { arr = { t0: 0, dur: 2500, p0: Math.min(0, Math.max(-34 * DEG, (sc.pitch[0] - 4) * DEG - view.pitch)), f0: 7 }; arrOff = arr.p0; arrFov = arr.f0; }
       buildHS(); renderTitle(); markRail(); dirty = true; kick();
       try { history.replaceState(null, '', '#' + sc.id); } catch (e) { /* file:// */ }
       centerChip(first || reduced());
-      requestAnimationFrame(() => requestAnimationFrame(() => veil.classList.add('off')));
+      // 字幕在純色底上先停一下，再把畫面打開；字幕多留一會兒才淡掉
+      const open = () => { if (cur !== sc) return; veil.classList.add('off'); if (arr) arr.t0 = performance.now(); Snd.arrive(); clearTimeout(capT); capT = setTimeout(capOff, reduced() ? 1200 : 1800); kick(); };
+      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(open, Math.max(0, hold - (performance.now() - t0)))));
     };
     veil.style.background = css3(sc.env.fog);
+    clearTimeout(capT); arrive.innerHTML = '<small>' + sc.when + '</small><b>' + sc.name + '</b><i>' + sc.jp + '・' + sc.place + '</i>'; arrive.classList.add('on'); stage.classList.add('arriving');
     if (first) swap(); else { veil.classList.remove('off'); setTimeout(swap, reduced() ? 0 : 320); }
   }
 
@@ -2892,10 +3076,11 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
     dirty = true; kick();
   }
 
-  makeRenderer(); stats.soft = soft;
+  makeRenderer(); stats.soft = soft; if (!soft) R.fx = fx;
+  stage.addEventListener('pointerdown', () => { if (veil.classList.contains('off')) capOff(); }, true);
   scale = qLock || (soft ? 1 : Math.min(window.devicePixelRatio || 1, 2));
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); });
-  canvas.addEventListener('webglcontextrestored', () => { try { R = new Renderer(canvas); R.load(cur); R.resize(Math.round(W * stats.scale), Math.round(H * stats.scale)); dirty = true; kick(); } catch (e) { location.reload(); } });
+  canvas.addEventListener('webglcontextrestored', () => { try { R = new Renderer(canvas); R.fx = fx; R.load(cur); R.resize(Math.round(W * stats.scale), Math.round(H * stats.scale)); dirty = true; kick(); } catch (e) { location.reload(); } });
   buildRail(); resize();
   if ('ResizeObserver' in window) new ResizeObserver(resize).observe(stage); else window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', () => setTimeout(resize, 120));
@@ -2908,7 +3093,7 @@ button{font:inherit; color:inherit; border:0; background:none; padding:0; margin
   if (!reduced()) drift = 7;
   hintT = setTimeout(hideHint, 10000);
   if (soft) { const n = document.createElement('p'); n.className = 'note'; n.textContent = '這台裝置不支援 3D 加速，改用簡化畫面。'; $('app').appendChild(n); setTimeout(() => n.remove(), 4000); }
-  window.__tour = { Voice, redraw() { dirty = true; kick(); }, stop: grab, view, cam, stats, gyro, SCENES, go, focusHS, unfocus, walkTo, get cur() { return cur; }, get size() { return [W, H]; }, get stops() { return stops; }, get at() { return at; }, get walking() { return !!walk; }, get clock() { return clock; }, gnd, mkPath, pathAt, project, hpos, snd: Snd, setGyro, setHour, showTime, get hour() { return hour; }, envAt, sunPos };
+  window.__tour = { Voice, redraw() { dirty = true; kick(); }, stop: grab, view, cam, stats, gyro, SCENES, go, focusHS, unfocus, walkTo, get cur() { return cur; }, get size() { return [W, H]; }, get stops() { return stops; }, get at() { return at; }, get walking() { return !!walk; }, get clock() { return clock; }, fx, get ad() { return ad; }, get occV() { return occV; }, get arrOff() { return arrOff; }, get lightBusy() { return lightBusy; }, get R() { return R; }, get arrFov() { return arrFov; }, gnd, mkPath, pathAt, project, hpos, snd: Snd, setGyro, setHour, showTime, get hour() { return hour; }, envAt, sunPos };
 })();
 </script>
 </body>
